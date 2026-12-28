@@ -404,7 +404,8 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
       </div>
     </div>
     <div class="header-badges">
-      <span class="chip local" id="connBadge"><span class="dot"></span><span id="connBadgeText">Saved on this computer</span></span>
+      <span class="chip connected" id="connBadge"><span class="dot"></span><span id="connBadgeText">Live · Shared Portal</span></span>
+      <button class="btn" id="refreshBtn" type="button">Refresh</button>
       <button class="btn btn-primary" id="newRequestBtn" type="button">Submit Request</button>
     </div>
   </div>
@@ -626,46 +627,20 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
       <div class="section-head">
         <div>
           <h2>Settings</h2>
-          <p>Connect a Google Sheet if the team needs to share one list. The portal also works on this computer alone.</p>
+          <p>Download a copy of the list, or clear everything if you need a fresh start.</p>
         </div>
       </div>
       <div class="card">
-        <h3>Google Sheet</h3>
-        <div class="field">
-          <label for="webAppUrl">Sheet connection link</label>
-          <input type="url" id="webAppUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
-          <span class="help">Saved only in this browser. Paste the link only — never a password.</span>
-        </div>
-        <div class="btn-row" style="margin-top:12px">
-          <button class="btn btn-primary" id="saveUrlBtn" type="button">Save link</button>
-          <button class="btn" id="testConnBtn" type="button">Check connection</button>
-          <button class="btn" id="syncNowBtn" type="button">Sync Now</button>
-          <button class="btn btn-danger" id="disconnectBtn" type="button">Disconnect</button>
-        </div>
-        <div id="connStatus" class="banner info" style="margin-top:12px"><div>Working on this computer only. Requests are saved in this browser.</div></div>
-        <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:500"><input type="checkbox" id="autoRefresh"> Refresh from the Google Sheet every 5 minutes</label>
-      </div>
-      <div class="card" style="margin-top:16px">
         <h3>Your data</h3>
-        <p class="lead">Download a copy, or clear requests saved in this browser.</p>
+        <p class="lead">The live portal keeps one shared list for the whole team.</p>
         <div class="btn-row">
           <button class="btn" id="exportCsvBtn" type="button">Export CSV</button>
           <button class="btn" id="exportJsonBtn" type="button">Export JSON</button>
-          <button class="btn btn-danger" id="clearLocalBtn" type="button">Clear Local Data</button>
+          <button class="btn btn-danger" id="clearLocalBtn" type="button">Clear All Data</button>
         </div>
         <div class="help" style="margin-top:10px" id="dataSummary"></div>
+        <div id="connStatus" class="banner info" style="margin-top:12px"><div>Live shared portal. Everyone sees the same requests.</div></div>
       </div>
-      <details class="more-options" style="margin-top:16px">
-        <summary>Setup help</summary>
-        <div class="more-body">
-          <ol class="steps">
-            <li>Create a Google Sheet.</li>
-            <li>Open Extensions → Apps Script, paste <code>google-apps-script-backend.gs</code>, and save.</li>
-            <li>Deploy as a Web App. Execute as Me, access Anyone, then copy the link that ends in <code>/exec</code>.</li>
-            <li>Paste that link above, save it, then click Sync Now.</li>
-          </ol>
-        </div>
-      </details>
     </div>
   </section>
 </main>
@@ -840,7 +815,7 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
   ];
 
   /* ===================== State ===================== */
-  var state = { requests: [], training: [], webAppUrl: '', connected: false, connError: '', search: '', store: '', status: '', aSearch: '', aStore: '', aStatus: '', uploads: [], activeId: null };
+  var state = { requests: [], training: [], webAppUrl: '', connected: false, connError: '', live: false, search: '', store: '', status: '', aSearch: '', aStore: '', aStatus: '', uploads: [], activeId: null };
 
   /* ===================== Helpers ===================== */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -975,7 +950,7 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
       lsDel(LS_REQUESTS_V1);
       lsDel(LS_TRAINING_V1);
     }
-    state.webAppUrl = lsGet(LS_URL, '') || '';
+    state.webAppUrl = '';
   }
   function saveLocal() { lsSet(LS_REQUESTS, state.requests); lsSet(LS_TRAINING, state.training); }
   function emptyState(title, detail, cta) {
@@ -1226,29 +1201,20 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
 
   /* ===================== Rendering: Sync tab ===================== */
   function renderSyncTab() {
-    if ($('#schemaRequests')) $('#schemaRequests').innerHTML = REQUEST_COLUMNS.map(function (c, i) { return '<tr><td>' + (i + 1) + '</td><td><code>' + esc(c[0]) + '</code></td><td class="muted">' + esc(c[1]) + '</td></tr>'; }).join('');
-    if ($('#schemaTraining')) $('#schemaTraining').innerHTML = TRAINING_COLUMNS.map(function (c, i) { return '<tr><td>' + (i + 1) + '</td><td><code>' + esc(c[0]) + '</code></td><td class="muted">' + esc(c[1]) + '</td></tr>'; }).join('');
-    if ($('#statusFlow')) $('#statusFlow').innerHTML = STATUSES.map(statusPill).join('');
-    $('#webAppUrl').value = state.webAppUrl || '';
-    $('#autoRefresh').checked = !!lsGet(LS_AUTOREFRESH, false);
-    $('#dataSummary').textContent = state.requests.length + ' request' + (state.requests.length === 1 ? '' : 's') + ' · ' + state.training.length + ' feedback note' + (state.training.length === 1 ? '' : 's') + ' saved in this browser.';
+    $('#dataSummary').textContent = state.requests.length + ' request' + (state.requests.length === 1 ? '' : 's') + ' · ' + state.training.length + ' feedback note' + (state.training.length === 1 ? '' : 's') + (state.live ? ' on the shared portal.' : ' saved in this browser.');
     renderConn();
   }
   function renderConn() {
     var badge = $('#connBadge'), txt = $('#connBadgeText'), box = $('#connStatus');
-    var last = lsGet(LS_LASTSYNC, '');
-    if (!state.webAppUrl) {
+    if (!state.live) {
       badge.className = 'chip local'; txt.textContent = 'Saved on this computer';
-      box.className = 'banner info'; box.innerHTML = '<div>Working on this computer only. Requests are saved in this browser.</div>';
+      if (box) { box.className = 'banner info'; box.innerHTML = '<div>Opened as a local file. Requests stay in this browser.</div>'; }
     } else if (state.connError) {
-      badge.className = 'chip error'; txt.textContent = 'Sheet not reachable';
-      box.className = 'banner warn'; box.innerHTML = '<div><b>Could not reach the Google Sheet.</b> ' + esc(state.connError) + ' Your changes are still saved here.</div>';
-    } else if (state.connected) {
-      badge.className = 'chip connected'; txt.textContent = 'Google Sheet connected';
-      box.className = 'banner ok'; box.innerHTML = '<div><b>Google Sheet connected.</b>' + (last ? ' Last sync: ' + fmtDate(last) + '.' : '') + '</div>';
+      badge.className = 'chip error'; txt.textContent = 'Could not refresh';
+      if (box) { box.className = 'banner warn'; box.innerHTML = '<div><b>Could not load the shared list.</b> ' + esc(state.connError) + '</div>'; }
     } else {
-      badge.className = 'chip local'; txt.textContent = 'Sheet link saved';
-      box.className = 'banner info'; box.innerHTML = '<div>Sheet link saved. Click <b>Check connection</b> to test it.</div>';
+      badge.className = 'chip connected'; txt.textContent = 'Live · Shared Portal';
+      if (box) { box.className = 'banner ok'; box.innerHTML = '<div>Live shared portal. Everyone sees the same requests.</div>'; }
     }
   }
 
@@ -1534,74 +1500,70 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
       r.draftUrl, r.shopifyUrl, r.zopoxoUrl, r.botNotes, r.approver, r.approvedAt, r.liveAt, r.remakeRemarks, r.issueCategory, r.remakeCount, r.sample ? 'TRUE' : 'FALSE'];
   }
 
-  /* ===================== Google Sheet sync ===================== */
-  function validWebAppUrl(u) { return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_\-]+\/(exec|dev)$/.test(String(u || '').trim()); }
-  function apiGet(action) {
-    var url = state.webAppUrl + (state.webAppUrl.indexOf('?') >= 0 ? '&' : '?') + 'action=' + encodeURIComponent(action) + '&_=' + Date.now();
-    return fetch(url, { method: 'GET', redirect: 'follow' }).then(parseJson);
-  }
-  function apiPost(payload) {
-    return fetch(state.webAppUrl, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }).then(parseJson);
+  /* ===================== Shared portal API ===================== */
+  function isLiveHost() {
+    return location.protocol === 'http:' || location.protocol === 'https:';
   }
   function parseJson(res) {
     return res.text().then(function (txt) {
       var j = safeJson(txt);
-      if (!j) throw new Error('The URL did not return portal data. Check that it is the deployed Web App URL ending in /exec and that access is set to "Anyone".');
-      if (j.ok === false) throw new Error(j.error || 'The backend reported an error.');
+      if (!j) throw new Error('The portal did not return data.');
+      if (j.ok === false) throw new Error(j.error || 'The portal could not save this change.');
       return j;
     });
   }
+  function apiGet() {
+    return fetch('/api/portal?_=' + Date.now(), { method: 'GET', cache: 'no-store' }).then(parseJson);
+  }
+  function apiPost(payload) {
+    return fetch('/api/portal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).then(parseJson);
+  }
+  function applyRemote(j) {
+    state.requests = (j.requests || []).map(normalizeRequest);
+    state.training = (j.trainingLog || j.training || []).map(normalizeTraining);
+    state.connected = true;
+    state.connError = '';
+    lsSet(LS_LASTSYNC, j.updatedAt || nowIso());
+    saveLocal();
+    renderAll();
+  }
   function syncError(err) {
     state.connError = (err && err.message) ? err.message : 'Network error.';
-    if (/Failed to fetch|NetworkError|Load failed/i.test(state.connError)) state.connError = 'Network error or the Web App is not accessible.';
+    if (/Failed to fetch|NetworkError|Load failed/i.test(state.connError)) state.connError = 'Network error. Please refresh and try again.';
     renderConn();
   }
-  function testConnection() {
-    if (!state.webAppUrl) { toast('Save the sheet connection link first.', 'warn'); return; }
-    toast('Checking connection…', 'ok');
-    apiGet('ping').then(function (j) {
-      state.connected = true; state.connError = '';
-      renderConn();
-      toast('Connected to Google Sheet' + (j.sheetName ? ' “' + j.sheetName + '”' : '') + '.', 'ok');
-    }).catch(function (e) { state.connected = false; syncError(e); toast('Connection failed.', 'err'); });
-  }
-  function mergeById(local, remote, norm) {
-    var map = {};
-    local.forEach(function (x) { map[x.id] = x; });
-    remote.map(norm).forEach(function (x) {
-      if (!x.id) return;
-      var cur = map[x.id];
-      if (!cur || String(x.updatedAt || '') >= String(cur.updatedAt || '')) {
-        if (cur && !x.thumbnail && cur.thumbnail) x.thumbnail = cur.thumbnail;
-        if (cur && (!x.imageUrls || !x.imageUrls.length) && cur.imageUrls && cur.imageUrls.length && x.imageUrls !== undefined && cur.imageUrls.some(function (u) { return /^data:/.test(u); })) {
-          x.imageUrls = cur.imageUrls.filter(function (u) { return /^data:/.test(u); }).concat(x.imageUrls || []);
-        }
-        map[x.id] = x;
-      }
-    });
-    return Object.keys(map).map(function (k) { return map[k]; });
-  }
   function syncNow(silent) {
-    if (!state.webAppUrl) { if (!silent) toast('Save the sheet connection link first.', 'warn'); return Promise.resolve(); }
-    if (!silent) toast('Syncing with Google Sheet…', 'ok');
-    return apiPost({ action: 'sync', requests: state.requests, training: state.training }).then(function (j) {
-      state.requests = mergeById(state.requests, j.requests || [], normalizeRequest);
-      state.training = mergeById(state.training, j.training || [], normalizeTraining);
-      state.connected = true; state.connError = '';
-      lsSet(LS_LASTSYNC, nowIso());
-      saveLocal(); renderAll();
-      if (!silent) toast('Sync complete · ' + state.requests.length + ' requests, ' + state.training.length + ' training remarks.', 'ok');
-    }).catch(function (e) { state.connected = false; syncError(e); if (!silent) toast('Sync failed. Changes are kept locally.', 'err'); });
+    if (!state.live) return Promise.resolve();
+    if (!silent) toast('Refreshing the shared list…', 'ok');
+    return apiGet().then(function (j) {
+      applyRemote(j);
+      if (!silent) toast('List refreshed.', 'ok');
+    }).catch(function (e) {
+      state.connected = false;
+      syncError(e);
+      if (!silent) toast('Could not refresh the shared list.', 'err');
+    });
   }
   function pushRequest(r) {
-    if (!state.webAppUrl) return;
-    apiPost({ action: 'upsertRequests', requests: [r] }).then(function () { state.connected = true; state.connError = ''; lsSet(LS_LASTSYNC, nowIso()); renderConn(); })
-      .catch(function (e) { syncError(e); toast('Saved locally — Google Sheet update failed.', 'warn'); });
+    if (!state.live) return Promise.resolve();
+    return apiPost({ action: 'upsertRequest', request: r }).then(function (j) {
+      applyRemote(j);
+    }).catch(function (e) {
+      syncError(e);
+      toast('Saved on this screen, but the shared list did not update. Please tap Refresh.', 'warn');
+    });
   }
   function pushTraining(t) {
-    if (!state.webAppUrl) return;
-    apiPost({ action: 'upsertTraining', training: [t] }).then(function () { state.connected = true; state.connError = ''; renderConn(); })
-      .catch(function (e) { syncError(e); });
+    if (!state.live) return Promise.resolve();
+    return apiPost({ action: 'upsertTraining', entry: t }).then(function (j) {
+      applyRemote(j);
+    }).catch(function (e) {
+      syncError(e);
+    });
+  }
+  function clearShared() {
+    if (!state.live) return Promise.resolve();
+    return apiPost({ action: 'clearAll' }).then(function (j) { applyRemote(j); });
   }
 
   /* ===================== Events ===================== */
@@ -1681,36 +1643,27 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     $all('.overlay').forEach(function (o) { o.addEventListener('mousedown', function (e) { if (e.target === o) o.hidden = true; }); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAllModals(); });
 
-    /* Sync */
-    $('#saveUrlBtn').addEventListener('click', function () {
-      var u = $('#webAppUrl').value.trim();
-      if (!u) { toast('Paste the sheet connection link first.', 'warn'); return; }
-      if (!validWebAppUrl(u)) { toast('That does not look like a Google Sheet connection link.', 'warn'); return; }
-      state.webAppUrl = u; lsSet(LS_URL, u); state.connected = false; state.connError = '';
-      renderConn(); toast('Sheet link saved in this browser.', 'ok');
-      testConnection();
-    });
-    $('#testConnBtn').addEventListener('click', testConnection);
-    $('#syncNowBtn').addEventListener('click', function () { syncNow(false); });
-    $('#disconnectBtn').addEventListener('click', function () {
-      state.webAppUrl = ''; state.connected = false; state.connError = ''; lsDel(LS_URL); lsDel(LS_LASTSYNC);
-      $('#webAppUrl').value = ''; renderConn(); toast('Disconnected. Working on this computer only.', 'ok');
-    });
-    $('#autoRefresh').addEventListener('change', function () { lsSet(LS_AUTOREFRESH, this.checked); toast(this.checked ? 'Auto refresh is on.' : 'Auto refresh is off.', 'ok'); });
+    /* Shared portal */
+    if ($('#refreshBtn')) $('#refreshBtn').addEventListener('click', function () { syncNow(false); });
     $('#exportCsvBtn').addEventListener('click', exportCsv);
     $('#exportJsonBtn').addEventListener('click', exportJson);
     $('#clearLocalBtn').addEventListener('click', function () {
-      if (!confirm('Clear all requests and feedback saved in this browser?')) return;
+      if (!confirm(state.live ? 'Clear all requests and feedback for everyone on the shared portal?' : 'Clear all requests and feedback saved in this browser?')) return;
       state.requests = [];
       state.training = [];
       saveLocal();
       lsDel(LS_REQUESTS_V1);
       lsDel(LS_TRAINING_V1);
       renderAll();
-      toast('Local data cleared.', 'ok');
+      clearShared().then(function () {
+        toast(state.live ? 'All shared data cleared.' : 'Local data cleared.', 'ok');
+      }).catch(function (e) {
+        syncError(e);
+        toast('Could not clear the shared list.', 'err');
+      });
     });
 
-    setInterval(function () { if (state.webAppUrl && lsGet(LS_AUTOREFRESH, false)) syncNow(true); }, 5 * 60 * 1000);
+    setInterval(function () { if (state.live) syncNow(true); }, 30 * 1000);
   }
   function fallbackCopy(text) {
     var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
@@ -1721,12 +1674,13 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
   /* ===================== Init ===================== */
   function init() {
     loadLocal();
+    state.live = isLiveHost();
     buildChips();
     bind();
     renderAll();
     var hash = (location.hash || '').replace('#', '');
     showView(hash === 'queue' ? 'requests' : (VIEWS.indexOf(hash) >= 0 ? hash : 'submit'), true);
-    if (state.webAppUrl) syncNow(true);
+    if (state.live) syncNow(true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

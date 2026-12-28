@@ -1,11 +1,11 @@
 # Millionkart Listing Portal
 
-Simple listing-request portal for Millionkart.
+Simple shared listing-request portal for Millionkart.
 
 ## What it does
 
 - Anyone can submit a product request in 5 short steps: website, photo, similar product link, optional name and price, and their name.
-- The listing team creates the listing to match the similar product.
+- The live site keeps one shared list for every device.
 - Reviewers use **Approve & Make Live** or **Send Back With Changes**.
 - Change notes are kept in **Past Feedback** so the same mistake is not repeated.
 
@@ -17,17 +17,15 @@ Simple listing-request portal for Millionkart.
 
 ## Files
 
-- `index.html` — the portal (open it directly, or serve it with GitHub Pages from `main` / root).
-- `google-apps-script-backend.gs` — Google Sheet sync backend.
+- `index.html` — the portal.
+- `api/portal.js` — shared live API backed by Vercel Blob.
+- `google-apps-script-backend.gs` — optional older Google Sheet backend, not needed for the live portal.
 
-## Google Sheet sync
+## Live hosting
 
-1. Create a Google Sheet and open **Extensions → Apps Script**.
-2. Paste `google-apps-script-backend.gs` and save.
-3. **Deploy → New deployment → Web app**. Execute as **Me**, access **Anyone**, then deploy.
-4. Copy the Web App URL (ends in `/exec`) into the portal's **Settings** tab.
+The Vercel project uses the Blob store `millionkart-listing-portal-data`. The environment variable `BLOB_READ_WRITE_TOKEN` must stay set on Vercel. Do not put that token in this repository.
 
-The portal works on this computer until that URL is added. The URL is stored only in the browser.
+If the page is opened as a local `file://` copy, it falls back to this browser only.
 
 ## Security
 
