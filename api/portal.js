@@ -3,11 +3,13 @@
  *
  * GET  /api/portal  -> current shared queue
  * POST /api/portal  -> upsertRequest | upsertTraining | replaceState | clearAll
+ * PUT  /api/portal  -> same mutations, used when a listing changes status
  *
  * Photos sent as data URLs are stored as their own blobs under portal/images/.
  * No passwords, API keys, or tokens belong in this file.
  */
 
+const crypto = require('crypto');
 const { list, put, get } = require('@vercel/blob');
 
 const STATE_PATH = 'portal/state.json';
@@ -28,7 +30,7 @@ function send(res, status, body) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store, max-age=0');
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   res.end(JSON.stringify(body));
 }
@@ -245,17 +247,102 @@ async function applyAction(state, body) {
   throw new Error('Unknown action.');
 }
 
+function requestMap(list) {
+  var map = {};
+  (list || []).forEach(function (row) {
+    if (row && row.id) map[String(row.id)] = row;
+  });
+  return map;
+}
+
+function isApprovedStatus(status) {
+  var value = String(status || '');
+  return value === 'Approved' || value === 'Approved → Publishing';
+}
+
+function isWaitingStatus(status) {
+  var value = String(status || '');
+  return value === 'Waiting' || value === 'Pending';
+}
+
+function webhookEvents(previousRequests, nextRequests) {
+  var previous = requestMap(previousRequests);
+  var events = [];
+  (nextRequests || []).forEach(function (request) {
+    if (!request || !request.id) return;
+    var before = previous[String(request.id)];
+    if (!before) {
+      events.push({ event: 'new_request', request: request });
+      return;
+    }
+    var prevStatus = String(before.status || '');
+    var nextStatus = String(request.status || '');
+    if (prevStatus === nextStatus) return;
+    if (isApprovedStatus(nextStatus)) events.push({ event: 'approved', request: request });
+    else if (nextStatus === 'Remake Requested') events.push({ event: 'remake_requested', request: request });
+    else if (isWaitingStatus(nextStatus)) events.push({ event: 'waiting', request: request });
+  });
+  return events;
+}
+
+function webhookPayload(event, request) {
+  return {
+    event: event,
+    requestId: request.id || '',
+    productTitle: request.productTitle || request.designName || '',
+    store: request.store || '',
+    status: request.status || '',
+    approver: request.approver || '',
+    approvedAt: request.approvedAt || '',
+    requestedBy: request.requestedBy || '',
+    zopoxoUrl: request.zopoxoUrl || '',
+    shopifyUrl: request.shopifyUrl || '',
+    timestamp: nowIso()
+  };
+}
+
+async function deliverWebhook(event, request) {
+  var url = process.env.PORTAL_WEBHOOK_URL;
+  if (!url) return;
+  var bodyStr = JSON.stringify(webhookPayload(event, request));
+  var headers = { 'Content-Type': 'application/json' };
+  var secret = process.env.PORTAL_WEBHOOK_SECRET;
+  if (secret) {
+    var ts = Math.floor(Date.now() / 1000);
+    var sig = crypto.createHmac('sha256', secret).update(ts + '.' + bodyStr).digest('hex');
+    headers['X-Portal-Signature'] = 't=' + ts + ',v1=' + sig;
+  }
+  var controller = new AbortController();
+  var timer = setTimeout(function () { controller.abort(); }, 4000);
+  try {
+    await fetch(url, { method: 'POST', headers: headers, body: bodyStr, signal: controller.signal });
+  } catch (e) {
+    // Webhook delivery must never fail the portal save.
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function deliverWebhooks(previousRequests, nextRequests) {
+  var events = webhookEvents(previousRequests, nextRequests);
+  for (var i = 0; i < events.length; i++) {
+    await deliverWebhook(events[i].event, events[i].request);
+  }
+}
+
 async function mutate(body) {
   var lastError = null;
   for (var attempt = 0; attempt < 4; attempt++) {
     var loaded = await loadState();
+    var previousRequests = loaded.state.requests.slice();
     var next = await applyAction({
       requests: loaded.state.requests.slice(),
       trainingLog: loaded.state.trainingLog.slice(),
       updatedAt: loaded.state.updatedAt
     }, body);
     try {
-      return await saveState(next, loaded.etag);
+      var saved = await saveState(next, loaded.etag);
+      return { saved: saved, previousRequests: previousRequests };
     } catch (err) {
       lastError = err;
       var name = err && err.name ? String(err.name) : '';
@@ -272,7 +359,7 @@ module.exports = async function handler(req, res) {
     res.statusCode = 204;
     res.setHeader('Cache-Control', 'no-store, max-age=0');
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     res.end();
     return;
@@ -288,9 +375,13 @@ module.exports = async function handler(req, res) {
       });
       return;
     }
-    if (req.method === 'POST') {
+    if (req.method === 'POST' || req.method === 'PUT') {
       var body = await readBody(req);
-      var saved = await mutate(body || {});
+      var result = await mutate(body || {});
+      var saved = result.saved;
+      try {
+        await deliverWebhooks(result.previousRequests, saved.requests);
+      } catch (e) {}
       send(res, 200, {
         ok: true,
         requests: saved.requests,
@@ -299,7 +390,7 @@ module.exports = async function handler(req, res) {
       });
       return;
     }
-    send(res, 405, { ok: false, error: 'Use GET or POST.' });
+    send(res, 405, { ok: false, error: 'Use GET, POST, or PUT.' });
   } catch (err) {
     send(res, 500, { ok: false, error: String(err && err.message ? err.message : err) });
   }
