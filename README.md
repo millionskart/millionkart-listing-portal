@@ -4,7 +4,7 @@ Simple shared listing-request portal for Millionkart.
 
 ## What it does
 
-- Anyone can submit a product request in 5 short steps: website, photo, similar product link, optional name and price, and their name.
+- Anyone can submit a product request with 3 required items: website, photo, and a similar product link. Name, price, series, models, colours, and notes are optional.
 - The live site keeps one shared list for every device.
 - Reviewers use **Approve & Make Live** or **Send Back With Changes**.
 - Change notes are kept in **Past Feedback** so the same mistake is not repeated.
