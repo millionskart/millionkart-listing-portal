@@ -371,14 +371,15 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
 .step-label > span:first-child{width:24px;height:24px;border-radius:50%;background:var(--text);color:#fff;display:grid;place-items:center;font-size:12px;flex:none}
 .step-label .muted{font-weight:500}
 .or-line{text-align:center;color:var(--text-3);font-size:12px;margin:10px 0}
-.more-options{border:1px solid var(--hairline-2);border-radius:16px;background:var(--surface-2);padding:4px 16px 4px;margin:8px 0 18px}
-.more-options summary{cursor:pointer;font-weight:600;font-size:14px;padding:12px 0;list-style:none}
-.more-options summary::-webkit-details-marker{display:none}
-.more-options summary::after{content:"Show";float:right;color:var(--blue);font-weight:500}
-.more-options[open] summary::after{content:"Hide"}
-.more-body{display:flex;flex-direction:column;gap:14px;padding:4px 0 16px}
+.optional-section{border:1px solid var(--hairline-2);border-radius:18px;background:var(--surface-2);padding:22px 20px 8px;margin:4px 0 22px}
+.optional-kicker{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3)}
+.optional-section h3{margin:0 0 6px;font-size:20px;letter-spacing:-.022em}
+.optional-section .lead{margin:0 0 18px}
+.optional-body{display:flex;flex-direction:column;gap:16px;padding:0 0 14px}
+.optional-body .form-grid{gap:16px}
 .submit-actions{justify-content:stretch;margin-top:8px}
 .submit-actions .btn-lg{flex:1;height:48px;font-size:16px}
+.submit-actions .btn-lg.is-busy{opacity:.72}
 .btn-lg{height:48px;padding:0 24px;font-size:16px}
 .feedback-list{display:flex;flex-direction:column;gap:12px}
 .feedback-item{background:#fff;border:1px solid var(--hairline);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow)}
@@ -424,7 +425,7 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     <div class="submit-wrap">
       <form class="card submit-card" id="requestForm" novalidate>
         <h2>Add a New Product</h2>
-        <p class="lead">Fill these 5 quick steps. We will create the listing for you.</p>
+        <p class="lead">Pick a website, add a photo, and paste a similar product link. Everything else is optional.</p>
 
         <div class="step">
           <div class="step-label"><span>1</span> Pick the website</div>
@@ -456,40 +457,40 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
           <span class="err" data-err="referenceUrl">Please paste a similar product link.</span>
         </div>
 
-        <div class="step">
-          <div class="step-label"><span>4</span> Product name &amp; price <span class="muted">(optional)</span></div>
-          <div class="form-grid">
-            <div class="field">
-              <label for="designName">Short name</label>
-              <input type="text" id="designName" maxlength="80" placeholder="e.g. Black Leather Case">
-              <span class="help">Leave blank and we will name it.</span>
+        <div class="optional-section">
+          <p class="optional-kicker">Optional</p>
+          <h3>More options</h3>
+          <p class="lead">Skip these if the listing should stay the same as the similar product. We will fill in the rest.</p>
+          <div class="optional-body">
+            <div class="form-grid">
+              <div class="field">
+                <label for="designName">Short name <span class="muted">(optional)</span></label>
+                <input type="text" id="designName" maxlength="80" placeholder="e.g. Black Leather Case">
+                <span class="help">Leave blank and we will name it.</span>
+              </div>
+              <div class="field">
+                <label for="price">Selling Price in ₹ <span class="muted">(optional)</span></label>
+                <input type="number" id="price" min="0" step="1" inputmode="numeric" placeholder="Same as similar product">
+                <span class="err" data-err="price">Price must be a positive number.</span>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="requestedBy">Your name <span class="muted">(optional)</span></label>
+                <input type="text" id="requestedBy" maxlength="60" placeholder="Leave blank to use Team">
+                <span class="help">If you skip this, we will save it as Team.</span>
+              </div>
+              <div class="field">
+                <label for="priority">How urgent is this? <span class="muted">(optional)</span></label>
+                <select id="priority"><option>Normal</option><option>High</option><option>Urgent</option></select>
+              </div>
             </div>
             <div class="field">
-              <label for="price">Selling Price in ₹</label>
-              <input type="number" id="price" min="0" step="1" inputmode="numeric" placeholder="Optional if same as similar product">
-              <span class="err" data-err="price">Price must be a positive number.</span>
+              <label for="notes">Note <span class="muted">(optional)</span></label>
+              <textarea id="notes" maxlength="1000" placeholder="Only iPhone 17 Pro, Deep Blue phone inside"></textarea>
             </div>
-          </div>
-        </div>
-
-        <div class="step">
-          <div class="step-label"><span>5</span> Your name &amp; any note</div>
-          <div class="field">
-            <label for="requestedBy">Your name</label>
-            <input type="text" id="requestedBy" maxlength="60" placeholder="Your name">
-            <span class="err" data-err="requestedBy">Please enter your name.</span>
-          </div>
-          <div class="field" style="margin-top:12px">
-            <label for="notes">Note <span class="muted">(optional)</span></label>
-            <textarea id="notes" maxlength="1000" placeholder="Only iPhone 17 Pro, Deep Blue phone inside"></textarea>
-          </div>
-        </div>
-
-        <details class="more-options">
-          <summary>More options (models, colours, series)</summary>
-          <div class="more-body">
             <div class="field">
-              <label for="series">Series <span class="muted">(optional)</span></label>
+              <label for="series">Series / Shell <span class="muted">(optional)</span></label>
               <select id="series">
                 <option value="">We will match this from the similar product</option>
                 <option>Prisma</option><option>Vogue</option><option>Regalia</option><option>Lumea</option>
@@ -504,7 +505,7 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
               <input type="text" id="customModels" maxlength="200" placeholder="Other models, comma separated">
             </div>
             <div class="field">
-              <label for="phoneColour">Phone colour inside the case</label>
+              <label for="phoneColour">Phone colour <span class="muted">(optional)</span></label>
               <select id="phoneColour">
                 <option>N/A</option><option>Deep Blue</option><option>Silver</option><option>Cosmic Orange</option>
                 <option>Black</option><option>Glacier</option><option>Burgundy</option>
@@ -515,23 +516,19 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
               <div class="chips" id="colourChips"></div>
             </div>
             <div class="field">
-              <span class="label-like">Photo type</span>
+              <span class="label-like">Image mode <span class="muted">(optional)</span></span>
               <div class="radio-cards">
                 <label class="radio-card"><input type="radio" name="imageMode" value="ready" checked><span><span class="t">I already have the photos</span></span></label>
                 <label class="radio-card"><input type="radio" name="imageMode" value="anchor"><span><span class="t">I have 1 photo — please make more angles</span></span></label>
               </div>
             </div>
-            <div class="field">
-              <label for="priority">How urgent is this?</label>
-              <select id="priority"><option>Normal</option><option>High</option><option>Urgent</option></select>
-            </div>
             <input type="hidden" id="compareAt" value="">
           </div>
-        </details>
+        </div>
 
         <div class="form-actions submit-actions">
           <button class="btn" type="reset" id="resetFormBtn">Clear form</button>
-          <button class="btn btn-primary btn-lg" type="submit">Submit Request</button>
+          <button class="btn btn-primary btn-lg" type="submit" id="submitRequestBtn">Submit Request</button>
         </div>
       </form>
     </div>
@@ -741,6 +738,8 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
   var SAMPLE_REQUEST_IDS = { 'REQ-101': true, 'REQ-102': true, 'REQ-103': true, 'REQ-104': true };
   var LS_URL = 'mk_listing_portal_webapp_url_v1';
   var LS_REVIEWER = 'mk_listing_portal_reviewer_v1';
+  var LS_REQUESTER = 'mk_listing_portal_requester_v1';
+  var LS_LAST_STORE = 'mk_listing_portal_last_store_v1';
   var LS_AUTOREFRESH = 'mk_listing_portal_autorefresh_v1';
   var LS_LASTSYNC = 'mk_listing_portal_lastsync_v1';
 
@@ -1416,15 +1415,33 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     var e = $('[data-err="' + name + '"]'); if (e) e.classList.toggle('show', !!on);
   }
   function clearErr(name) { setErr(name, false); }
+  function restoreFormDefaults() {
+    var lastStore = lsGet(LS_LAST_STORE, '') || '';
+    if (lastStore) {
+      $all('input[name="store"]').forEach(function (el) { el.checked = el.value === lastStore; });
+    }
+    var lastName = lsGet(LS_REQUESTER, '') || '';
+    if (lastName && lastName !== 'Team') $('#requestedBy').value = lastName;
+  }
+  function setSubmitBusy(busy) {
+    var btn = $('#submitRequestBtn');
+    if (!btn) return;
+    btn.disabled = !!busy;
+    btn.classList.toggle('is-busy', !!busy);
+    btn.textContent = busy ? 'Submitting…' : 'Submit Request';
+  }
   function resetForm() {
     $('#requestForm').reset();
     state.uploads = []; renderPreviews();
     $('#seriesCustom').hidden = true;
     $all('.err').forEach(function (e) { e.classList.remove('show'); });
     $all('.invalid').forEach(function (e) { e.classList.remove('invalid'); });
+    restoreFormDefaults();
+    setSubmitBusy(false);
   }
   function submitForm(ev) {
     ev.preventDefault();
+    if (state.submitting) return;
     var ok = true;
     var store = ($('input[name="store"]:checked') || {}).value || '';
     setErr('store', !store); if (!store) ok = false;
@@ -1439,30 +1456,32 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     setErr('referenceUrl', !refOk); $('#referenceUrl').classList.toggle('invalid', !refOk); if (!refOk) ok = false;
     var models = $all('input[name="models"]:checked').map(function (i) { return i.value; });
     $('#customModels').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (m) { if (models.indexOf(m) < 0) models.push(m); });
-    /* models are optional for the simple form */
     var price = $('#price').value.trim(), compareAt = ($('#compareAt') && $('#compareAt').value ? $('#compareAt').value.trim() : '');
     var priceBad = price !== '' && !(Number(price) > 0);
     setErr('price', priceBad); if (priceBad) ok = false;
     var cmpBad = compareAt !== '' && (!(Number(compareAt) > 0) || (price !== '' && Number(compareAt) <= Number(price)));
     setErr('compareAt', cmpBad); if (cmpBad) ok = false;
-    var by = $('#requestedBy').value.trim();
-    setErr('requestedBy', !by); $('#requestedBy').classList.toggle('invalid', !by); if (!by) ok = false;
+    var by = $('#requestedBy').value.trim() || 'Team';
     if (!ok) {
-      toast('Please fill the missing steps.', 'warn');
+      toast('Please add the website, photo, and similar product link.', 'warn');
       var firstErr = $('.err.show'); if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
+    state.submitting = true;
+    setSubmitBusy(true);
     var urls = state.uploads.slice();
     if (imageUrl) urls.push(imageUrl);
     var t = nowIso();
     var r = normalizeRequest({
       id: nextRequestId(), createdAt: t, updatedAt: t, store: store, designName: $('#designName').value.trim(), productTitle: '',
       imageUrls: urls, thumbnail: state.uploads[0] || '', imageMode: ($('input[name="imageMode"]:checked') || {}).value || 'ready',
-      referenceUrl: ref, series: series, models: models, phoneColour: $('#phoneColour').value,
+      referenceUrl: ref, series: series, models: models, phoneColour: $('#phoneColour').value || 'N/A',
       caseColours: $all('input[name="caseColours"]:checked').map(function (i) { return i.value; }),
       price: price === '' ? '' : Number(price), compareAt: compareAt === '' ? '' : Number(compareAt),
-      requestedBy: by, priority: $('#priority').value, notes: $('#notes').value.trim(), status: 'Pending', sample: false
+      requestedBy: by, priority: $('#priority').value || 'Normal', notes: $('#notes').value.trim(), status: 'Pending', sample: false
     });
+    lsSet(LS_LAST_STORE, store);
+    if (by !== 'Team') lsSet(LS_REQUESTER, by);
     state.requests.push(r);
     saveLocal();
     resetForm();
@@ -1472,6 +1491,7 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     showView('requests');
     toast('Request submitted. We will create the listing for you.', 'ok');
     var card = $('.req[data-id="' + r.id + '"]'); if (card) { card.style.boxShadow = '0 0 0 4px rgba(0,113,227,.22)'; setTimeout(function () { card.style.boxShadow = ''; }, 2500); }
+    state.submitting = false;
     pushRequest(r);
   }
 
@@ -1677,6 +1697,7 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     state.live = isLiveHost();
     buildChips();
     bind();
+    restoreFormDefaults();
     renderAll();
     var hash = (location.hash || '').replace('#', '');
     showView(hash === 'queue' ? 'requests' : (VIEWS.indexOf(hash) >= 0 ? hash : 'submit'), true);
