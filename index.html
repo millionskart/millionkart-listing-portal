@@ -185,7 +185,10 @@ main{max-width:1240px;margin:0 auto;padding:32px 32px 64px}
 .stock-ok{color:var(--green);font-weight:500}
 .stock-wait{color:var(--text-3)}
 
-.empty{background:var(--surface);border:1px dashed var(--border-input);border-radius:var(--radius);padding:48px 20px;text-align:center;color:var(--text-2)}
+.empty{background:var(--surface);border:1px dashed var(--border-input);border-radius:var(--radius);padding:56px 24px;text-align:center;color:var(--text-2)}
+.empty h3{margin:0 0 8px;font-size:21px;font-weight:600;letter-spacing:-.022em;color:var(--text);line-height:1.25}
+.empty p{margin:0 auto 20px;max-width:420px;font-size:14px;line-height:1.45;color:var(--text-2)}
+.empty .btn{margin-top:2px}
 
 /* ---------- Cards / forms ---------- */
 .card{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px}
@@ -624,13 +627,17 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
       </div>
     </div>
     <div class="mini-kpis" id="trainingKpis"></div>
-    <div class="table-wrap">
+    <div class="table-wrap" id="trainingTableWrap">
       <table>
         <thead><tr>
           <th>Date / Time (IST)</th><th>Request ID</th><th>Store</th><th>Product</th><th>Issue Category</th><th>Remarks</th><th>By</th><th>Training Status</th>
         </tr></thead>
         <tbody id="trainingBody"></tbody>
       </table>
+    </div>
+    <div class="empty" id="trainingEmpty" hidden>
+      <h3>No training feedback yet</h3>
+      <p>Remarks from Remake (With Changes) appear here automatically.</p>
     </div>
   </section>
 
@@ -663,11 +670,11 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
 
         <div class="card">
           <h3>Data tools</h3>
-          <p class="lead">Export the queue for review, or restore the 4 sample requests.</p>
+          <p class="lead">Export the queue for review, or clear listing requests and training remarks stored in this browser.</p>
           <div class="btn-row">
             <button class="btn" id="exportCsvBtn" type="button">Export Queue CSV</button>
             <button class="btn" id="exportJsonBtn" type="button">Export JSON</button>
-            <button class="btn btn-danger" id="resetSampleBtn" type="button">Reset Sample Data</button>
+            <button class="btn btn-danger" id="clearLocalBtn" type="button">Clear Local Data</button>
           </div>
           <div class="help" style="margin-top:10px" id="dataSummary"></div>
         </div>
@@ -707,7 +714,7 @@ Duplicate found → Duplicate / Rejected</pre>
   </section>
 </main>
 
-<footer>Millionkart Listing Department · POD-Only Phase 1 · All times shown in IST (Asia/Calcutta). Sample rows are labelled <span class="badge sample-badge">SAMPLE</span> and can be cleared with Reset Sample Data.</footer>
+<footer>Millionkart Listing Department · POD-Only Phase 1 · All times shown in IST (Asia/Calcutta).</footer>
 
 <!-- Approve modal -->
 <div class="overlay" id="approveOverlay" hidden>
@@ -795,8 +802,11 @@ Duplicate found → Duplicate / Rejected</pre>
   'use strict';
 
   /* ===================== Constants ===================== */
-  var LS_REQUESTS = 'mk_listing_portal_requests_v1';
-  var LS_TRAINING = 'mk_listing_portal_training_v1';
+  var LS_REQUESTS_V1 = 'mk_listing_portal_requests_v1';
+  var LS_TRAINING_V1 = 'mk_listing_portal_training_v1';
+  var LS_REQUESTS = 'mk_listing_portal_requests_v2';
+  var LS_TRAINING = 'mk_listing_portal_training_v2';
+  var SAMPLE_REQUEST_IDS = { 'REQ-101': true, 'REQ-102': true, 'REQ-103': true, 'REQ-104': true };
   var LS_URL = 'mk_listing_portal_webapp_url_v1';
   var LS_REVIEWER = 'mk_listing_portal_reviewer_v1';
   var LS_AUTOREFRESH = 'mk_listing_portal_autorefresh_v1';
@@ -974,110 +984,40 @@ Duplicate found → Duplicate / Rejected</pre>
     return placeholderThumb(r.series ? r.series + ' Series' : 'POD', hue);
   }
 
-  /* ===================== Sample data ===================== */
-  function sampleData() {
-    var requests = [
-      {
-        id: 'REQ-101', createdAt: '2026-12-28T04:10:00.000Z', updatedAt: '2026-12-28T06:35:00.000Z', store: 'boldacc.co',
-        designName: 'Midnight Bloom', productTitle: 'Midnight Bloom - Prisma', imageUrls: [], thumbnail: '',
-        imageMode: 'ready', referenceUrl: 'https://boldacc.co/', series: 'Prisma',
-        models: ['iPhone 17 Pro', 'iPhone 17 Pro Max'], phoneColour: 'Deep Blue', caseColours: ['Default (0NO)'],
-        price: 699, compareAt: 1299, requestedBy: 'Sample Marketer A', priority: 'Normal',
-        notes: 'Sample request for testing. Match the reference listing format.', status: 'Draft Ready',
-        podStock: 'Synced · POD - Prisma - Apple (sample)', sku: 'Sample SKU', score: 94,
-        rubric: {
-          areas: { title: 12, images: 26, description: 14, variants: 14, pricing: 10, trust: 9, technical: 9 },
-          items: { A1: 3, A2: 2, A3: 3, A4: 2, A5: 2, B1: 5, B2: 5, B3: 3, B4: 3, B5: 4, B6: 2, B7: 2, B8: 2, C1: 3, C2: 5, C3: 3, C4: 1, C5: 2, D1: 4, D2: 4, D3: 3, D4: 2, D5: 1, E1: 4, E2: 2, E3: 2, E4: 2, F1: 3, F2: 4, F3: 1, F4: 1, G1: 2, G2: 2, G3: 2, G4: 2, G5: 1 },
-          caps: [],
-          seoTitle: 'Midnight Bloom - Prisma Case for iPhone 17 Pro & 17 Pro Max',
-          metaDescription: 'Midnight Bloom - Prisma phone case for iPhone 17 Pro and 17 Pro Max. Floral print design with a precise camera cutout. The design is printed - not textured or embossed.',
-          notes: ['Images: 7 of 8 angles supplied (bottom edge shot missing).', 'Shopify verification (F4) happens after publishing.']
-        },
-        seoTitle: 'Midnight Bloom - Prisma Case for iPhone 17 Pro & 17 Pro Max',
-        metaDescription: 'Midnight Bloom - Prisma phone case for iPhone 17 Pro and 17 Pro Max. Floral print design with a precise camera cutout. The design is printed - not textured or embossed.',
-        draftUrl: '', shopifyUrl: '', zopoxoUrl: '', botNotes: 'Draft prepared in sample mode. 7 images attached.',
-        approver: '', approvedAt: '', liveAt: '', remakeRemarks: '', issueCategory: '', remakeCount: 0, sample: true
-      },
-      {
-        id: 'REQ-102', createdAt: '2026-12-28T08:42:00.000Z', updatedAt: '2026-12-28T08:42:00.000Z', store: 'alphacases.in',
-        designName: 'Retro Grid', productTitle: '', imageUrls: [], thumbnail: '',
-        imageMode: 'anchor', referenceUrl: 'https://alphacases.in/', series: 'Vogue',
-        models: ['iPhone 16 Pro', 'iPhone 16 Pro Max', 'iPhone 17 Pro'], phoneColour: 'Silver', caseColours: ['Midnight Black'],
-        price: 599, compareAt: 999, requestedBy: 'Sample Marketer B', priority: 'High',
-        notes: 'Sample request. Only 1 reference photo supplied — generate 8 angles after anchor approval.', status: 'Pending',
-        podStock: '', sku: '', score: null, rubric: null, seoTitle: '', metaDescription: '',
-        draftUrl: '', shopifyUrl: '', zopoxoUrl: '', botNotes: '',
-        approver: '', approvedAt: '', liveAt: '', remakeRemarks: '', issueCategory: '', remakeCount: 0, sample: true
-      },
-      {
-        id: 'REQ-103', createdAt: '2026-12-27T07:15:00.000Z', updatedAt: '2026-12-28T05:05:00.000Z', store: 'prettyplz.in',
-        designName: 'Pastel Hearts', productTitle: 'Pastel Hearts - Spectra', imageUrls: [], thumbnail: '',
-        imageMode: 'ready', referenceUrl: 'https://prettyplz.in/', series: 'Spectra',
-        models: ['iPhone 17', 'iPhone 17 Pro'], phoneColour: 'N/A', caseColours: ['Default (0NO)'],
-        price: 649, compareAt: 1199, requestedBy: 'Sample Marketer C', priority: 'Normal',
-        notes: 'Sample request.', status: 'Remake Requested',
-        podStock: 'Synced · POD - Spectra - Apple (sample)', sku: 'Sample SKU', score: 72,
-        rubric: {
-          areas: { title: 11, images: 19, description: 13, variants: 13, pricing: 8, trust: 4, technical: 4 },
-          items: {},
-          caps: ['Sample: image 3 was a collage — flagged by the reviewer and sent back for remake.'],
-          seoTitle: 'Pastel Hearts - Spectra',
-          metaDescription: 'Pastel Hearts - Spectra phone case.',
-          notes: ['Reviewer flagged a collage image and a short meta description.']
-        },
-        seoTitle: 'Pastel Hearts - Spectra', metaDescription: 'Pastel Hearts - Spectra phone case.',
-        draftUrl: '', shopifyUrl: '', zopoxoUrl: '', botNotes: '',
-        approver: '', approvedAt: '', liveAt: '',
-        remakeRemarks: 'Image 3 is a collage of two angles — please replace it with separate single-angle shots. Also, the front lip shot should use Apple\'s white "hello" screen, and the meta description is too short.',
-        issueCategory: 'Images / Camera Layout', remakeBy: 'Sample Reviewer', remakeAt: '2026-12-28T05:05:00.000Z', remakeCount: 1, sample: true
-      },
-      {
-        id: 'REQ-104', createdAt: '2026-12-26T05:20:00.000Z', updatedAt: '2026-12-27T09:40:00.000Z', store: 'alphacases.in',
-        designName: 'Ocean Marble', productTitle: 'Ocean Marble - Crystal', imageUrls: [], thumbnail: '',
-        imageMode: 'ready', referenceUrl: 'https://alphacases.in/', series: 'Crystal',
-        models: ['iPhone 17 Pro', 'iPhone 17 Pro Max'], phoneColour: 'Silver', caseColours: ['Default (0NO)'],
-        price: 599, compareAt: 999, requestedBy: 'Sample Marketer B', priority: 'Normal',
-        notes: 'Sample request.', status: 'Live',
-        podStock: 'Synced · POD - Crystal - Apple (sample)', sku: 'Sample SKU', score: 96,
-        rubric: {
-          areas: { title: 12, images: 27, description: 15, variants: 14, pricing: 10, trust: 9, technical: 9 },
-          items: { A1: 3, A2: 2, A3: 3, A4: 2, A5: 2, B1: 5, B2: 5, B3: 3, B4: 3, B5: 5, B6: 2, B7: 2, B8: 2, C1: 3, C2: 5, C3: 3, C4: 2, C5: 2, D1: 4, D2: 4, D3: 3, D4: 2, D5: 1, E1: 4, E2: 2, E3: 2, E4: 2, F1: 3, F2: 4, F3: 1, F4: 1, G1: 2, G2: 2, G3: 2, G4: 2, G5: 1 },
-          caps: [],
-          seoTitle: 'Ocean Marble - Crystal Case for iPhone 17 Pro & 17 Pro Max',
-          metaDescription: 'Ocean Marble - Crystal phone case for iPhone 17 Pro and 17 Pro Max. Blue marble print design with a precise camera cutout. The design is printed - not textured or embossed.',
-          notes: ['Published after reviewer approval (sample).']
-        },
-        seoTitle: 'Ocean Marble - Crystal Case for iPhone 17 Pro & 17 Pro Max',
-        metaDescription: 'Ocean Marble - Crystal phone case for iPhone 17 Pro and 17 Pro Max. Blue marble print design with a precise camera cutout. The design is printed - not textured or embossed.',
-        draftUrl: '', shopifyUrl: '', zopoxoUrl: '', botNotes: 'Published on the hourly run after approval (sample).',
-        approver: 'Sample Reviewer', approvedAt: '2026-12-27T08:10:00.000Z', liveAt: '2026-12-27T09:40:00.000Z', remakeRemarks: '', issueCategory: '', remakeCount: 0, sample: true
-      }
-    ];
-    var training = [
-      {
-        id: 'TRN-001', at: '2026-12-28T05:05:00.000Z', updatedAt: '2026-12-28T05:05:00.000Z', requestId: 'REQ-103', store: 'prettyplz.in',
-        product: 'Pastel Hearts - Spectra', category: 'Images / Camera Layout',
-        remarks: 'Image 3 is a collage of two angles — please replace it with separate single-angle shots. Also, the front lip shot should use Apple\'s white "hello" screen, and the meta description is too short.',
-        by: 'Sample Reviewer', status: 'Queued for Bot Training', sample: true
-      }
-    ];
-    return { requests: requests, training: training };
-  }
-
   /* ===================== Persistence ===================== */
+  function isSampleFlag(v) { return v === true || String(v).toUpperCase() === 'TRUE'; }
+  function isSampleRequestRow(r) {
+    if (!r || typeof r !== 'object') return true;
+    return isSampleFlag(r.sample) || SAMPLE_REQUEST_IDS[String(r.id || '')] === true;
+  }
+  function isSampleTrainingRow(t) {
+    if (!t || typeof t !== 'object') return true;
+    return isSampleFlag(t.sample) || String(t.id || '') === 'TRN-001';
+  }
+  function migrateLegacyList(legacyKey, isSample) {
+    var legacy = lsGet(legacyKey, []);
+    if (!Array.isArray(legacy)) return [];
+    return legacy.filter(function (row) { return !isSample(row); });
+  }
   function loadLocal() {
     var r = lsGet(LS_REQUESTS, null);
     var t = lsGet(LS_TRAINING, null);
-    if (!Array.isArray(r) || !Array.isArray(t)) {
-      var s = sampleData();
-      r = s.requests; t = s.training;
-      lsSet(LS_REQUESTS, r); lsSet(LS_TRAINING, t);
+    var migrated = false;
+    if (!Array.isArray(r)) { r = migrateLegacyList(LS_REQUESTS_V1, isSampleRequestRow); migrated = true; }
+    if (!Array.isArray(t)) { t = migrateLegacyList(LS_TRAINING_V1, isSampleTrainingRow); migrated = true; }
+    state.requests = (Array.isArray(r) ? r : []).map(normalizeRequest);
+    state.training = (Array.isArray(t) ? t : []).map(normalizeTraining);
+    if (migrated) {
+      saveLocal();
+      lsDel(LS_REQUESTS_V1);
+      lsDel(LS_TRAINING_V1);
     }
-    state.requests = r.map(normalizeRequest);
-    state.training = t.map(normalizeTraining);
     state.webAppUrl = lsGet(LS_URL, '') || '';
   }
   function saveLocal() { lsSet(LS_REQUESTS, state.requests); lsSet(LS_TRAINING, state.training); }
+  function emptyState(title, detail, cta) {
+    return '<div class="empty"><h3>' + title + '</h3>' + (detail ? '<p>' + detail + '</p>' : '') + (cta || '') + '</div>';
+  }
 
   function splitList(v) {
     if (Array.isArray(v)) return v.map(String).map(function (x) { return x.trim(); }).filter(Boolean);
@@ -1265,7 +1205,9 @@ Duplicate found → Duplicate / Rejected</pre>
     var base = (state.status === '__all__' || (state.status && REQUEST_STAGE.indexOf(state.status) < 0)) ? state.requests.length : stageTotal;
     $('#resultCount').textContent = list.length + ' of ' + base + ' request' + (base === 1 ? '' : 's');
     if (!list.length) {
-      $('#queueList').innerHTML = '<div class="empty">' + (state.requests.length ? 'No listing requests match these filters.' : 'No requests yet. Click <b>+ New Request</b> to add one.') + '</div>';
+      $('#queueList').innerHTML = state.requests.length
+        ? emptyState('No listing requests match these filters.', 'Try a different search or clear the filters.')
+        : emptyState('No listing requests yet', 'Submit a POD listing request to start the queue.', '<button class="btn btn-primary" type="button" data-action="new-request">+ New Request</button>');
       return;
     }
     $('#queueList').innerHTML = list.map(function (r) { return requestCard(r, 'requests'); }).join('');
@@ -1287,7 +1229,9 @@ Duplicate found → Duplicate / Rejected</pre>
     var total = state.requests.filter(function (r) { return APPROVAL_STAGE.indexOf(r.status) >= 0; }).length;
     $('#approvalResultCount').textContent = list.length + ' of ' + total + ' listing' + (total === 1 ? '' : 's');
     if (!list.length) {
-      $('#approvalList').innerHTML = '<div class="empty">' + (total ? 'No approval requests match these filters.' : 'Nothing is waiting for approval. Drafts appear here once TL - Listing marks them <b>Draft Ready</b>.') + '</div>';
+      $('#approvalList').innerHTML = total
+        ? emptyState('No approval requests match these filters.', 'Try a different search or clear the filters.')
+        : emptyState('No listings awaiting approval', 'Drafts appear here once TL - Listing marks them Draft Ready.');
       return;
     }
     $('#approvalList').innerHTML = list.map(function (r) { return requestCard(r, 'approvals'); }).join('');
@@ -1305,10 +1249,16 @@ Duplicate found → Duplicate / Rejected</pre>
       '<div class="mini-kpi"><div class="label">Queued for Bot Training</div><div class="value">' + queued + '</div></div>' +
       '<div class="mini-kpi"><div class="label">Trained &amp; Applied</div><div class="value">' + (ts.length - queued) + '</div></div>' +
       '<div class="mini-kpi"><div class="label">Most common issue</div><div class="value" style="font-size:15px;padding-top:5px">' + (top ? esc(top) + ' (' + cats[top] + ')' : '—') + '</div></div>';
+    var tableWrap = $('#trainingTableWrap');
+    var emptyEl = $('#trainingEmpty');
     if (!ts.length) {
-      $('#trainingBody').innerHTML = '<tr><td colspan="8" class="muted" style="text-align:center;padding:30px">No remake remarks yet. Remarks from “Remake (With Changes)” appear here automatically.</td></tr>';
+      $('#trainingBody').innerHTML = '';
+      if (tableWrap) tableWrap.hidden = true;
+      if (emptyEl) emptyEl.hidden = false;
       return;
     }
+    if (tableWrap) tableWrap.hidden = false;
+    if (emptyEl) emptyEl.hidden = true;
     $('#trainingBody').innerHTML = ts.map(function (t) {
       var applied = t.status === 'Trained & Applied';
       return '<tr>' +
@@ -1349,8 +1299,7 @@ Duplicate found → Duplicate / Rejected</pre>
     $('#statusFlow').innerHTML = STATUSES.map(statusPill).join('');
     $('#webAppUrl').value = state.webAppUrl || '';
     $('#autoRefresh').checked = !!lsGet(LS_AUTOREFRESH, false);
-    var samples = state.requests.filter(function (r) { return r.sample; }).length;
-    $('#dataSummary').textContent = state.requests.length + ' requests (' + samples + ' sample) · ' + state.training.length + ' training remarks stored in this browser.';
+    $('#dataSummary').textContent = state.requests.length + ' request' + (state.requests.length === 1 ? '' : 's') + ' · ' + state.training.length + ' training remark' + (state.training.length === 1 ? '' : 's') + ' stored in this browser.';
     renderConn();
   }
   function renderConn() {
@@ -1737,7 +1686,8 @@ Duplicate found → Duplicate / Rejected</pre>
     function onCardClick(e) {
       var el = e.target.closest('[data-action]'); if (!el) return;
       var a = el.dataset.action, id = el.dataset.id;
-      if (a === 'approve') openApprove(id);
+      if (a === 'new-request') showView('submit');
+      else if (a === 'approve') openApprove(id);
       else if (a === 'remake') openRemake(id);
       else if (a === 'marklive') markLive(id);
       else if (a === 'rubric') openRubric(id);
@@ -1818,11 +1768,15 @@ Duplicate found → Duplicate / Rejected</pre>
     $('#autoRefresh').addEventListener('change', function () { lsSet(LS_AUTOREFRESH, this.checked); toast(this.checked ? 'Auto-refresh every 5 minutes enabled.' : 'Auto-refresh disabled.', 'ok'); });
     $('#exportCsvBtn').addEventListener('click', exportCsv);
     $('#exportJsonBtn').addEventListener('click', exportJson);
-    $('#resetSampleBtn').addEventListener('click', function () {
-      if (!confirm('Reset local portal data to the 4 sample requests? Requests you added in this browser will be removed locally.')) return;
-      var s = sampleData();
-      state.requests = s.requests.map(normalizeRequest); state.training = s.training.map(normalizeTraining);
-      saveLocal(); renderAll(); toast('Sample data restored.', 'ok');
+    $('#clearLocalBtn').addEventListener('click', function () {
+      if (!confirm('Clear all local listing requests and training log entries stored in this browser?')) return;
+      state.requests = [];
+      state.training = [];
+      saveLocal();
+      lsDel(LS_REQUESTS_V1);
+      lsDel(LS_TRAINING_V1);
+      renderAll();
+      toast('Local data cleared.', 'ok');
     });
 
     setInterval(function () { if (state.webAppUrl && lsGet(LS_AUTOREFRESH, false)) syncNow(true); }, 5 * 60 * 1000);
