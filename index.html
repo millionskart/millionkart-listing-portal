@@ -394,7 +394,8 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
 .feedback-item .top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .feedback-item .note{font-size:15px;line-height:1.45}
 .simple-meta{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:14px;color:var(--text-2)}
-.simple-meta b{color:var(--text);font-weight:600}
+.simple-meta b{color:var(--text);font-weight:600;word-break:break-word}
+.toolbar select.series-filter{max-width:240px}
 .score-simple{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--fill);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600;width:100%;justify-content:center}
 .score-simple.none{color:var(--text-3);font-weight:500;cursor:default}
 @media (max-width:640px){.store-cards{grid-template-columns:1fr}.submit-card{padding:20px}}
@@ -501,14 +502,13 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
               <textarea id="notes" maxlength="1000" placeholder="Only iPhone 17 Pro, Deep Blue phone inside"></textarea>
             </div>
             <div class="field">
-              <label for="series">Series / Shell <span class="muted">(optional)</span></label>
+              <label for="series">Shell / Series <span class="muted">(optional)</span></label>
               <select id="series">
-                <option value="">We will match this from the similar product</option>
-                <option>Prisma</option><option>Vogue</option><option>Regalia</option><option>Lumea</option>
-                <option>Spectra</option><option>Crystal</option><option>Signature</option><option>Fusion</option>
-                <option>Glaze</option><option>Custom</option>
+                <option value="">Pick automatically from reference link</option>
+                <option value="Other">Other</option>
               </select>
-              <input type="text" id="seriesCustom" maxlength="40" placeholder="Custom series name" hidden>
+              <input type="text" id="seriesCustom" maxlength="60" placeholder="Other shell or series name" hidden>
+              <span class="help" id="seriesHelp">Pick a website first to see every shell sold there.</span>
             </div>
             <div class="field">
               <span class="label-like">Phone models <span class="muted">(optional)</span></span>
@@ -566,6 +566,9 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
         <option value="alphacases.in">alphacases.in</option>
         <option value="prettyplz.in">prettyplz.in</option>
       </select>
+      <select id="seriesFilter" class="series-filter" aria-label="Filter by shell or series">
+        <option value="">All shells</option>
+      </select>
       <select id="statusFilter" aria-label="Filter by status">
         <option value="">Open requests</option>
       </select>
@@ -594,6 +597,9 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
         <option value="boldacc.co">boldacc.co</option>
         <option value="alphacases.in">alphacases.in</option>
         <option value="prettyplz.in">prettyplz.in</option>
+      </select>
+      <select id="approvalSeriesFilter" class="series-filter" aria-label="Filter by shell or series">
+        <option value="">All shells</option>
       </select>
       <select id="approvalStatusFilter" aria-label="Filter by status">
         <option value="">All</option>
@@ -625,6 +631,9 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
         <option value="boldacc.co">boldacc.co</option>
         <option value="alphacases.in">alphacases.in</option>
         <option value="prettyplz.in">prettyplz.in</option>
+      </select>
+      <select id="liveSeriesFilter" class="series-filter" aria-label="Filter by shell or series">
+        <option value="">All shells</option>
       </select>
       <button class="btn btn-sm" id="liveClearFilters" type="button">Clear</button>
       <span class="result-count" id="liveResultCount"></span>
@@ -784,6 +793,45 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     'alphacases.in': { name: 'Alpha Cases', cls: 'store-alphacases' },
     'prettyplz.in': { name: 'PrettyPlz', cls: 'store-prettyplz' }
   };
+  var STORE_SHELLS = {
+    'boldacc.co': [
+      'Prisma',
+      'Spectra',
+      'Fusion',
+      'Vogue',
+      'Cloud Series',
+      'Regalia',
+      'Shadow Series',
+      'Metallic Series',
+      'Pastel Pop Series',
+      'Crystal',
+      'Glaze',
+      'Anti-Yellow Clear Case'
+    ],
+    'alphacases.in': [
+      'Prisma',
+      'Spectra',
+      'Fusion',
+      'Vogue',
+      'Cloud Series',
+      'Anti-Yellow Clear Case',
+      'Shadow Series',
+      'Pastel Pop Series',
+      'Metallic Series',
+      'Lumea',
+      'Crystal',
+      'Glaze',
+      'Regalia'
+    ],
+    'prettyplz.in': [
+      'Lumea',
+      'Minimal Series',
+      'Pastel Pop Series',
+      'Shadow Series',
+      'Mirror Muse Series'
+    ]
+  };
+  var SERIES_OTHER = 'Other';
   var STATUSES = ['Pending', 'In Progress', 'Needs Info', 'Needs OTP', 'Needs Anchor Approval', 'Draft Ready', 'Approved → Publishing', 'Live', 'Remake Requested', 'Duplicate / Rejected'];
   var STATUS_CLASS = {
     'Pending': 'st-pending', 'In Progress': 'st-progress', 'Needs Info': 'st-info', 'Needs OTP': 'st-otp',
@@ -850,7 +898,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
   ];
 
   /* ===================== State ===================== */
-  var state = { requests: [], training: [], webAppUrl: '', connected: false, connError: '', live: false, search: '', store: '', status: '', aSearch: '', aStore: '', aStatus: '', liveSearch: '', liveStore: '', uploads: [], activeId: null };
+  var state = { requests: [], training: [], webAppUrl: '', connected: false, connError: '', live: false, search: '', store: '', series: '', status: '', aSearch: '', aStore: '', aSeries: '', aStatus: '', liveSearch: '', liveStore: '', liveSeries: '', uploads: [], activeId: null };
 
   /* ===================== Helpers ===================== */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -1179,6 +1227,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     if ((r.status === 'Approved → Publishing' || r.status === 'Live' || r.status === 'Approved') && r.approver) {
       h += '<div>Approved by <b>' + esc(r.approver) + '</b></div>';
     }
+    if (r.series) h += '<div>Shell / Series <b>' + esc(r.series) + '</b></div>';
     if (r.price !== '') h += '<div>Price <b>' + inr(r.price) + '</b></div>';
     h += '</div>';
     h += '<div class="links">' + listingLinkPill(r) + linkPill(r.referenceUrl, 'Similar product') +
@@ -1212,6 +1261,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
       else if (state.status) { if (r.status !== state.status) return false; }
       else if (REQUEST_STAGE.indexOf(r.status) < 0) return false;
       if (state.store && r.store !== state.store) return false;
+      if (state.series && r.series !== state.series) return false;
       return matchesText(r, state.search);
     }).sort(function (a, b) {
       var ra = a.status === 'Remake Requested' ? 0 : 1, rb = b.status === 'Remake Requested' ? 0 : 1;
@@ -1239,6 +1289,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
       if (APPROVAL_STAGE.indexOf(r.status) < 0) return false;
       if (state.aStatus && r.status !== state.aStatus) return false;
       if (state.aStore && r.store !== state.aStore) return false;
+      if (state.aSeries && r.series !== state.aSeries) return false;
       return matchesText(r, state.aSearch);
     }).sort(function (a, b) {
       var order = { 'Draft Ready': 0, 'Approved → Publishing': 1, 'Live': 2 };
@@ -1274,6 +1325,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     h += '<div class="simple-meta">';
     h += '<div>Asked by <b>' + esc(r.requestedBy || '—') + '</b></div>';
     h += '<div>Approved by <b>' + esc(r.approver || '—') + '</b>' + (liveWhen ? ' · ' + fmtDate(liveWhen) : '') + '</div>';
+    if (r.series) h += '<div>Shell / Series <b>' + esc(r.series) + '</b></div>';
     h += '</div>';
     h += '<div class="links">' + listingLinkPill(r, true) +
       (r.shopifyUrl ? linkPill(r.shopifyUrl, 'Shopify Admin') : '') +
@@ -1287,6 +1339,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     return state.requests.filter(function (r) {
       if (r.status !== 'Live') return false;
       if (state.liveStore && r.store !== state.liveStore) return false;
+      if (state.liveSeries && r.series !== state.liveSeries) return false;
       return matchesText(r, state.liveSearch);
     }).sort(function (a, b) {
       return String(b.liveAt || b.updatedAt || '').localeCompare(String(a.liveAt || a.updatedAt || ''));
@@ -1377,7 +1430,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     }
   }
 
-  function renderAll() { renderKpis(); renderQueue(); renderApprovals(); renderLive(); renderTraining(); renderSyncTab(); }
+  function renderAll() { syncAllSeriesFilters(); renderKpis(); renderQueue(); renderApprovals(); renderLive(); renderTraining(); renderSyncTab(); }
 
   /* ===================== Tabs ===================== */
   var VIEWS = ['requests', 'approvals', 'live', 'submit', 'training', 'sync'];
@@ -1523,6 +1576,69 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     openModal('imageOverlay');
   }
 
+  /* ===================== Shell / Series lists ===================== */
+  function selectedStore() {
+    return ($('input[name="store"]:checked') || {}).value || '';
+  }
+  function uniqueShells(stores) {
+    var seen = {};
+    var out = [];
+    (stores || Object.keys(STORE_SHELLS)).forEach(function (store) {
+      (STORE_SHELLS[store] || []).forEach(function (name) {
+        if (!seen[name]) { seen[name] = true; out.push(name); }
+      });
+    });
+    return out;
+  }
+  function shellsForStore(store) {
+    if (store && STORE_SHELLS[store]) return STORE_SHELLS[store].slice();
+    return uniqueShells();
+  }
+  function shellsForFilter(store) {
+    var list = shellsForStore(store);
+    var seen = {};
+    list.forEach(function (name) { seen[name] = true; });
+    state.requests.forEach(function (r) {
+      if (store && r.store !== store) return;
+      if (r.series && !seen[r.series]) { seen[r.series] = true; list.push(r.series); }
+    });
+    return list;
+  }
+  function fillSelectOptions(select, values, placeholder, extraLast) {
+    if (!select) return;
+    var prev = select.value;
+    var html = '<option value="">' + esc(placeholder) + '</option>';
+    values.forEach(function (name) {
+      html += '<option value="' + esc(name) + '">' + esc(name) + '</option>';
+    });
+    if (extraLast) html += '<option value="' + esc(extraLast) + '">' + esc(extraLast) + '</option>';
+    select.innerHTML = html;
+    var keep = prev && Array.prototype.some.call(select.options, function (o) { return o.value === prev; });
+    select.value = keep ? prev : '';
+  }
+  function syncFormSeriesOptions() {
+    var store = selectedStore();
+    var help = $('#seriesHelp');
+    fillSelectOptions($('#series'), store ? shellsForStore(store) : [], 'Pick automatically from reference link', SERIES_OTHER);
+    if (help) {
+      help.textContent = store
+        ? 'Every shell sold on ' + store + ' is listed here.'
+        : 'Pick a website first to see every shell sold there.';
+    }
+    var custom = $('#seriesCustom');
+    if (custom) custom.hidden = $('#series').value !== SERIES_OTHER;
+  }
+  function syncSeriesFilter(select, store, current) {
+    fillSelectOptions(select, shellsForFilter(store), 'All shells');
+    if (select && current && Array.prototype.some.call(select.options, function (o) { return o.value === current; })) select.value = current;
+    return select ? select.value : '';
+  }
+  function syncAllSeriesFilters() {
+    state.series = syncSeriesFilter($('#seriesFilter'), state.store, state.series);
+    state.aSeries = syncSeriesFilter($('#approvalSeriesFilter'), state.aStore, state.aSeries);
+    state.liveSeries = syncSeriesFilter($('#liveSeriesFilter'), state.liveStore, state.liveSeries);
+  }
+
   /* ===================== Submit form ===================== */
   function buildChips() {
     $('#modelChips').innerHTML = MODELS.map(function (m) { return '<label class="chip-toggle"><input type="checkbox" name="models" value="' + esc(m) + '">' + esc(m) + '</label>'; }).join('');
@@ -1584,6 +1700,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     }
     var lastName = lsGet(LS_REQUESTER, '') || '';
     if (lastName && lastName !== 'Team') $('#requestedBy').value = lastName;
+    syncFormSeriesOptions();
   }
   function setSubmitBusy(busy) {
     var btn = $('#submitRequestBtn');
@@ -1599,6 +1716,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     $all('.err').forEach(function (e) { e.classList.remove('show'); });
     $all('.invalid').forEach(function (e) { e.classList.remove('invalid'); });
     restoreFormDefaults();
+    syncFormSeriesOptions();
     setSubmitBusy(false);
   }
   function submitForm(ev) {
@@ -1608,7 +1726,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     var store = ($('input[name="store"]:checked') || {}).value || '';
     setErr('store', !store); if (!store) ok = false;
     var series = $('#series').value;
-    if (series === 'Custom') series = $('#seriesCustom').value.trim();
+    if (series === SERIES_OTHER || series === 'Custom') series = $('#seriesCustom').value.trim();
     var imageUrl = $('#imageUrl').value.trim();
     var hasPhoto = state.uploads.length > 0 || isHttpUrl(imageUrl);
     setErr('photo', !hasPhoto); if (!hasPhoto) ok = false;
@@ -1647,8 +1765,9 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     state.requests.push(r);
     saveLocal();
     resetForm();
-    state.search = ''; state.store = ''; state.status = '';
-    $('#searchInput').value = ''; $('#storeFilter').value = ''; $('#statusFilter').value = '';
+    state.search = ''; state.store = ''; state.series = ''; state.status = '';
+    $('#searchInput').value = ''; $('#storeFilter').value = ''; $('#seriesFilter').value = ''; $('#statusFilter').value = '';
+    syncAllSeriesFilters();
     renderAll();
     showView('requests');
     toast('Request submitted. We will create the listing for you.', 'ok');
@@ -1769,9 +1888,10 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     if ($('#newRequestBtn')) $('#newRequestBtn').addEventListener('click', function () { showView('submit'); });
 
     $('#searchInput').addEventListener('input', function (e) { state.search = e.target.value; renderQueue(); });
-    $('#storeFilter').addEventListener('change', function (e) { state.store = e.target.value; renderQueue(); });
+    $('#storeFilter').addEventListener('change', function (e) { state.store = e.target.value; state.series = syncSeriesFilter($('#seriesFilter'), state.store, state.series); renderQueue(); });
+    $('#seriesFilter').addEventListener('change', function (e) { state.series = e.target.value; renderQueue(); });
     $('#statusFilter').addEventListener('change', function (e) { state.status = e.target.value; renderQueue(); });
-    $('#clearFilters').addEventListener('click', function () { state.search = ''; state.store = ''; state.status = ''; $('#searchInput').value = ''; $('#storeFilter').value = ''; $('#statusFilter').value = ''; renderQueue(); });
+    $('#clearFilters').addEventListener('click', function () { state.search = ''; state.store = ''; state.series = ''; state.status = ''; $('#searchInput').value = ''; $('#storeFilter').value = ''; $('#statusFilter').value = ''; syncAllSeriesFilters(); renderQueue(); });
 
     function onCardClick(e) {
       var el = e.target.closest('[data-action]'); if (!el) return;
@@ -1783,15 +1903,17 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
       else if (a === 'rubric') openRubric(id);
       else if (a === 'images') openImages(id);
       else if (a === 'goto-approval') {
-        state.aSearch = ''; state.aStore = ''; state.aStatus = '';
-        $('#approvalSearchInput').value = ''; $('#approvalStoreFilter').value = ''; $('#approvalStatusFilter').value = '';
+        state.aSearch = ''; state.aStore = ''; state.aSeries = ''; state.aStatus = '';
+        $('#approvalSearchInput').value = ''; $('#approvalStoreFilter').value = ''; $('#approvalSeriesFilter').value = ''; $('#approvalStatusFilter').value = '';
+        syncAllSeriesFilters();
         renderApprovals(); showView('approvals');
         var card = $('#approvalList .req[data-id="' + id + '"]');
         if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.style.boxShadow = '0 0 0 4px rgba(0,113,227,.22)'; setTimeout(function () { card.style.boxShadow = ''; }, 2500); }
       }
       else if (a === 'goto-live') {
-        state.liveSearch = ''; state.liveStore = '';
-        $('#liveSearchInput').value = ''; $('#liveStoreFilter').value = '';
+        state.liveSearch = ''; state.liveStore = ''; state.liveSeries = '';
+        $('#liveSearchInput').value = ''; $('#liveStoreFilter').value = ''; $('#liveSeriesFilter').value = '';
+        syncAllSeriesFilters();
         renderLive(); showView('live');
         var liveCardEl = $('#liveList .req[data-id="' + id + '"]');
         if (liveCardEl) { liveCardEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); liveCardEl.style.boxShadow = '0 0 0 4px rgba(29,131,72,.22)'; setTimeout(function () { liveCardEl.style.boxShadow = ''; }, 2500); }
@@ -1807,13 +1929,15 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     if ($('#newRequestInlineBtn')) $('#newRequestInlineBtn').addEventListener('click', function () { showView('submit'); });
 
     $('#approvalSearchInput').addEventListener('input', function (e) { state.aSearch = e.target.value; renderApprovals(); });
-    $('#approvalStoreFilter').addEventListener('change', function (e) { state.aStore = e.target.value; renderApprovals(); });
+    $('#approvalStoreFilter').addEventListener('change', function (e) { state.aStore = e.target.value; state.aSeries = syncSeriesFilter($('#approvalSeriesFilter'), state.aStore, state.aSeries); renderApprovals(); });
+    $('#approvalSeriesFilter').addEventListener('change', function (e) { state.aSeries = e.target.value; renderApprovals(); });
     $('#approvalStatusFilter').addEventListener('change', function (e) { state.aStatus = e.target.value; renderApprovals(); });
-    $('#approvalClearFilters').addEventListener('click', function () { state.aSearch = ''; state.aStore = ''; state.aStatus = ''; $('#approvalSearchInput').value = ''; $('#approvalStoreFilter').value = ''; $('#approvalStatusFilter').value = ''; renderApprovals(); });
+    $('#approvalClearFilters').addEventListener('click', function () { state.aSearch = ''; state.aStore = ''; state.aSeries = ''; state.aStatus = ''; $('#approvalSearchInput').value = ''; $('#approvalStoreFilter').value = ''; $('#approvalStatusFilter').value = ''; syncAllSeriesFilters(); renderApprovals(); });
 
     $('#liveSearchInput').addEventListener('input', function (e) { state.liveSearch = e.target.value; renderLive(); });
-    $('#liveStoreFilter').addEventListener('change', function (e) { state.liveStore = e.target.value; renderLive(); });
-    $('#liveClearFilters').addEventListener('click', function () { state.liveSearch = ''; state.liveStore = ''; $('#liveSearchInput').value = ''; $('#liveStoreFilter').value = ''; renderLive(); });
+    $('#liveStoreFilter').addEventListener('change', function (e) { state.liveStore = e.target.value; state.liveSeries = syncSeriesFilter($('#liveSeriesFilter'), state.liveStore, state.liveSeries); renderLive(); });
+    $('#liveSeriesFilter').addEventListener('change', function (e) { state.liveSeries = e.target.value; renderLive(); });
+    $('#liveClearFilters').addEventListener('click', function () { state.liveSearch = ''; state.liveStore = ''; state.liveSeries = ''; $('#liveSearchInput').value = ''; $('#liveStoreFilter').value = ''; syncAllSeriesFilters(); renderLive(); });
 
     $('#trainingBody').addEventListener('click', function (e) {
       var el = e.target.closest('[data-action="toggle-training"]'); if (!el) return;
@@ -1832,7 +1956,10 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     /* Form */
     $('#requestForm').addEventListener('submit', submitForm);
     $('#requestForm').addEventListener('reset', function () { setTimeout(resetForm, 0); });
-    $('#series').addEventListener('change', function () { $('#seriesCustom').hidden = this.value !== 'Custom'; if (this.value) clearErr('series'); });
+    $all('input[name="store"]').forEach(function (el) {
+      el.addEventListener('change', function () { clearErr('store'); syncFormSeriesOptions(); });
+    });
+    $('#series').addEventListener('change', function () { $('#seriesCustom').hidden = this.value !== SERIES_OTHER; if (this.value) clearErr('series'); });
     var dz = $('#dropzone'), fi = $('#fileInput');
     dz.addEventListener('click', function () { fi.click(); });
     dz.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); } });
@@ -1887,6 +2014,8 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     buildChips();
     bind();
     restoreFormDefaults();
+    syncFormSeriesOptions();
+    syncAllSeriesFilters();
     renderAll();
     var hash = (location.hash || '').replace('#', '');
     showView(hash === 'queue' ? 'requests' : (VIEWS.indexOf(hash) >= 0 ? hash : 'submit'), true);
