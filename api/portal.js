@@ -145,7 +145,7 @@ async function loadState() {
   try { parsed = JSON.parse(text); } catch (e) { parsed = {}; }
   return {
     state: {
-      requests: Array.isArray(parsed.requests) ? parsed.requests : [],
+      requests: Array.isArray(parsed.requests) ? parsed.requests.map(normalizeRequest) : [],
       trainingLog: Array.isArray(parsed.trainingLog) ? parsed.trainingLog : (Array.isArray(parsed.training) ? parsed.training : []),
       updatedAt: parsed.updatedAt || nowIso()
     },
@@ -170,18 +170,44 @@ async function saveState(state, etag) {
   return payload;
 }
 
+function normalizeRequest(request) {
+  var req = Object.assign({}, request || {});
+  req.draftUrl = req.draftUrl || '';
+  req.liveUrl = req.liveUrl || '';
+  req.shopifyUrl = req.shopifyUrl || '';
+  req.zopoxoUrl = req.zopoxoUrl || '';
+  req.approver = req.approver || '';
+  req.approvedAt = req.approvedAt || '';
+  req.liveAt = req.liveAt || '';
+  return req;
+}
+
+function keepFilled(next, prev, key) {
+  if (!prev) return;
+  if ((next[key] == null || next[key] === '') && prev[key]) next[key] = prev[key];
+}
+
 function mergeById(list, item) {
   var next = Array.isArray(list) ? list.slice() : [];
   if (!item || !item.id) return next;
   var found = false;
   for (var i = 0; i < next.length; i++) {
     if (String(next[i].id) === String(item.id)) {
-      next[i] = item;
+      var merged = normalizeRequest(item);
+      var prev = next[i] || {};
+      keepFilled(merged, prev, 'draftUrl');
+      keepFilled(merged, prev, 'liveUrl');
+      keepFilled(merged, prev, 'shopifyUrl');
+      keepFilled(merged, prev, 'zopoxoUrl');
+      keepFilled(merged, prev, 'approver');
+      keepFilled(merged, prev, 'approvedAt');
+      keepFilled(merged, prev, 'liveAt');
+      next[i] = merged;
       found = true;
       break;
     }
   }
-  if (!found) next.push(item);
+  if (!found) next.push(normalizeRequest(item));
   return next;
 }
 
@@ -219,6 +245,7 @@ async function applyAction(state, body) {
   if (action === 'upsertRequest') {
     if (!body.request || typeof body.request !== 'object') throw new Error('Missing request.');
     var request = assignRequestId(state, body.request);
+    request = normalizeRequest(request);
     request = await persistRequestImages(request);
     state.requests = mergeById(state.requests, request);
     return state;
@@ -234,7 +261,7 @@ async function applyAction(state, body) {
     var requests = Array.isArray(body.requests) ? body.requests : [];
     var trainingLog = Array.isArray(body.trainingLog) ? body.trainingLog : (Array.isArray(body.training) ? body.training : []);
     var stored = [];
-    for (var i = 0; i < requests.length; i++) stored.push(await persistRequestImages(requests[i]));
+    for (var i = 0; i < requests.length; i++) stored.push(normalizeRequest(await persistRequestImages(requests[i])));
     state.requests = stored;
     state.trainingLog = trainingLog;
     return state;

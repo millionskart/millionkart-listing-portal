@@ -358,6 +358,11 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
 .jump-link:hover{text-decoration:underline}
 .tab .count.awaiting{background:#5e5ce6;color:#fff}
 .tab[aria-selected="true"] .count.awaiting{background:#5e5ce6;color:#fff}
+.tab .count.live{background:#1d8348;color:#fff}
+.tab[aria-selected="true"] .count.live{background:#1d8348;color:#fff}
+.link-pill.live-link{background:var(--green);color:#fff;font-weight:600;height:32px;padding:0 14px}
+.link-pill.live-link:hover{background:var(--green-hover);color:#fff;text-decoration:none}
+.req.live-card{grid-template-columns:minmax(0,1fr)}
 .review-score .score-ring{width:84px;height:84px}
 .review-score .score-ring .inner{width:66px;height:66px;font-size:21px}
 .review-score .ring-btn{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:50%}
@@ -418,6 +423,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
       <button class="tab" role="tab" id="tab-submit" data-view="submit" aria-selected="true" type="button">Submit Request</button>
       <button class="tab" role="tab" id="tab-requests" data-view="requests" aria-selected="false" type="button">All Requests <span class="count" id="requestsCount">0</span></button>
       <button class="tab" role="tab" id="tab-approvals" data-view="approvals" aria-selected="false" type="button">For Approval <span class="count awaiting" id="approvalCount" title="Listings ready to check">0</span></button>
+      <button class="tab" role="tab" id="tab-live" data-view="live" aria-selected="false" type="button">Live <span class="count live" id="liveCount" title="Listings already on the website">0</span></button>
       <button class="tab" role="tab" id="tab-training" data-view="training" aria-selected="false" type="button">Past Feedback <span class="count" id="trainingCount">0</span></button>
       <button class="tab" role="tab" id="tab-sync" data-view="sync" aria-selected="false" type="button">Settings</button>
     </nav>
@@ -601,7 +607,32 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     <div class="queue" id="approvalList"></div>
   </section>
 
-  <!-- ============ TAB 4: PAST FEEDBACK ============ -->
+  <!-- ============ TAB 4: LIVE ============ -->
+  <section class="view" id="view-live" role="tabpanel" aria-labelledby="tab-live" hidden>
+    <div class="section-head compact">
+      <div>
+        <h2>Live</h2>
+        <p>Open listings that are already on the website.</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="liveSearchInput" placeholder="Search by name, website or requester…" aria-label="Search live listings">
+      </div>
+      <select id="liveStoreFilter" aria-label="Filter by website">
+        <option value="">All websites</option>
+        <option value="boldacc.co">boldacc.co</option>
+        <option value="alphacases.in">alphacases.in</option>
+        <option value="prettyplz.in">prettyplz.in</option>
+      </select>
+      <button class="btn btn-sm" id="liveClearFilters" type="button">Clear</button>
+      <span class="result-count" id="liveResultCount"></span>
+    </div>
+    <div class="queue" id="liveList"></div>
+  </section>
+
+  <!-- ============ TAB 5: PAST FEEDBACK ============ -->
   <section class="view" id="view-training" role="tabpanel" aria-labelledby="tab-training" hidden>
     <div class="section-head">
       <div>
@@ -623,7 +654,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     </div>
   </section>
 
-  <!-- ============ TAB 5: SETTINGS ============ -->
+  <!-- ============ TAB 6: SETTINGS ============ -->
   <section class="view" id="view-sync" role="tabpanel" aria-labelledby="tab-sync" hidden>
     <div class="settings-wrap">
       <div class="section-head">
@@ -807,7 +838,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     ['Priority', 'Normal / High / Urgent'], ['Notes', 'Marketer notes'], ['Status', 'One of the portal statuses'],
     ['POD Stock', 'Filled by bot from POD - <Series> - <Brand>'], ['SKU', 'Filled by bot'], ['Grade A Score', '0–100'],
     ['Grade', 'A / B / C / D / F'], ['Rubric JSON', 'Area scores, item scores, caps, SEO preview'], ['SEO Title', 'Proposed, ≤ 60 chars'],
-    ['Meta Description', 'Proposed, ~150–160 chars'], ['Draft URL', 'Zopoxo / Shopify draft link'], ['Shopify URL', 'Live product link'],
+    ['Meta Description', 'Proposed, ~150–160 chars'], ['Draft URL', 'Zopoxo / Shopify draft link'], ['Live URL', 'Live product link'], ['Shopify URL', 'Shopify admin link'],
     ['Zopoxo URL', 'Zopoxo product link'], ['Bot Notes', 'Messages from TL - Listing (e.g. needs info)'], ['Approver', 'Who approved'],
     ['Approved At', 'ISO timestamp'], ['Live At', 'ISO timestamp'], ['Remake Remarks', 'Latest remake remarks'],
     ['Issue Category', 'Latest remake category'], ['Remake Count', 'Number of remake rounds'], ['Sample', 'TRUE for sample rows']
@@ -819,7 +850,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
   ];
 
   /* ===================== State ===================== */
-  var state = { requests: [], training: [], webAppUrl: '', connected: false, connError: '', live: false, search: '', store: '', status: '', aSearch: '', aStore: '', aStatus: '', uploads: [], activeId: null };
+  var state = { requests: [], training: [], webAppUrl: '', connected: false, connError: '', live: false, search: '', store: '', status: '', aSearch: '', aStore: '', aStatus: '', liveSearch: '', liveStore: '', uploads: [], activeId: null };
 
   /* ===================== Helpers ===================== */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -1034,7 +1065,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
       requestedBy: r.requestedBy || '', priority: r.priority || 'Normal', notes: r.notes || '', status: STATUSES.indexOf(r.status) >= 0 ? r.status : 'Pending',
       podStock: r.podStock || '', sku: r.sku || '', score: (r.score === '' || r.score == null) ? null : Number(r.score),
       rubric: r.rubric && typeof r.rubric === 'object' ? r.rubric : (typeof r.rubric === 'string' && r.rubric ? safeJson(r.rubric) : null),
-      seoTitle: r.seoTitle || '', metaDescription: r.metaDescription || '', draftUrl: r.draftUrl || '', shopifyUrl: r.shopifyUrl || '', zopoxoUrl: r.zopoxoUrl || '',
+      seoTitle: r.seoTitle || '', metaDescription: r.metaDescription || '', draftUrl: r.draftUrl || '', liveUrl: r.liveUrl || '', shopifyUrl: r.shopifyUrl || '', zopoxoUrl: r.zopoxoUrl || '',
       botNotes: r.botNotes || '', approver: r.approver || '', approvedAt: r.approvedAt || '', liveAt: r.liveAt || '',
       remakeRemarks: r.remakeRemarks || '', issueCategory: r.issueCategory || '', remakeBy: r.remakeBy || '', remakeAt: r.remakeAt || '',
       remakeCount: Number(r.remakeCount || 0), sample: r.sample === true || String(r.sample).toUpperCase() === 'TRUE'
@@ -1080,6 +1111,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     ]);
     $('#requestsCount').textContent = count(inStage);
     $('#approvalCount').textContent = count(function (r) { return r.status === 'Draft Ready'; });
+    $('#liveCount').textContent = count(function (r) { return r.status === 'Live'; });
     $('#trainingCount').textContent = state.training.length;
   }
 
@@ -1092,6 +1124,17 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     var u = safeUrl(url);
     if (u && /^https?:/i.test(u)) return '<a class="link-pill" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + ' ↗</a>';
     return '<span class="link-pill off" title="Not available yet">' + esc(label) + ' · —</span>';
+  }
+  function listingUrl(r) {
+    return (r && (r.liveUrl || r.draftUrl)) || '';
+  }
+  function listingLinkLabel(r) {
+    return r && r.status === 'Live' ? 'Live Link' : 'Preview / Live Link';
+  }
+  function listingLinkPill(r, prominent) {
+    var u = safeUrl(listingUrl(r));
+    if (!(u && /^https?:/i.test(u))) return '';
+    return '<a class="link-pill' + (prominent || (r && r.status === 'Live') ? ' live-link' : '') + '" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(listingLinkLabel(r)) + ' ↗</a>';
   }
   function scoreRingBtn(r) {
     if (r.score == null || isNaN(r.score)) return '<span class="score none" title="Not scored yet">Not scored</span>';
@@ -1138,13 +1181,16 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     }
     if (r.price !== '') h += '<div>Price <b>' + inr(r.price) + '</b></div>';
     h += '</div>';
-    h += '<div class="links">' + linkPill(r.referenceUrl, 'Similar product') +
+    h += '<div class="links">' + listingLinkPill(r) + linkPill(r.referenceUrl, 'Similar product') +
       (r.zopoxoUrl ? linkPill(r.zopoxoUrl, 'Zopoxo') : '') +
       (r.shopifyUrl ? linkPill(r.shopifyUrl, 'Shopify') : '') +
       (imgs.length ? '<button type="button" class="link-pill" data-action="images" data-id="' + esc(r.id) + '">View photo' + (imgs.length === 1 ? '' : 's') + '</button>' : '') + '</div>';
     if (r.notes) h += '<div class="notes"><b>Note:</b> ' + esc(r.notes) + '</div>';
     if (r.status === 'Remake Requested' && r.remakeRemarks) h += '<div class="remark"><b>Please fix:</b> ' + esc(r.remakeRemarks) + '</div>';
-    if (track && APPROVAL_STAGE.indexOf(r.status) >= 0) {
+    if (track && r.status === 'Live') {
+      h += '<div class="track-foot"><span class="stage approval">This listing is Live</span>' +
+        '<button type="button" class="jump-link" data-action="goto-live" data-id="' + esc(r.id) + '">Open Live →</button></div>';
+    } else if (track && APPROVAL_STAGE.indexOf(r.status) >= 0) {
       h += '<div class="track-foot"><span class="stage approval">This listing is in For Approval</span>' +
         '<button type="button" class="jump-link" data-action="goto-approval" data-id="' + esc(r.id) + '">Open For Approval →</button></div>';
     }
@@ -1212,6 +1258,52 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     }
     $('#approvalList').innerHTML = list.map(function (r) { return requestCard(r, 'approvals'); }).join('');
     sweepBrokenThumbs($('#approvalList'));
+  }
+  function liveCard(r) {
+    var name = displayName(r);
+    var titleHtml = name ? esc(name) : '<span class="pending-name">Name will be added for you</span>';
+    var imgs = (r.imageUrls || []).filter(function (u) { return safeUrl(u); });
+    var liveWhen = r.liveAt || r.approvedAt || '';
+    var h = '<article class="req live-card' + (r.sample ? ' sample' : '') + '" data-id="' + esc(r.id) + '">';
+    h += '<div class="req-main">';
+    h += thumbMarkup(r, imgs);
+    h += '<div style="min-width:0">';
+    h += '<div class="req-head">' + storeBadge(r.store) +
+      '<span style="margin-left:auto">' + statusPill(r.status) + '</span></div>';
+    h += '<h3 class="req-title">' + titleHtml + '</h3>';
+    h += '<div class="simple-meta">';
+    h += '<div>Asked by <b>' + esc(r.requestedBy || '—') + '</b></div>';
+    h += '<div>Approved by <b>' + esc(r.approver || '—') + '</b>' + (liveWhen ? ' · ' + fmtDate(liveWhen) : '') + '</div>';
+    h += '</div>';
+    h += '<div class="links">' + listingLinkPill(r, true) +
+      (r.shopifyUrl ? linkPill(r.shopifyUrl, 'Shopify Admin') : '') +
+      (r.zopoxoUrl ? linkPill(r.zopoxoUrl, 'Zopoxo') : '') +
+      linkPill(r.referenceUrl, 'Similar product') +
+      (imgs.length ? '<button type="button" class="link-pill" data-action="images" data-id="' + esc(r.id) + '">View photo' + (imgs.length === 1 ? '' : 's') + '</button>' : '') + '</div>';
+    h += '</div></div></article>';
+    return h;
+  }
+  function filteredLive() {
+    return state.requests.filter(function (r) {
+      if (r.status !== 'Live') return false;
+      if (state.liveStore && r.store !== state.liveStore) return false;
+      return matchesText(r, state.liveSearch);
+    }).sort(function (a, b) {
+      return String(b.liveAt || b.updatedAt || '').localeCompare(String(a.liveAt || a.updatedAt || ''));
+    });
+  }
+  function renderLive() {
+    var list = filteredLive();
+    var total = state.requests.filter(function (r) { return r.status === 'Live'; }).length;
+    $('#liveResultCount').textContent = list.length + ' of ' + total + ' listing' + (total === 1 ? '' : 's');
+    if (!list.length) {
+      $('#liveList').innerHTML = total
+        ? emptyState('No listings match this search.', 'Try a different search or clear the filters.')
+        : emptyState('No listings are live yet', 'Approved listings show up here after they go live on the website.');
+      return;
+    }
+    $('#liveList').innerHTML = list.map(liveCard).join('');
+    sweepBrokenThumbs($('#liveList'));
   }
 
   /* ===================== Rendering: Training ===================== */
@@ -1285,10 +1377,10 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     }
   }
 
-  function renderAll() { renderKpis(); renderQueue(); renderApprovals(); renderTraining(); renderSyncTab(); }
+  function renderAll() { renderKpis(); renderQueue(); renderApprovals(); renderLive(); renderTraining(); renderSyncTab(); }
 
   /* ===================== Tabs ===================== */
-  var VIEWS = ['requests', 'approvals', 'submit', 'training', 'sync'];
+  var VIEWS = ['requests', 'approvals', 'live', 'submit', 'training', 'sync'];
   function showView(name, keepScroll) {
     if (name === 'queue') name = 'requests';
     if (VIEWS.indexOf(name) < 0) name = 'submit';
@@ -1587,7 +1679,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     return [r.id, r.createdAt, r.updatedAt, r.store, r.designName, r.productTitle, (r.imageUrls || []).join(' | '), r.thumbnail, r.imageMode === 'anchor' ? '1 reference photo → generate 8 angles' : 'Ready multi-angle images',
       r.referenceUrl, r.series, (r.models || []).join(' | '), r.phoneColour, (r.caseColours || []).join(' | '), r.price, r.compareAt, r.requestedBy, r.priority, r.notes, r.status,
       r.podStock, r.sku, r.score == null ? '' : r.score, r.score == null ? '' : gradeOf(r.score), r.rubric ? JSON.stringify(r.rubric) : '', r.seoTitle, r.metaDescription,
-      r.draftUrl, r.shopifyUrl, r.zopoxoUrl, r.botNotes, r.approver, r.approvedAt, r.liveAt, r.remakeRemarks, r.issueCategory, r.remakeCount, r.sample ? 'TRUE' : 'FALSE'];
+      r.draftUrl, r.liveUrl, r.shopifyUrl, r.zopoxoUrl, r.botNotes, r.approver, r.approvedAt, r.liveAt, r.remakeRemarks, r.issueCategory, r.remakeCount, r.sample ? 'TRUE' : 'FALSE'];
   }
 
   /* ===================== Shared portal API ===================== */
@@ -1697,6 +1789,13 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
         var card = $('#approvalList .req[data-id="' + id + '"]');
         if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.style.boxShadow = '0 0 0 4px rgba(0,113,227,.22)'; setTimeout(function () { card.style.boxShadow = ''; }, 2500); }
       }
+      else if (a === 'goto-live') {
+        state.liveSearch = ''; state.liveStore = '';
+        $('#liveSearchInput').value = ''; $('#liveStoreFilter').value = '';
+        renderLive(); showView('live');
+        var liveCardEl = $('#liveList .req[data-id="' + id + '"]');
+        if (liveCardEl) { liveCardEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); liveCardEl.style.boxShadow = '0 0 0 4px rgba(29,131,72,.22)'; setTimeout(function () { liveCardEl.style.boxShadow = ''; }, 2500); }
+      }
       else if (a === 'reviewer') {
         var n = prompt('Reviewer name (remembered in this browser):', lsGet(LS_REVIEWER, '') || '');
         if (n != null) { lsSet(LS_REVIEWER, n.trim()); renderApprovals(); }
@@ -1704,12 +1803,17 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     }
     $('#queueList').addEventListener('click', onCardClick);
     $('#approvalList').addEventListener('click', onCardClick);
+    $('#liveList').addEventListener('click', onCardClick);
     if ($('#newRequestInlineBtn')) $('#newRequestInlineBtn').addEventListener('click', function () { showView('submit'); });
 
     $('#approvalSearchInput').addEventListener('input', function (e) { state.aSearch = e.target.value; renderApprovals(); });
     $('#approvalStoreFilter').addEventListener('change', function (e) { state.aStore = e.target.value; renderApprovals(); });
     $('#approvalStatusFilter').addEventListener('change', function (e) { state.aStatus = e.target.value; renderApprovals(); });
     $('#approvalClearFilters').addEventListener('click', function () { state.aSearch = ''; state.aStore = ''; state.aStatus = ''; $('#approvalSearchInput').value = ''; $('#approvalStoreFilter').value = ''; $('#approvalStatusFilter').value = ''; renderApprovals(); });
+
+    $('#liveSearchInput').addEventListener('input', function (e) { state.liveSearch = e.target.value; renderLive(); });
+    $('#liveStoreFilter').addEventListener('change', function (e) { state.liveStore = e.target.value; renderLive(); });
+    $('#liveClearFilters').addEventListener('click', function () { state.liveSearch = ''; state.liveStore = ''; $('#liveSearchInput').value = ''; $('#liveStoreFilter').value = ''; renderLive(); });
 
     $('#trainingBody').addEventListener('click', function (e) {
       var el = e.target.closest('[data-action="toggle-training"]'); if (!el) return;
