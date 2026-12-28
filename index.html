@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Millionkart — Listing Portal (POD Phase 1)</title>
+<title>Millionkart Listing</title>
 <style>
 :root{
   --bg:#f5f5f7; --surface:#ffffff; --surface-2:#fbfbfd; --fill:#f5f5f7; --track:#e8e8ed;
@@ -361,7 +361,36 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
 .review-score .ring-btn .grade-line{font-size:12px;font-weight:600;color:var(--text-2)}
 .review-score .ring-btn:hover .score-ring{filter:brightness(1.03)}
 @media (max-width:980px){.kpis.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- Simple fresher layout ---------- */
+.submit-wrap,.settings-wrap{max-width:680px;margin:0 auto}
+.submit-card h2{margin:0 0 6px;font-size:28px;letter-spacing:-.028em}
+.submit-card .lead{margin:0 0 22px}
+.step{margin:0 0 22px}
+.step-label{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;margin-bottom:10px;letter-spacing:-.015em}
+.step-label > span:first-child{width:24px;height:24px;border-radius:50%;background:var(--text);color:#fff;display:grid;place-items:center;font-size:12px;flex:none}
+.step-label .muted{font-weight:500}
+.or-line{text-align:center;color:var(--text-3);font-size:12px;margin:10px 0}
+.more-options{border:1px solid var(--hairline-2);border-radius:16px;background:var(--surface-2);padding:4px 16px 4px;margin:8px 0 18px}
+.more-options summary{cursor:pointer;font-weight:600;font-size:14px;padding:12px 0;list-style:none}
+.more-options summary::-webkit-details-marker{display:none}
+.more-options summary::after{content:"Show";float:right;color:var(--blue);font-weight:500}
+.more-options[open] summary::after{content:"Hide"}
+.more-body{display:flex;flex-direction:column;gap:14px;padding:4px 0 16px}
+.submit-actions{justify-content:stretch;margin-top:8px}
+.submit-actions .btn-lg{flex:1;height:48px;font-size:16px}
+.btn-lg{height:48px;padding:0 24px;font-size:16px}
+.feedback-list{display:flex;flex-direction:column;gap:12px}
+.feedback-item{background:#fff;border:1px solid var(--hairline);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow)}
+.feedback-item .top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.feedback-item .note{font-size:15px;line-height:1.45}
+.simple-meta{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:14px;color:var(--text-2)}
+.simple-meta b{color:var(--text);font-weight:600}
+.score-simple{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--fill);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600;width:100%;justify-content:center}
+.score-simple.none{color:var(--text-3);font-weight:500;cursor:default}
+@media (max-width:640px){.store-cards{grid-template-columns:1fr}.submit-card{padding:20px}}
 </style>
+
 </head>
 <body>
 
@@ -370,351 +399,278 @@ footer{max-width:1240px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     <div class="brand">
       <div class="logo" aria-hidden="true">MK</div>
       <div>
-        <h1>Millionkart — Listing Portal</h1>
-        <div class="sub"><span class="phase-tag">POD-Only · Phase 1</span><span>boldacc.co · alphacases.in · prettyplz.in</span></div>
+        <h1>Millionkart Listing</h1>
+        <div class="sub"><span>Add a product. We will create the listing.</span></div>
       </div>
     </div>
     <div class="header-badges">
-      <span class="chip live" title="TL - Listing checks for new requests every hour"><span class="dot"></span>Hourly Bot Sync: Every 1 hr</span>
-      <span class="chip local" id="connBadge"><span class="dot"></span><span id="connBadgeText">Local Preview Mode</span></span>
-      <button class="btn btn-primary" id="newRequestBtn" type="button">+ New Request</button>
+      <span class="chip local" id="connBadge"><span class="dot"></span><span id="connBadgeText">Saved on this computer</span></span>
+      <button class="btn btn-primary" id="newRequestBtn" type="button">Submit Request</button>
     </div>
   </div>
   <nav class="tabs" role="tablist" aria-label="Portal sections">
-    <button class="tab" role="tab" id="tab-requests" data-view="requests" aria-selected="true" type="button">Listing Requests <span class="count" id="requestsCount">0</span></button>
-    <button class="tab" role="tab" id="tab-approvals" data-view="approvals" aria-selected="false" type="button">Approval Requests <span class="count awaiting" id="approvalCount" title="Draft Ready listings awaiting approval">0</span></button>
-    <button class="tab" role="tab" id="tab-submit" data-view="submit" aria-selected="false" type="button">New Request</button>
-    <button class="tab" role="tab" id="tab-training" data-view="training" aria-selected="false" type="button">Training Log <span class="count" id="trainingCount">0</span></button>
-    <button class="tab" role="tab" id="tab-sync" data-view="sync" aria-selected="false" type="button">Sheet Sync</button>
+    <button class="tab" role="tab" id="tab-submit" data-view="submit" aria-selected="true" type="button">Submit Request</button>
+    <button class="tab" role="tab" id="tab-requests" data-view="requests" aria-selected="false" type="button">All Requests <span class="count" id="requestsCount">0</span></button>
+    <button class="tab" role="tab" id="tab-approvals" data-view="approvals" aria-selected="false" type="button">For Approval <span class="count awaiting" id="approvalCount" title="Listings ready to check">0</span></button>
+    <button class="tab" role="tab" id="tab-training" data-view="training" aria-selected="false" type="button">Past Feedback <span class="count" id="trainingCount">0</span></button>
+    <button class="tab" role="tab" id="tab-sync" data-view="sync" aria-selected="false" type="button">Settings</button>
   </nav>
 </header>
 
 <main>
-  <!-- ============ TAB 1: LISTING REQUESTS ============ -->
-  <section class="view" id="view-requests" role="tabpanel" aria-labelledby="tab-requests">
+  <!-- ============ TAB 1: SUBMIT REQUEST ============ -->
+  <section class="view" id="view-submit" role="tabpanel" aria-labelledby="tab-submit">
+    <div class="submit-wrap">
+      <form class="card submit-card" id="requestForm" novalidate>
+        <h2>Add a New Product</h2>
+        <p class="lead">Fill these 5 quick steps. We will create the listing for you.</p>
+
+        <div class="step">
+          <div class="step-label"><span>1</span> Pick the website</div>
+          <div class="store-cards" id="storeCards">
+            <label class="store-card"><input type="radio" name="store" value="boldacc.co"><span class="n">boldacc.co</span><span class="d">Boldacc</span></label>
+            <label class="store-card"><input type="radio" name="store" value="alphacases.in"><span class="n">alphacases.in</span><span class="d">Alpha Cases</span></label>
+            <label class="store-card"><input type="radio" name="store" value="prettyplz.in"><span class="n">prettyplz.in</span><span class="d">PrettyPlz</span></label>
+          </div>
+          <span class="err" data-err="store">Please pick a website.</span>
+        </div>
+
+        <div class="step">
+          <div class="step-label"><span>2</span> Add product photo</div>
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload product photo">
+            <div class="big">Upload Photo</div>
+            <div class="help">Drag a photo here, or click to choose a file</div>
+            <input type="file" id="fileInput" accept="image/*" multiple hidden>
+          </div>
+          <div class="previews" id="previews"></div>
+          <div class="or-line">or</div>
+          <input type="url" id="imageUrl" placeholder="Paste a Photo / Drive Link">
+          <span class="err" data-err="photo">Please upload a photo or paste a photo link.</span>
+        </div>
+
+        <div class="step">
+          <div class="step-label"><span>3</span> Link to a similar product</div>
+          <input type="url" id="referenceUrl" placeholder="https://boldacc.co/products/…">
+          <span class="help">Paste the link of any similar case already on that website (we'll match its style and stock automatically).</span>
+          <span class="err" data-err="referenceUrl">Please paste a similar product link.</span>
+        </div>
+
+        <div class="step">
+          <div class="step-label"><span>4</span> Product name &amp; price <span class="muted">(optional)</span></div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="designName">Short name</label>
+              <input type="text" id="designName" maxlength="80" placeholder="e.g. Black Leather Case">
+              <span class="help">Leave blank and we will name it.</span>
+            </div>
+            <div class="field">
+              <label for="price">Selling Price in ₹</label>
+              <input type="number" id="price" min="0" step="1" inputmode="numeric" placeholder="Optional if same as similar product">
+              <span class="err" data-err="price">Price must be a positive number.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-label"><span>5</span> Your name &amp; any note</div>
+          <div class="field">
+            <label for="requestedBy">Your name</label>
+            <input type="text" id="requestedBy" maxlength="60" placeholder="Your name">
+            <span class="err" data-err="requestedBy">Please enter your name.</span>
+          </div>
+          <div class="field" style="margin-top:12px">
+            <label for="notes">Note <span class="muted">(optional)</span></label>
+            <textarea id="notes" maxlength="1000" placeholder="Only iPhone 17 Pro, Deep Blue phone inside"></textarea>
+          </div>
+        </div>
+
+        <details class="more-options">
+          <summary>More options (models, colours, series)</summary>
+          <div class="more-body">
+            <div class="field">
+              <label for="series">Series <span class="muted">(optional)</span></label>
+              <select id="series">
+                <option value="">We will match this from the similar product</option>
+                <option>Prisma</option><option>Vogue</option><option>Regalia</option><option>Lumea</option>
+                <option>Spectra</option><option>Crystal</option><option>Signature</option><option>Fusion</option>
+                <option>Glaze</option><option>Custom</option>
+              </select>
+              <input type="text" id="seriesCustom" maxlength="40" placeholder="Custom series name" hidden>
+            </div>
+            <div class="field">
+              <span class="label-like">Phone models <span class="muted">(optional)</span></span>
+              <div class="chips" id="modelChips"></div>
+              <input type="text" id="customModels" maxlength="200" placeholder="Other models, comma separated">
+            </div>
+            <div class="field">
+              <label for="phoneColour">Phone colour inside the case</label>
+              <select id="phoneColour">
+                <option>N/A</option><option>Deep Blue</option><option>Silver</option><option>Cosmic Orange</option>
+                <option>Black</option><option>Glacier</option><option>Burgundy</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="label-like">Case colours <span class="muted">(optional)</span></span>
+              <div class="chips" id="colourChips"></div>
+            </div>
+            <div class="field">
+              <span class="label-like">Photo type</span>
+              <div class="radio-cards">
+                <label class="radio-card"><input type="radio" name="imageMode" value="ready" checked><span><span class="t">I already have the photos</span></span></label>
+                <label class="radio-card"><input type="radio" name="imageMode" value="anchor"><span><span class="t">I have 1 photo — please make more angles</span></span></label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="priority">How urgent is this?</label>
+              <select id="priority"><option>Normal</option><option>High</option><option>Urgent</option></select>
+            </div>
+            <input type="hidden" id="compareAt" value="">
+          </div>
+        </details>
+
+        <div class="form-actions submit-actions">
+          <button class="btn" type="reset" id="resetFormBtn">Clear form</button>
+          <button class="btn btn-primary btn-lg" type="submit">Submit Request</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ TAB 2: ALL REQUESTS ============ -->
+  <section class="view" id="view-requests" role="tabpanel" aria-labelledby="tab-requests" hidden>
     <div class="section-head compact">
       <div>
-        <h2>Listing Requests</h2>
-        <p>Marketer requests and active production tracking. Once TL - Listing marks a Draft ready, it moves to <b>Approval Requests</b> for sign-off.</p>
+        <h2>All Requests</h2>
+        <p>See every product request and where it stands.</p>
       </div>
-      <button class="btn btn-primary" id="newRequestInlineBtn" type="button">+ New Request</button>
+      <button class="btn btn-primary" id="newRequestInlineBtn" type="button">Submit Request</button>
     </div>
     <div class="kpis four" id="requestKpis"></div>
-
     <div class="toolbar">
       <div class="search">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="search" id="searchInput" placeholder="Search by title, request ID, SKU or requester…" aria-label="Search listing requests">
+        <input type="search" id="searchInput" placeholder="Search by name, website or your name…" aria-label="Search requests">
       </div>
-      <select id="storeFilter" aria-label="Filter by store">
-        <option value="">All stores</option>
+      <select id="storeFilter" aria-label="Filter by website">
+        <option value="">All websites</option>
         <option value="boldacc.co">boldacc.co</option>
         <option value="alphacases.in">alphacases.in</option>
         <option value="prettyplz.in">prettyplz.in</option>
       </select>
       <select id="statusFilter" aria-label="Filter by status">
-        <option value="">Active requests</option>
+        <option value="">Open requests</option>
       </select>
       <button class="btn btn-sm" id="clearFilters" type="button">Clear</button>
       <span class="result-count" id="resultCount"></span>
     </div>
-
     <div class="queue" id="queueList"></div>
   </section>
 
-  <!-- ============ TAB 2: APPROVAL REQUESTS ============ -->
+  <!-- ============ TAB 3: FOR APPROVAL ============ -->
   <section class="view" id="view-approvals" role="tabpanel" aria-labelledby="tab-approvals" hidden>
     <div class="section-head compact">
       <div>
-        <h2>Approval Requests</h2>
-        <p>Listings ready for review and sign-off. <b>Approve · Make Live</b> queues publishing; <b>Remake · With Changes</b> sends the listing back to Listing Requests and logs the remarks for training.</p>
+        <h2>For Approval</h2>
+        <p>Check listings that are ready. Approve them to go live, or send them back with a note.</p>
       </div>
     </div>
     <div class="kpis four" id="approvalKpis"></div>
-
     <div class="toolbar">
       <div class="search">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="search" id="approvalSearchInput" placeholder="Search by title, request ID, SKU or requester…" aria-label="Search approval requests">
+        <input type="search" id="approvalSearchInput" placeholder="Search by name, website or requester…" aria-label="Search listings for approval">
       </div>
-      <select id="approvalStoreFilter" aria-label="Filter by store">
-        <option value="">All stores</option>
+      <select id="approvalStoreFilter" aria-label="Filter by website">
+        <option value="">All websites</option>
         <option value="boldacc.co">boldacc.co</option>
         <option value="alphacases.in">alphacases.in</option>
         <option value="prettyplz.in">prettyplz.in</option>
       </select>
       <select id="approvalStatusFilter" aria-label="Filter by status">
-        <option value="">All approval stages</option>
-        <option value="Draft Ready">Awaiting Approval (Draft Ready)</option>
-        <option value="Approved → Publishing">Approved → Publishing</option>
+        <option value="">All</option>
+        <option value="Draft Ready">Ready to Check</option>
+        <option value="Approved → Publishing">Going Live</option>
         <option value="Live">Live</option>
       </select>
       <button class="btn btn-sm" id="approvalClearFilters" type="button">Clear</button>
       <span class="result-count" id="approvalResultCount"></span>
     </div>
-
     <div class="queue" id="approvalList"></div>
   </section>
 
-  <!-- ============ TAB 3: NEW REQUEST ============ -->
-  <section class="view" id="view-submit" role="tabpanel" aria-labelledby="tab-submit" hidden>
-    <div class="section-head">
-      <div>
-        <h2>Submit Listing Request</h2>
-        <p>For marketers · POD-only Phase 1 stores · TL - Listing picks up every new request on the next hourly check.</p>
-      </div>
-    </div>
-    <div class="form-layout">
-      <form class="card" id="requestForm" novalidate>
-        <div class="form-grid">
-          <div class="field full">
-            <span class="label-like">Store<span class="req-star">*</span></span>
-            <div class="store-cards" id="storeCards">
-              <label class="store-card"><input type="radio" name="store" value="boldacc.co"><span class="n">Boldacc</span><span class="d">boldacc.co · POD</span></label>
-              <label class="store-card"><input type="radio" name="store" value="alphacases.in"><span class="n">Alpha Cases</span><span class="d">alphacases.in · POD</span></label>
-              <label class="store-card"><input type="radio" name="store" value="prettyplz.in"><span class="n">PrettyPlz</span><span class="d">prettyplz.in · POD</span></label>
-            </div>
-            <span class="err" data-err="store">Please choose the store where the listing should be done.</span>
-          </div>
-
-          <div class="field">
-            <label for="designName">Design / Product Name <span class="muted small">(optional)</span></label>
-            <input type="text" id="designName" maxlength="80" placeholder="e.g. Midnight Bloom">
-            <span class="help">Leave blank and TL - Listing will propose a name in the store's SOP title format.</span>
-          </div>
-
-          <div class="field">
-            <label for="series">POD Shell / Series<span class="req-star">*</span></label>
-            <select id="series">
-              <option value="">Select series…</option>
-              <option>Prisma</option><option>Vogue</option><option>Regalia</option><option>Lumea</option>
-              <option>Spectra</option><option>Crystal</option><option>Signature</option><option>Fusion</option>
-              <option>Glaze</option><option>Custom</option>
-            </select>
-            <input type="text" id="seriesCustom" maxlength="40" placeholder="Custom series name" hidden>
-            <span class="err" data-err="series">Please choose the POD shell / series.</span>
-          </div>
-
-          <div class="field full">
-            <span class="label-like">Product Photo <span class="muted small">(upload a file or paste a link — at least one)</span></span>
-            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload product photos">
-              <div class="big">Drag &amp; drop photos here, or click to browse</div>
-              <div class="help">JPG, PNG or WEBP · up to 8 images · resized in your browser to a lightweight preview</div>
-              <input type="file" id="fileInput" accept="image/*" multiple hidden>
-            </div>
-            <div class="previews" id="previews"></div>
-            <input type="url" id="imageUrl" placeholder="Or paste an image / Google Drive / supplier URL (https://…)">
-            <span class="err" data-err="photo">Please upload a product photo or paste an image link.</span>
-          </div>
-
-          <div class="field full">
-            <label for="referenceUrl">Reference Listing URL<span class="req-star">*</span></label>
-            <input type="url" id="referenceUrl" placeholder="https://boldacc.co/products/… (existing product on the store or Zopoxo to match the format)">
-            <span class="help">TL - Listing copies the format of this reference listing (title style, description layout, image order).</span>
-            <span class="err" data-err="referenceUrl">Please add a valid reference listing URL (starting with http:// or https://).</span>
-          </div>
-
-          <div class="field full">
-            <span class="label-like">Image Mode<span class="req-star">*</span></span>
-            <div class="radio-cards">
-              <label class="radio-card"><input type="radio" name="imageMode" value="ready" checked><span><span class="t">Ready multi-angle images (8 shots)</span><br><span class="d">Final images are supplied. The bot QCs, squares and uploads them.</span></span></label>
-              <label class="radio-card"><input type="radio" name="imageMode" value="anchor"><span><span class="t">1 reference photo → generate 8 angles</span><br><span class="d">One anchor image is made first and waits for approval before the other angles.</span></span></label>
-            </div>
-          </div>
-
-          <div class="field full">
-            <span class="label-like">Target Phone Models<span class="req-star">*</span></span>
-            <div class="chips" id="modelChips"></div>
-            <input type="text" id="customModels" maxlength="200" placeholder="Other models, comma separated (e.g. iPhone 16, Samsung S25 Ultra)">
-            <span class="help">Only the models selected here will be created as variants.</span>
-            <span class="err" data-err="models">Please select or type at least one target phone model.</span>
-          </div>
-
-          <div class="field">
-            <label for="phoneColour">Official Phone Colour Inside Case</label>
-            <select id="phoneColour">
-              <option>N/A</option><option>Deep Blue</option><option>Silver</option><option>Cosmic Orange</option>
-              <option>Black</option><option>Glacier</option><option>Burgundy</option>
-            </select>
-            <span class="help">Only needed when images are adapted to another model. Must be an official colour of that phone.</span>
-          </div>
-
-          <div class="field">
-            <span class="label-like">Case Colours</span>
-            <div class="chips" id="colourChips"></div>
-          </div>
-
-          <div class="field">
-            <label for="price">Approved Selling Price (₹)</label>
-            <input type="number" id="price" min="0" step="1" inputmode="numeric" placeholder="e.g. 699">
-            <span class="err" data-err="price">Price must be a positive number.</span>
-          </div>
-
-          <div class="field">
-            <label for="compareAt">Compare-At Price (₹) <span class="muted small">(optional)</span></label>
-            <input type="number" id="compareAt" min="0" step="1" inputmode="numeric" placeholder="e.g. 1299">
-            <span class="err" data-err="compareAt">Compare-at price must be higher than the selling price.</span>
-          </div>
-          <div class="field full">
-            <span class="help">Prices must be approved by Rohit Sir. From 1 Jan 2027, announced discounts must reference the lowest price of the previous 30 days.</span>
-          </div>
-
-          <div class="field">
-            <label for="requestedBy">Requested By<span class="req-star">*</span></label>
-            <input type="text" id="requestedBy" maxlength="60" placeholder="Marketer name">
-            <span class="err" data-err="requestedBy">Please enter your name.</span>
-          </div>
-
-          <div class="field">
-            <label for="priority">Priority</label>
-            <select id="priority"><option>Normal</option><option>High</option><option>Urgent</option></select>
-          </div>
-
-          <div class="field full">
-            <label for="notes">Notes <span class="muted small">(optional)</span></label>
-            <textarea id="notes" maxlength="1000" placeholder="Anything TL - Listing should know: design details, colours, deadline, special instructions…"></textarea>
-          </div>
-
-          <div class="field full">
-            <div class="banner info">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
-              <div><b>POD stock is automatic.</b> Stock is checked from the Zopoxo raw shell inventory (<span class="mono">POD - &lt;Series&gt; - &lt;Brand&gt;</span>) during the hourly run — no manual stock entry needed.</div>
-            </div>
-          </div>
-
-          <div class="field full form-actions">
-            <button class="btn" type="reset" id="resetFormBtn">Clear form</button>
-            <button class="btn btn-primary" type="submit">Submit Request</button>
-          </div>
-        </div>
-      </form>
-
-      <aside class="side-stack">
-        <div class="card">
-          <h3>What happens after you submit</h3>
-          <ol>
-            <li>Your request appears in the queue as <b>Pending</b>.</li>
-            <li>On the next hourly check, TL - Listing runs a duplicate check in Zopoxo and builds the listing in the reference format, as <b>Draft</b>.</li>
-            <li>POD stock is pulled from the raw shell inventory.</li>
-            <li>The Draft is audited on the Grade A 100-point rubric (SEO title, meta description, images, variants, claims).</li>
-            <li>The request shows <b>Draft Ready</b> with its score for review.</li>
-            <li><b>Approve (Make Live)</b> publishes it on the next run. <b>Remake (With Changes)</b> sends it back with remarks that train the bot.</li>
-          </ol>
-        </div>
-        <div class="card">
-          <h3>Image checklist for Grade A</h3>
-          <ol>
-            <li>8 separate angles of the exact same product — no mashups or collages.</li>
-            <li>Correct camera layout and buttons for the target model.</li>
-            <li>Square, 800×800 px or larger, no watermarks or logos.</li>
-            <li>Front lip shot uses Apple's white “hello” / “Namaste” screen.</li>
-          </ol>
-        </div>
-      </aside>
-    </div>
-  </section>
-
-  <!-- ============ TAB 4: TRAINING LOG ============ -->
+  <!-- ============ TAB 4: PAST FEEDBACK ============ -->
   <section class="view" id="view-training" role="tabpanel" aria-labelledby="tab-training" hidden>
     <div class="section-head">
       <div>
-        <h2>Bot Training &amp; Feedback Log</h2>
-        <p>Every <b>Remake (With Changes)</b> remark is logged here automatically so TL - Listing learns from each rejection.</p>
+        <h2>Past Feedback</h2>
+        <p>Notes from listings that were sent back, so the same mistake is not repeated.</p>
       </div>
       <div class="btn-row">
-        <button class="btn" id="copyTrainingBtn" type="button">Copy Training Rules</button>
-        <button class="btn btn-primary" id="exportTrainingBtn" type="button">Export Training Rules (Markdown)</button>
+        <button class="btn" id="copyTrainingBtn" type="button">Copy notes</button>
+        <button class="btn btn-primary" id="exportTrainingBtn" type="button">Download notes</button>
       </div>
     </div>
     <div class="mini-kpis" id="trainingKpis"></div>
-    <div class="table-wrap" id="trainingTableWrap">
-      <table>
-        <thead><tr>
-          <th>Date / Time (IST)</th><th>Request ID</th><th>Store</th><th>Product</th><th>Issue Category</th><th>Remarks</th><th>By</th><th>Training Status</th>
-        </tr></thead>
-        <tbody id="trainingBody"></tbody>
-      </table>
+    <div class="feedback-list" id="trainingTableWrap">
+      <div id="trainingBody"></div>
     </div>
     <div class="empty" id="trainingEmpty" hidden>
-      <h3>No training feedback yet</h3>
-      <p>Remarks from Remake (With Changes) appear here automatically.</p>
+      <h3>No feedback yet</h3>
+      <p>When a listing is sent back with changes, the note will show up here.</p>
     </div>
   </section>
 
-  <!-- ============ TAB 5: SYNC ============ -->
+  <!-- ============ TAB 5: SETTINGS ============ -->
   <section class="view" id="view-sync" role="tabpanel" aria-labelledby="tab-sync" hidden>
-    <div class="section-head">
-      <div>
-        <h2>Google Sheet Sync &amp; Setup</h2>
-        <p>The portal works locally right away. Connect the Google Apps Script Web App to share one queue through a Google Sheet.</p>
+    <div class="settings-wrap">
+      <div class="section-head">
+        <div>
+          <h2>Settings</h2>
+          <p>Connect a Google Sheet if the team needs to share one list. The portal also works on this computer alone.</p>
+        </div>
       </div>
-    </div>
-    <div class="sync-grid">
-      <div style="display:flex;flex-direction:column;gap:16px">
-        <div class="card">
-          <h3>Connection</h3>
-          <div class="field">
-            <label for="webAppUrl">Google Apps Script Web App URL</label>
-            <input type="url" id="webAppUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
-            <span class="help">Saved only in this browser (localStorage). Paste the Web App URL only — never a password, key or token.</span>
-          </div>
-          <div class="btn-row" style="margin-top:12px">
-            <button class="btn btn-primary" id="saveUrlBtn" type="button">Save URL</button>
-            <button class="btn" id="testConnBtn" type="button">Test Connection</button>
-            <button class="btn" id="syncNowBtn" type="button">Sync Now</button>
-            <button class="btn btn-danger" id="disconnectBtn" type="button">Disconnect</button>
-          </div>
-          <div id="connStatus" class="banner info" style="margin-top:12px"><div>Local Preview Mode — data is stored in this browser only.</div></div>
-          <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:500"><input type="checkbox" id="autoRefresh"> Auto-refresh from the Google Sheet every 5 minutes while this page is open</label>
+      <div class="card">
+        <h3>Google Sheet</h3>
+        <div class="field">
+          <label for="webAppUrl">Sheet connection link</label>
+          <input type="url" id="webAppUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+          <span class="help">Saved only in this browser. Paste the link only — never a password.</span>
         </div>
-
-        <div class="card">
-          <h3>Data tools</h3>
-          <p class="lead">Export the queue for review, or clear listing requests and training remarks stored in this browser.</p>
-          <div class="btn-row">
-            <button class="btn" id="exportCsvBtn" type="button">Export Queue CSV</button>
-            <button class="btn" id="exportJsonBtn" type="button">Export JSON</button>
-            <button class="btn btn-danger" id="clearLocalBtn" type="button">Clear Local Data</button>
-          </div>
-          <div class="help" style="margin-top:10px" id="dataSummary"></div>
+        <div class="btn-row" style="margin-top:12px">
+          <button class="btn btn-primary" id="saveUrlBtn" type="button">Save link</button>
+          <button class="btn" id="testConnBtn" type="button">Check connection</button>
+          <button class="btn" id="syncNowBtn" type="button">Sync Now</button>
+          <button class="btn btn-danger" id="disconnectBtn" type="button">Disconnect</button>
         </div>
-
-        <div class="card">
-          <h3>Deploy the backend (4 steps)</h3>
+        <div id="connStatus" class="banner info" style="margin-top:12px"><div>Working on this computer only. Requests are saved in this browser.</div></div>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:500"><input type="checkbox" id="autoRefresh"> Refresh from the Google Sheet every 5 minutes</label>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>Your data</h3>
+        <p class="lead">Download a copy, or clear requests saved in this browser.</p>
+        <div class="btn-row">
+          <button class="btn" id="exportCsvBtn" type="button">Export CSV</button>
+          <button class="btn" id="exportJsonBtn" type="button">Export JSON</button>
+          <button class="btn btn-danger" id="clearLocalBtn" type="button">Clear Local Data</button>
+        </div>
+        <div class="help" style="margin-top:10px" id="dataSummary"></div>
+      </div>
+      <details class="more-options" style="margin-top:16px">
+        <summary>Setup help</summary>
+        <div class="more-body">
           <ol class="steps">
-            <li><b>Create the Google Sheet.</b> Make a new Google Sheet (e.g. “Millionkart Listing Portal”). The script creates the <code>Requests</code> and <code>TrainingLog</code> tabs with headers automatically on first use.</li>
-            <li><b>Add the script.</b> In the Sheet, open <b>Extensions → Apps Script</b>, delete the default code, paste the full contents of <code>google-apps-script-backend.gs</code>, and save.</li>
-            <li><b>Deploy as a Web App.</b> Click <b>Deploy → New deployment → Web app</b>. Set <i>Execute as</i> to <b>Me</b> and <i>Who has access</i> to <b>Anyone</b>, then authorise and copy the Web App URL (ends in <code>/exec</code>).</li>
-            <li><b>Connect the portal.</b> Paste the URL above, click <b>Save URL</b>, then <b>Test Connection</b> and <b>Sync Now</b>. The header badge changes to <b>Google Sheet Connected</b>.</li>
+            <li>Create a Google Sheet.</li>
+            <li>Open Extensions → Apps Script, paste <code>google-apps-script-backend.gs</code>, and save.</li>
+            <li>Deploy as a Web App. Execute as Me, access Anyone, then copy the link that ends in <code>/exec</code>.</li>
+            <li>Paste that link above, save it, then click Sync Now.</li>
           </ol>
-          <div class="banner warn" style="margin-top:6px"><div>Anyone who has the portal link and Web App URL can read and update the queue. Share both only with the marketing team and reviewers. Do not put any login or password in the Sheet.</div></div>
         </div>
-      </div>
-
-      <div style="display:flex;flex-direction:column;gap:16px">
-        <div class="card">
-          <h3>Google Sheet schema</h3>
-          <p class="lead">Tab 1: <code>Requests</code></p>
-          <div class="table-wrap schema"><table><thead><tr><th>#</th><th>Column</th><th>Notes</th></tr></thead><tbody id="schemaRequests"></tbody></table></div>
-          <p class="lead" style="margin-top:16px">Tab 2: <code>TrainingLog</code></p>
-          <div class="table-wrap schema"><table><thead><tr><th>#</th><th>Column</th><th>Notes</th></tr></thead><tbody id="schemaTraining"></tbody></table></div>
-        </div>
-        <div class="card">
-          <h3>Status flow</h3>
-          <p class="lead">Statuses TL - Listing and reviewers use on the portal and in the Sheet.</p>
-          <div class="chips" id="statusFlow"></div>
-          <pre class="code">Pending → In Progress → Draft Ready (Score X/100)
-   ↘ Needs Info / Needs OTP / Needs Anchor Approval
-Draft Ready → Approve → Approved → Publishing → Live
-Draft Ready → Remake (With Changes) → Remake Requested → (bot fixes) → Draft Ready
-Duplicate found → Duplicate / Rejected</pre>
-        </div>
-      </div>
+      </details>
     </div>
   </section>
 </main>
 
-<footer>Millionkart Listing Department · POD-Only Phase 1 · All times shown in IST (Asia/Calcutta).</footer>
+<footer>Millionkart Listing · Times shown in India time.</footer>
 
 <!-- Approve modal -->
 <div class="overlay" id="approveOverlay" hidden>
@@ -725,16 +681,16 @@ Duplicate found → Duplicate / Rejected</pre>
     </div>
     <div class="modal-body">
       <div class="field">
-        <label for="approverName">Approver name<span class="req-star">*</span></label>
+        <label for="approverName">Your name<span class="req-star">*</span></label>
         <input type="text" id="approverName" maxlength="60" placeholder="Your name">
-        <span class="help">Remembered in this browser for next time.</span>
+        <span class="help">We will remember this on this computer.</span>
       </div>
-      <div class="banner info" style="margin-top:12px"><div>After approval the status becomes <b>Approved → Publishing</b>. On the next hourly run, TL - Listing switches the Draft to <b>Active</b> on Zopoxo/Shopify, verifies it, and sets the status to <b>Live</b>.</div></div>
+      <div class="banner info" style="margin-top:12px"><div>This listing will go live on the next update.</div></div>
       <div class="banner warn" id="approveWarn" style="margin-top:10px" hidden><div id="approveWarnText"></div></div>
     </div>
     <div class="modal-foot">
       <button class="btn" type="button" data-close="approveOverlay">Cancel</button>
-      <button class="btn btn-approve" type="button" id="confirmApproveBtn">Approve (Make Live)</button>
+      <button class="btn btn-approve" type="button" id="confirmApproveBtn">Approve &amp; Make Live</button>
     </div>
   </div>
 </div>
@@ -743,12 +699,12 @@ Duplicate found → Duplicate / Rejected</pre>
 <div class="overlay" id="remakeOverlay" hidden>
   <div class="modal sm" role="dialog" aria-modal="true" aria-labelledby="remakeTitle">
     <div class="modal-head">
-      <div><h3 id="remakeTitle">Remake (With Changes)</h3><div class="sub" id="remakeSub"></div></div>
+      <div><h3 id="remakeTitle">Send Back With Changes</h3><div class="sub" id="remakeSub"></div></div>
       <button class="icon-btn" type="button" data-close="remakeOverlay" aria-label="Close">×</button>
     </div>
     <div class="modal-body">
       <div class="field">
-        <label for="remakeCategory">Issue Category</label>
+        <label for="remakeCategory">What kind of fix?</label>
         <select id="remakeCategory">
           <option>Images / Camera Layout</option>
           <option>Title &amp; SEO</option>
@@ -759,19 +715,19 @@ Duplicate found → Duplicate / Rejected</pre>
         </select>
       </div>
       <div class="field" style="margin-top:12px">
-        <label for="remakeRemarks">Change Remarks<span class="req-star">*</span></label>
-        <textarea id="remakeRemarks" maxlength="1500" placeholder="Describe exactly what should change, e.g. “Camera plateau shows the older model's layout — use the iPhone 17 Pro horizontal plateau.”"></textarea>
-        <span class="err" data-err="remakeRemarks">Please describe the changes needed.</span>
+        <label for="remakeRemarks">What should we fix?<span class="req-star">*</span></label>
+        <textarea id="remakeRemarks" maxlength="1500" placeholder="Tell us exactly what to change."></textarea>
+        <span class="err" data-err="remakeRemarks">Please say what should be fixed.</span>
       </div>
       <div class="field" style="margin-top:12px">
         <label for="remakeBy">Your name</label>
-        <input type="text" id="remakeBy" maxlength="60" placeholder="Reviewer name">
+        <input type="text" id="remakeBy" maxlength="60" placeholder="Your name">
       </div>
-      <div class="banner warn" style="margin-top:12px"><div>The request moves to <b>Remake Requested</b> and your remarks are added to the <b>Bot Training &amp; Feedback Log</b>.</div></div>
+      <div class="banner warn" style="margin-top:12px"><div>This listing goes back to All Requests as Needs Fix. Your note is saved in Past Feedback.</div></div>
     </div>
     <div class="modal-foot">
       <button class="btn" type="button" data-close="remakeOverlay">Cancel</button>
-      <button class="btn btn-remake" type="button" id="confirmRemakeBtn">Submit Remake Request</button>
+      <button class="btn btn-remake" type="button" id="confirmRemakeBtn">Send Back With Changes</button>
     </div>
   </div>
 </div>
@@ -780,7 +736,7 @@ Duplicate found → Duplicate / Rejected</pre>
 <div class="overlay" id="rubricOverlay" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rubricTitle">
     <div class="modal-head">
-      <div><h3 id="rubricTitle">Grade A Rubric Breakdown</h3><div class="sub" id="rubricSub"></div></div>
+      <div><h3 id="rubricTitle">Quality check</h3><div class="sub" id="rubricSub"></div></div>
       <button class="icon-btn" type="button" data-close="rubricOverlay" aria-label="Close">×</button>
     </div>
     <div class="modal-body" id="rubricBody"></div>
@@ -791,12 +747,13 @@ Duplicate found → Duplicate / Rejected</pre>
 <!-- Image preview modal -->
 <div class="overlay" id="imageOverlay" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-label="Image preview">
-    <div class="modal-head"><div><h3 id="imageTitle">Images</h3></div><button class="icon-btn" type="button" data-close="imageOverlay" aria-label="Close">×</button></div>
+    <div class="modal-head"><div><h3 id="imageTitle">Photos</h3></div><button class="icon-btn" type="button" data-close="imageOverlay" aria-label="Close">×</button></div>
     <div class="modal-body" id="imageBody" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center"></div>
   </div>
 </div>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
+
 <script>
 (function () {
   'use strict';
@@ -960,7 +917,13 @@ Duplicate found → Duplicate / Rejected</pre>
     var s = STORES[store];
     return '<span class="badge ' + (s ? s.cls : '') + '">' + esc(store || '—') + '</span>';
   }
-  function statusPill(st) { return '<span class="pill ' + (STATUS_CLASS[st] || 'st-pending') + '">' + esc(st || 'Pending') + '</span>'; }
+  var STATUS_LABEL = {
+    'Pending': 'Waiting', 'In Progress': 'Working on it', 'Needs Info': 'Working on it', 'Needs OTP': 'Working on it',
+    'Needs Anchor Approval': 'Working on it', 'Draft Ready': 'Ready to Check', 'Approved → Publishing': 'Going Live',
+    'Live': 'Live', 'Remake Requested': 'Needs Fix', 'Duplicate / Rejected': 'Stopped'
+  };
+  function friendlyStatus(st) { return STATUS_LABEL[st] || st || 'Waiting'; }
+  function statusPill(st) { return '<span class="pill ' + (STATUS_CLASS[st] || 'st-pending') + '">' + esc(friendlyStatus(st)) + '</span>'; }
 
   /* Placeholder thumbnail (inline SVG, no external assets) */
   function placeholderThumb(label, hue) {
@@ -1063,20 +1026,20 @@ Duplicate found → Duplicate / Rejected</pre>
     var count = function (fn) { return rs.filter(fn).length; };
     var inStage = function (r) { return REQUEST_STAGE.indexOf(r.status) >= 0; };
     $('#requestKpis').innerHTML = kpiHtml([
-      ['Total Open Requests', count(function (r) { return inStage(r) && r.status !== 'Duplicate / Rejected'; }), 'Request-stage items still open · ' + count(function (r) { return APPROVAL_STAGE.indexOf(r.status) >= 0; }) + ' in Approval Requests', '#86868b'],
-      ['Pending', count(function (r) { return r.status === 'Pending'; }), 'New requests waiting for the next hourly run', '#0071e3'],
-      ['In Progress / Blocked', count(function (r) { return BLOCKED_STATUSES.indexOf(r.status) >= 0; }), 'In progress, needs info / OTP / anchor approval', '#5e5ce6'],
-      ['Remake Requested', count(function (r) { return r.status === 'Remake Requested'; }), 'Sent back by a reviewer with changes', '#bf4800']
+      ['Open', count(function (r) { return inStage(r) && r.status !== 'Duplicate / Rejected'; }), 'Requests still being worked on', '#86868b'],
+      ['Waiting', count(function (r) { return r.status === 'Pending'; }), 'New requests not started yet', '#0071e3'],
+      ['Working on it', count(function (r) { return BLOCKED_STATUSES.indexOf(r.status) >= 0; }), 'The listing is being prepared', '#5e5ce6'],
+      ['Needs Fix', count(function (r) { return r.status === 'Remake Requested'; }), 'Sent back with a change note', '#bf4800']
     ]);
     var appr = rs.filter(function (r) { return APPROVAL_STAGE.indexOf(r.status) >= 0; });
     var scored = appr.filter(function (r) { return r.score != null && !isNaN(r.score); });
     var avg = scored.length ? Math.round(scored.reduce(function (a, r) { return a + Number(r.score); }, 0) / scored.length) : null;
     var gradeA = scored.filter(function (r) { return Number(r.score) >= 90; }).length;
     $('#approvalKpis').innerHTML = kpiHtml([
-      ['Awaiting Approval', count(function (r) { return r.status === 'Draft Ready'; }), 'Draft Ready · waiting for Approve or Remake', '#5e5ce6'],
-      ['Approved → Publishing', count(function (r) { return r.status === 'Approved → Publishing'; }), 'Approved · published on the next hourly run', '#0071e3'],
-      ['Live / Published', count(function (r) { return r.status === 'Live'; }), 'Active on the store', '#1d8348'],
-      ['Avg Grade A Score', avg == null ? '—' : avg + '<span style="font-size:15px;color:#86868b;font-weight:500;letter-spacing:-.01em">/100</span>', scored.length + ' scored listing' + (scored.length === 1 ? '' : 's') + ' · ' + gradeA + ' Grade A', '#1d1d1f']
+      ['Ready to Check', count(function (r) { return r.status === 'Draft Ready'; }), 'Waiting for Approve or Send Back', '#5e5ce6'],
+      ['Going Live', count(function (r) { return r.status === 'Approved → Publishing'; }), 'Approved and going live soon', '#0071e3'],
+      ['Live', count(function (r) { return r.status === 'Live'; }), 'Already on the website', '#1d8348'],
+      ['Average Score', avg == null ? '—' : avg + '<span style="font-size:15px;color:#86868b;font-weight:500;letter-spacing:-.01em">/100</span>', scored.length ? (scored.length + ' scored listing' + (scored.length === 1 ? '' : 's')) : 'No scores yet', '#1d1d1f']
     ]);
     $('#requestsCount').textContent = count(inStage);
     $('#approvalCount').textContent = count(function (r) { return r.status === 'Draft Ready'; });
@@ -1085,9 +1048,8 @@ Duplicate found → Duplicate / Rejected</pre>
 
   /* ===================== Rendering: Queue ===================== */
   function scoreBadge(r) {
-    if (r.score == null || isNaN(r.score)) return '<span class="score none" title="Not scored yet">Not scored</span>';
-    var g = gradeOf(r.score);
-    return '<button type="button" class="score" data-action="rubric" data-id="' + esc(r.id) + '" title="Open Grade A rubric breakdown"><span class="g g' + g + '">' + g + '</span>' + Number(r.score) + '/100</button>';
+    if (r.score == null || isNaN(r.score)) return '<span class="score-simple none">Score: not ready yet</span>';
+    return '<button type="button" class="score-simple" data-action="rubric" data-id="' + esc(r.id) + '">Score: ' + Number(r.score) + '/100 · View Details</button>';
   }
   function linkPill(url, label) {
     var u = safeUrl(url);
@@ -1103,75 +1065,48 @@ Duplicate found → Duplicate / Rejected</pre>
       '<span class="grade-line">Grade ' + g + ' · Rubric breakdown</span></button>';
   }
   function reviewPanel(r) {
-    var reviewer = lsGet(LS_REVIEWER, '') || '';
-    var html = '<aside class="review"><div class="review-score"><span class="score-label">Grade A Score</span>' + scoreRingBtn(r) + '</div>';
-    var canApprove = ['Draft Ready', 'Needs Anchor Approval'].indexOf(r.status) >= 0;
-    var canRemake = ['Live', 'Duplicate / Rejected'].indexOf(r.status) < 0;
+    var html = '<aside class="review"><div class="review-score">' + scoreBadge(r) + '</div>';
     if (r.status === 'Approved → Publishing') {
-      html += '<button class="btn btn-approve" type="button" data-action="marklive" data-id="' + esc(r.id) + '">Mark Live (manual)</button>';
-      html += '<button class="btn btn-remake" type="button" data-action="remake" data-id="' + esc(r.id) + '">Remake · With Changes</button>';
-      html += '<div class="hint">Approved by <b>' + esc(r.approver || '—') + '</b> · ' + fmtDate(r.approvedAt) + '. The next hourly run publishes Draft → Active and sets <b>Live</b>. “Mark Live” is for testing or manual confirmation.</div>';
+      html += '<button class="btn btn-approve" type="button" data-action="marklive" data-id="' + esc(r.id) + '">Mark as Live</button>';
+      html += '<button class="btn btn-remake" type="button" data-action="remake" data-id="' + esc(r.id) + '">Send Back With Changes</button>';
+      html += '<div class="hint">Approved by <b>' + esc(r.approver || '—') + '</b>. This listing will go live on the next update.</div>';
     } else if (r.status === 'Live') {
-      html += '<div class="hint">Live since ' + fmtDate(r.liveAt) + (r.approver ? ' · approved by <b>' + esc(r.approver) + '</b>' : '') + '.</div>';
-      html += '<button class="btn btn-remake" type="button" data-action="remake" data-id="' + esc(r.id) + '">Request Changes</button>';
-    } else if (r.status === 'Duplicate / Rejected') {
-      html += '<div class="hint">Closed as duplicate / rejected. Submit a new request if this design still needs a listing.</div>';
+      html += '<div class="hint">Live' + (r.approver ? ' · approved by <b>' + esc(r.approver) + '</b>' : '') + '.</div>';
+      html += '<button class="btn btn-remake" type="button" data-action="remake" data-id="' + esc(r.id) + '">Send Back With Changes</button>';
     } else {
-      html += '<button class="btn btn-approve" type="button" data-action="approve" data-id="' + esc(r.id) + '"' + (canApprove ? '' : ' title="Best reviewed once the Draft is ready"') + '>Approve · Make Live</button>';
-      html += '<button class="btn btn-remake" type="button" data-action="remake" data-id="' + esc(r.id) + '"' + (canRemake ? '' : ' disabled') + '>Remake · With Changes</button>';
-      if (r.status === 'Draft Ready') html += '<div class="hint">Draft is ready for review. Approve to publish on the next hourly run, or send it back with remarks.</div>';
-      else if (r.status === 'Remake Requested') html += '<div class="hint">Waiting for TL - Listing to apply the remarks and return the Draft for review.</div>';
-      else if (r.status === 'Needs Anchor Approval') html += '<div class="hint">Anchor image awaiting approval. Approve only if the single anchor design is correct.</div>';
-      else html += '<div class="hint">Not drafted yet. Review actions are available, but approval is meant for <b>Draft Ready</b> listings.</div>';
+      html += '<button class="btn btn-approve" type="button" data-action="approve" data-id="' + esc(r.id) + '">Approve &amp; Make Live</button>';
+      html += '<button class="btn btn-remake" type="button" data-action="remake" data-id="' + esc(r.id) + '">Send Back With Changes</button>';
+      html += '<div class="hint">Check the listing, then approve it or send it back with a note.</div>';
     }
-    html += '<div class="reviewer">Reviewer: ' + (reviewer ? '<b>' + esc(reviewer) + '</b>' : '<span class="muted">not set</span>') + ' · <button type="button" data-action="reviewer">change</button></div>';
     html += '</aside>';
     return html;
   }
   function requestCard(r, mode) {
     var track = mode === 'requests';
     var name = displayName(r);
-    var titleHtml = name ? esc(name) : '<span class="pending-name">Design name to be proposed by TL - Listing</span>';
+    var titleHtml = name ? esc(name) : '<span class="pending-name">Name will be added for you</span>';
     var imgs = (r.imageUrls || []).filter(function (u) { return safeUrl(u); });
-    var priceHtml = r.price !== '' ? inr(r.price) + (r.compareAt !== '' ? '<span class="strike">' + inr(r.compareAt) + '</span>' : '') : '<span class="muted">Not provided</span>';
-    var stockHtml = r.podStock ? '<span class="stock-ok">' + esc(r.podStock) + '</span>' : '<span class="stock-wait">Auto-pull on hourly run · POD - ' + esc(r.series || '<Series>') + ' - &lt;Brand&gt;</span>';
     var h = '<article class="req' + (track ? ' track' : '') + (r.sample ? ' sample' : '') + '" data-id="' + esc(r.id) + '">';
     h += '<div class="req-main">';
-    h += '<div class="thumb-wrap"><img class="thumb" src="' + esc(thumbFor(r)) + '" alt="Preview of ' + esc(name || r.id) + '" loading="lazy" data-action="images" data-id="' + esc(r.id) + '" style="cursor:zoom-in">' + (imgs.length > 1 ? '<span class="thumb-count">' + imgs.length + ' imgs</span>' : '') + '</div>';
+    h += '<div class="thumb-wrap"><img class="thumb" src="' + esc(thumbFor(r)) + '" alt="Preview of ' + esc(name || r.id) + '" loading="lazy" data-action="images" data-id="' + esc(r.id) + '" style="cursor:zoom-in">' + (imgs.length > 1 ? '<span class="thumb-count">' + imgs.length + ' photos</span>' : '') + '</div>';
     h += '<div style="min-width:0">';
-    h += '<div class="req-head"><span class="req-id">' + esc(r.id) + '</span>' + storeBadge(r.store) + (r.sample ? '<span class="badge sample-badge">SAMPLE</span>' : '') +
+    h += '<div class="req-head">' + storeBadge(r.store) +
       (r.priority && r.priority !== 'Normal' ? '<span class="badge prio-' + r.priority.toLowerCase() + '">' + esc(r.priority) + '</span>' : '') +
       '<span style="margin-left:auto">' + statusPill(r.status) + '</span></div>';
     h += '<h3 class="req-title">' + titleHtml + '</h3>';
-    h += '<div class="req-sub">' + esc(r.series ? r.series + ' Series · POD' : 'POD') + ' · ' + (r.imageMode === 'anchor' ? '1 reference photo → generate 8 angles (anchor approval)' : 'Ready multi-angle images') + ' · Requested ' + fmtDate(r.createdAt) + '</div>';
-    h += '<div class="meta">';
-    h += '<div><div class="k">Target Models</div><div class="v">' + (r.models.length ? esc(r.models.join(', ')) : '<span class="muted">—</span>') + '</div></div>';
-    h += '<div><div class="k">Colours</div><div class="v">' + (r.caseColours.length ? esc(r.caseColours.join(', ')) : '<span class="muted">—</span>') + (r.phoneColour && r.phoneColour !== 'N/A' ? ' <span class="muted">· phone: ' + esc(r.phoneColour) + '</span>' : '') + '</div></div>';
-    h += '<div><div class="k">Price / Compare-at</div><div class="v">' + priceHtml + '</div></div>';
-    h += '<div><div class="k">POD Stock (Zopoxo)</div><div class="v">' + stockHtml + '</div></div>';
-    h += '<div><div class="k">Requested By</div><div class="v">' + esc(r.requestedBy || '—') + ' <span class="muted">· ' + esc(r.priority || 'Normal') + ' priority</span></div></div>';
-    h += '<div><div class="k">SKU</div><div class="v">' + (r.sku ? '<span class="mono">' + esc(r.sku) + '</span>' : '<span class="muted">Assigned during listing</span>') + '</div></div>';
+    h += '<div class="simple-meta">';
+    h += '<div>Asked by <b>' + esc(r.requestedBy || '—') + '</b></div>';
+    if (r.price !== '') h += '<div>Price <b>' + inr(r.price) + '</b></div>';
     h += '</div>';
-    h += '<div class="links">' + linkPill(r.referenceUrl, 'Reference listing') + linkPill(r.draftUrl, 'Draft') + linkPill(r.shopifyUrl, 'Shopify') + linkPill(r.zopoxoUrl, 'Zopoxo') +
-      (imgs.length ? '<button type="button" class="link-pill" data-action="images" data-id="' + esc(r.id) + '">View images (' + imgs.length + ')</button>' : '') + '</div>';
-    if (r.notes) h += '<div class="notes"><b>Notes:</b> ' + esc(r.notes) + '</div>';
-    if (r.botNotes) h += '<div class="bot-note"><b>TL - Listing:</b> ' + esc(r.botNotes) + '</div>';
-    if (r.remakeRemarks) h += '<div class="remark"><b>Remake remarks' + (r.issueCategory ? ' · ' + esc(r.issueCategory) : '') + ':</b> ' + esc(r.remakeRemarks) + (r.remakeAt ? ' <span class="muted">(' + esc(r.remakeBy || 'Reviewer') + ', ' + fmtDate(r.remakeAt) + ')</span>' : '') + '</div>';
-    if (r.status === 'Approved → Publishing') h += '<div class="approval-note"><b>Approved</b> by ' + esc(r.approver || '—') + ' on ' + fmtDate(r.approvedAt) + '. The next hourly run publishes Draft → Active on Shopify/Zopoxo and flips the status to <b>Live</b>.</div>';
-    if (r.status === 'Live' && r.approvedAt) h += '<div class="approval-note"><b>Live.</b> Approved by ' + esc(r.approver || '—') + ' on ' + fmtDate(r.approvedAt) + ' · published ' + fmtDate(r.liveAt) + '.</div>';
-    if (track) {
-      var inApproval = APPROVAL_STAGE.indexOf(r.status) >= 0;
-      var stageCls = r.status === 'Remake Requested' ? 'remake' : (r.status === 'Duplicate / Rejected' ? 'closed' : (inApproval ? 'approval' : ''));
-      var stageTxt = r.status === 'Pending' ? 'Waiting for TL - Listing to pick it up on the next hourly check'
-        : r.status === 'Remake Requested' ? 'Sent back for remake · TL - Listing applies the remarks and returns it to Approval Requests'
-        : r.status === 'Duplicate / Rejected' ? 'Closed as duplicate / rejected'
-        : r.status === 'Needs Anchor Approval' ? 'Anchor image waiting for approval before the 8 angles are made'
-        : r.status === 'Needs Info' ? 'Waiting for more information from the requester'
-        : r.status === 'Needs OTP' ? 'Paused · Zopoxo sign-in code needed'
-        : inApproval ? (r.status === 'Live' ? 'Published · tracked in Approval Requests' : 'Draft ready · waiting in Approval Requests')
-        : 'TL - Listing is preparing the Draft';
-      h += '<div class="track-foot"><span class="stage ' + stageCls + '">' + stageTxt + '</span>' +
-        (inApproval ? '<button type="button" class="jump-link" data-action="goto-approval" data-id="' + esc(r.id) + '">Review in Approval Requests →</button>' : '') + '</div>';
+    h += '<div class="links">' + linkPill(r.referenceUrl, 'Similar product') +
+      (r.shopifyUrl ? linkPill(r.shopifyUrl, 'Live listing') : '') +
+      (imgs.length ? '<button type="button" class="link-pill" data-action="images" data-id="' + esc(r.id) + '">View photo' + (imgs.length === 1 ? '' : 's') + '</button>' : '') + '</div>';
+    if (r.notes) h += '<div class="notes"><b>Note:</b> ' + esc(r.notes) + '</div>';
+    if (r.botNotes) h += '<div class="bot-note"><b>Update:</b> ' + esc(r.botNotes) + '</div>';
+    if (r.remakeRemarks) h += '<div class="remark"><b>Please fix:</b> ' + esc(r.remakeRemarks) + '</div>';
+    if (track && APPROVAL_STAGE.indexOf(r.status) >= 0) {
+      h += '<div class="track-foot"><span class="stage approval">This listing is in For Approval</span>' +
+        '<button type="button" class="jump-link" data-action="goto-approval" data-id="' + esc(r.id) + '">Open For Approval →</button></div>';
     }
     h += '</div></div>';
     if (!track) h += reviewPanel(r);
@@ -1206,8 +1141,8 @@ Duplicate found → Duplicate / Rejected</pre>
     $('#resultCount').textContent = list.length + ' of ' + base + ' request' + (base === 1 ? '' : 's');
     if (!list.length) {
       $('#queueList').innerHTML = state.requests.length
-        ? emptyState('No listing requests match these filters.', 'Try a different search or clear the filters.')
-        : emptyState('No listing requests yet', 'Submit a POD listing request to start the queue.', '<button class="btn btn-primary" type="button" data-action="new-request">+ New Request</button>');
+        ? emptyState('No requests match this search.', 'Try a different search or clear the filters.')
+        : emptyState('No requests yet', 'Submit a product request to get started.', '<button class="btn btn-primary" type="button" data-action="new-request">Submit Request</button>');
       return;
     }
     $('#queueList').innerHTML = list.map(function (r) { return requestCard(r, 'requests'); }).join('');
@@ -1230,8 +1165,8 @@ Duplicate found → Duplicate / Rejected</pre>
     $('#approvalResultCount').textContent = list.length + ' of ' + total + ' listing' + (total === 1 ? '' : 's');
     if (!list.length) {
       $('#approvalList').innerHTML = total
-        ? emptyState('No approval requests match these filters.', 'Try a different search or clear the filters.')
-        : emptyState('No listings awaiting approval', 'Drafts appear here once TL - Listing marks them Draft Ready.');
+        ? emptyState('No listings match this search.', 'Try a different search or clear the filters.')
+        : emptyState('Nothing to check yet', 'Listings show up here when they are ready for approval.');
       return;
     }
     $('#approvalList').innerHTML = list.map(function (r) { return requestCard(r, 'approvals'); }).join('');
@@ -1245,10 +1180,10 @@ Duplicate found → Duplicate / Rejected</pre>
     ts.forEach(function (t) { cats[t.category] = (cats[t.category] || 0) + 1; });
     var top = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; })[0];
     $('#trainingKpis').innerHTML =
-      '<div class="mini-kpi"><div class="label">Total remarks</div><div class="value">' + ts.length + '</div></div>' +
-      '<div class="mini-kpi"><div class="label">Queued for Bot Training</div><div class="value">' + queued + '</div></div>' +
-      '<div class="mini-kpi"><div class="label">Trained &amp; Applied</div><div class="value">' + (ts.length - queued) + '</div></div>' +
-      '<div class="mini-kpi"><div class="label">Most common issue</div><div class="value" style="font-size:15px;padding-top:5px">' + (top ? esc(top) + ' (' + cats[top] + ')' : '—') + '</div></div>';
+      '<div class="mini-kpi"><div class="label">Total notes</div><div class="value">' + ts.length + '</div></div>' +
+      '<div class="mini-kpi"><div class="label">Still open</div><div class="value">' + queued + '</div></div>' +
+      '<div class="mini-kpi"><div class="label">Already used</div><div class="value">' + (ts.length - queued) + '</div></div>' +
+      '<div class="mini-kpi"><div class="label">Most common fix</div><div class="value" style="font-size:15px;padding-top:5px">' + (top ? esc(top) + ' (' + cats[top] + ')' : '—') + '</div></div>';
     var tableWrap = $('#trainingTableWrap');
     var emptyEl = $('#trainingEmpty');
     if (!ts.length) {
@@ -1261,16 +1196,13 @@ Duplicate found → Duplicate / Rejected</pre>
     if (emptyEl) emptyEl.hidden = true;
     $('#trainingBody').innerHTML = ts.map(function (t) {
       var applied = t.status === 'Trained & Applied';
-      return '<tr>' +
-        '<td class="nowrap">' + fmtDate(t.at) + '</td>' +
-        '<td class="nowrap"><b>' + esc(t.requestId) + '</b>' + (t.sample ? ' <span class="badge sample-badge">SAMPLE</span>' : '') + '</td>' +
-        '<td>' + storeBadge(t.store) + '</td>' +
-        '<td>' + esc(t.product || '—') + '</td>' +
-        '<td>' + esc(t.category) + '</td>' +
-        '<td style="min-width:260px">' + esc(t.remarks) + '</td>' +
-        '<td>' + esc(t.by || '—') + '</td>' +
-        '<td><button type="button" class="toggle-badge ' + (applied ? 'applied' : 'queued') + '" data-action="toggle-training" data-id="' + esc(t.id) + '" title="Click to toggle">' + esc(t.status) + '</button></td>' +
-        '</tr>';
+      return '<article class="feedback-item">' +
+        '<div class="top">' + storeBadge(t.store) + '<b>' + esc(t.product || 'Untitled product') + '</b>' +
+        '<span class="muted small">' + fmtDate(t.at) + '</span>' +
+        '<button type="button" class="toggle-badge ' + (applied ? 'applied' : 'queued') + '" data-action="toggle-training" data-id="' + esc(t.id) + '" title="Click to change">' + (applied ? 'Already used' : 'Still open') + '</button></div>' +
+        '<div class="note">' + esc(t.remarks) + '</div>' +
+        '<div class="muted small" style="margin-top:8px">' + esc(t.by || 'Reviewer') + (t.category ? ' · ' + esc(t.category) : '') + '</div>' +
+        '</article>';
     }).join('');
   }
   function trainingMarkdown() {
@@ -1294,29 +1226,29 @@ Duplicate found → Duplicate / Rejected</pre>
 
   /* ===================== Rendering: Sync tab ===================== */
   function renderSyncTab() {
-    $('#schemaRequests').innerHTML = REQUEST_COLUMNS.map(function (c, i) { return '<tr><td>' + (i + 1) + '</td><td><code>' + esc(c[0]) + '</code></td><td class="muted">' + esc(c[1]) + '</td></tr>'; }).join('');
-    $('#schemaTraining').innerHTML = TRAINING_COLUMNS.map(function (c, i) { return '<tr><td>' + (i + 1) + '</td><td><code>' + esc(c[0]) + '</code></td><td class="muted">' + esc(c[1]) + '</td></tr>'; }).join('');
-    $('#statusFlow').innerHTML = STATUSES.map(statusPill).join('');
+    if ($('#schemaRequests')) $('#schemaRequests').innerHTML = REQUEST_COLUMNS.map(function (c, i) { return '<tr><td>' + (i + 1) + '</td><td><code>' + esc(c[0]) + '</code></td><td class="muted">' + esc(c[1]) + '</td></tr>'; }).join('');
+    if ($('#schemaTraining')) $('#schemaTraining').innerHTML = TRAINING_COLUMNS.map(function (c, i) { return '<tr><td>' + (i + 1) + '</td><td><code>' + esc(c[0]) + '</code></td><td class="muted">' + esc(c[1]) + '</td></tr>'; }).join('');
+    if ($('#statusFlow')) $('#statusFlow').innerHTML = STATUSES.map(statusPill).join('');
     $('#webAppUrl').value = state.webAppUrl || '';
     $('#autoRefresh').checked = !!lsGet(LS_AUTOREFRESH, false);
-    $('#dataSummary').textContent = state.requests.length + ' request' + (state.requests.length === 1 ? '' : 's') + ' · ' + state.training.length + ' training remark' + (state.training.length === 1 ? '' : 's') + ' stored in this browser.';
+    $('#dataSummary').textContent = state.requests.length + ' request' + (state.requests.length === 1 ? '' : 's') + ' · ' + state.training.length + ' feedback note' + (state.training.length === 1 ? '' : 's') + ' saved in this browser.';
     renderConn();
   }
   function renderConn() {
     var badge = $('#connBadge'), txt = $('#connBadgeText'), box = $('#connStatus');
     var last = lsGet(LS_LASTSYNC, '');
     if (!state.webAppUrl) {
-      badge.className = 'chip local'; txt.textContent = 'Local Preview Mode';
-      box.className = 'banner info'; box.innerHTML = '<div>Local Preview Mode — data is stored in this browser only.</div>';
+      badge.className = 'chip local'; txt.textContent = 'Saved on this computer';
+      box.className = 'banner info'; box.innerHTML = '<div>Working on this computer only. Requests are saved in this browser.</div>';
     } else if (state.connError) {
-      badge.className = 'chip error'; txt.textContent = 'Sheet Sync Error';
-      box.className = 'banner warn'; box.innerHTML = '<div><b>Could not reach the Google Sheet.</b> ' + esc(state.connError) + ' Changes are kept locally and will sync on the next successful Sync Now.</div>';
+      badge.className = 'chip error'; txt.textContent = 'Sheet not reachable';
+      box.className = 'banner warn'; box.innerHTML = '<div><b>Could not reach the Google Sheet.</b> ' + esc(state.connError) + ' Your changes are still saved here.</div>';
     } else if (state.connected) {
-      badge.className = 'chip connected'; txt.textContent = 'Google Sheet Connected';
-      box.className = 'banner ok'; box.innerHTML = '<div><b>Google Sheet Connected.</b>' + (last ? ' Last sync: ' + fmtDate(last) + '.' : '') + '</div>';
+      badge.className = 'chip connected'; txt.textContent = 'Google Sheet connected';
+      box.className = 'banner ok'; box.innerHTML = '<div><b>Google Sheet connected.</b>' + (last ? ' Last sync: ' + fmtDate(last) + '.' : '') + '</div>';
     } else {
-      badge.className = 'chip local'; txt.textContent = 'Sheet URL Saved · Not Tested';
-      box.className = 'banner info'; box.innerHTML = '<div>Web App URL saved. Click <b>Test Connection</b> to verify it.</div>';
+      badge.className = 'chip local'; txt.textContent = 'Sheet link saved';
+      box.className = 'banner info'; box.innerHTML = '<div>Sheet link saved. Click <b>Check connection</b> to test it.</div>';
     }
   }
 
@@ -1326,7 +1258,7 @@ Duplicate found → Duplicate / Rejected</pre>
   var VIEWS = ['requests', 'approvals', 'submit', 'training', 'sync'];
   function showView(name, keepScroll) {
     if (name === 'queue') name = 'requests';
-    if (VIEWS.indexOf(name) < 0) name = 'requests';
+    if (VIEWS.indexOf(name) < 0) name = 'submit';
     VIEWS.forEach(function (v) {
       $('#view-' + v).hidden = v !== name;
       $('#tab-' + v).setAttribute('aria-selected', v === name ? 'true' : 'false');
@@ -1349,9 +1281,9 @@ Duplicate found → Duplicate / Rejected</pre>
     $('#approverName').value = lsGet(LS_REVIEWER, '') || '';
     var warn = $('#approveWarn');
     var msgs = [];
-    if (r.status !== 'Draft Ready') msgs.push('This request is currently “' + r.status + '”, not “Draft Ready”.');
-    if (r.score != null && Number(r.score) < 90) msgs.push('Grade A score is ' + r.score + '/100 (below 90).');
-    if (r.rubric && r.rubric.caps && r.rubric.caps.length) msgs.push('The rubric lists ' + r.rubric.caps.length + ' cap alert(s).');
+    if (r.status !== 'Draft Ready') msgs.push('This listing is currently “' + friendlyStatus(r.status) + '”, not “Ready to Check”.');
+    if (r.score != null && Number(r.score) < 90) msgs.push('The quality score is ' + r.score + '/100.');
+    if (r.rubric && r.rubric.caps && r.rubric.caps.length) msgs.push('The quality check found ' + r.rubric.caps.length + ' issue(s).');
     warn.hidden = !msgs.length;
     $('#approveWarnText').textContent = msgs.join(' ') + (msgs.length ? ' Please review before approving.' : '');
     openModal('approveOverlay');
@@ -1364,14 +1296,14 @@ Duplicate found → Duplicate / Rejected</pre>
     lsSet(LS_REVIEWER, name);
     r.approver = name; r.approvedAt = nowIso(); r.status = 'Approved → Publishing'; r.updatedAt = nowIso();
     saveLocal(); closeModal('approveOverlay'); renderAll();
-    toast(r.id + ' approved by ' + name + '. Status: Approved → Publishing (published on the next hourly run).', 'ok');
+    toast('Approved. This listing will go live on the next update.', 'ok');
     pushRequest(r);
   }
   function markLive(id) {
     var r = findReq(id); if (!r) return;
     r.status = 'Live'; r.liveAt = nowIso(); r.updatedAt = nowIso();
     saveLocal(); renderAll();
-    toast(r.id + ' marked Live.', 'ok');
+    toast('Marked as Live.', 'ok');
     pushRequest(r);
   }
   function openRemake(id) {
@@ -1400,7 +1332,7 @@ Duplicate found → Duplicate / Rejected</pre>
     var log = { id: nextTrainingId(), at: t, updatedAt: t, requestId: r.id, store: r.store, product: displayName(r) || '(name pending)', category: cat, remarks: remarks, by: by, status: 'Queued for Bot Training', sample: false };
     state.training.push(log);
     saveLocal(); closeModal('remakeOverlay'); renderAll();
-    toast(r.id + ' sent back for remake · moved to Listing Requests as Remake Requested. Remarks added to the Training Log.', 'ok');
+    toast('Sent back. It is now in All Requests as Needs Fix.', 'ok');
     pushRequest(r); pushTraining(log);
   }
   function openRubric(id) {
@@ -1408,7 +1340,7 @@ Duplicate found → Duplicate / Rejected</pre>
     $('#rubricSub').textContent = r.id + ' · ' + (displayName(r) || 'Untitled design') + ' · ' + r.store;
     var body = $('#rubricBody');
     if (r.score == null) {
-      body.innerHTML = '<div class="empty">This request has not been scored yet. TL - Listing audits every Draft against the Grade A 100-point rubric before it becomes <b>Draft Ready</b>.</div>' + rubricLegend();
+      body.innerHTML = '<div class="empty"><h3>No score yet</h3><p>The quality check appears here when the listing is ready.</p></div>';
       openModal('rubricOverlay'); return;
     }
     var rb = r.rubric || {};
@@ -1468,9 +1400,9 @@ Duplicate found → Duplicate / Rejected</pre>
   function buildChips() {
     $('#modelChips').innerHTML = MODELS.map(function (m) { return '<label class="chip-toggle"><input type="checkbox" name="models" value="' + esc(m) + '">' + esc(m) + '</label>'; }).join('');
     $('#colourChips').innerHTML = CASE_COLOURS.map(function (c) { return '<label class="chip-toggle"><input type="checkbox" name="caseColours" value="' + esc(c) + '">' + esc(c) + '</label>'; }).join('');
-    $('#statusFilter').innerHTML = '<option value="">Active requests</option><option value="__all__">All (incl. approval stages)</option>' +
-      '<optgroup label="Request stage">' + REQUEST_STAGE.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('') + '</optgroup>' +
-      '<optgroup label="Approval stage">' + APPROVAL_STAGE.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('') + '</optgroup>';
+    $('#statusFilter').innerHTML = '<option value="">Open requests</option><option value="__all__">All requests</option>' +
+      REQUEST_STAGE.map(function (s) { return '<option value="' + esc(s) + '">' + esc(friendlyStatus(s)) + '</option>'; }).join('') +
+      APPROVAL_STAGE.map(function (s) { return '<option value="' + esc(s) + '">' + esc(friendlyStatus(s)) + '</option>'; }).join('');
   }
   function renderPreviews() {
     $('#previews').innerHTML = state.uploads.map(function (u, i) {
@@ -1532,7 +1464,6 @@ Duplicate found → Duplicate / Rejected</pre>
     setErr('store', !store); if (!store) ok = false;
     var series = $('#series').value;
     if (series === 'Custom') series = $('#seriesCustom').value.trim();
-    setErr('series', !series); if (!series) ok = false;
     var imageUrl = $('#imageUrl').value.trim();
     var hasPhoto = state.uploads.length > 0 || isHttpUrl(imageUrl);
     setErr('photo', !hasPhoto); if (!hasPhoto) ok = false;
@@ -1542,8 +1473,8 @@ Duplicate found → Duplicate / Rejected</pre>
     setErr('referenceUrl', !refOk); $('#referenceUrl').classList.toggle('invalid', !refOk); if (!refOk) ok = false;
     var models = $all('input[name="models"]:checked').map(function (i) { return i.value; });
     $('#customModels').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (m) { if (models.indexOf(m) < 0) models.push(m); });
-    setErr('models', !models.length); if (!models.length) ok = false;
-    var price = $('#price').value.trim(), compareAt = $('#compareAt').value.trim();
+    /* models are optional for the simple form */
+    var price = $('#price').value.trim(), compareAt = ($('#compareAt') && $('#compareAt').value ? $('#compareAt').value.trim() : '');
     var priceBad = price !== '' && !(Number(price) > 0);
     setErr('price', priceBad); if (priceBad) ok = false;
     var cmpBad = compareAt !== '' && (!(Number(compareAt) > 0) || (price !== '' && Number(compareAt) <= Number(price)));
@@ -1551,7 +1482,7 @@ Duplicate found → Duplicate / Rejected</pre>
     var by = $('#requestedBy').value.trim();
     setErr('requestedBy', !by); $('#requestedBy').classList.toggle('invalid', !by); if (!by) ok = false;
     if (!ok) {
-      toast('Please fix the highlighted fields.', 'warn');
+      toast('Please fill the missing steps.', 'warn');
       var firstErr = $('.err.show'); if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
@@ -1573,7 +1504,7 @@ Duplicate found → Duplicate / Rejected</pre>
     $('#searchInput').value = ''; $('#storeFilter').value = ''; $('#statusFilter').value = '';
     renderAll();
     showView('requests');
-    toast(r.id + ' submitted for ' + r.store + ' · status Pending. TL - Listing picks it up on the next hourly check.', 'ok');
+    toast('Request submitted. We will create the listing for you.', 'ok');
     var card = $('.req[data-id="' + r.id + '"]'); if (card) { card.style.boxShadow = '0 0 0 4px rgba(0,113,227,.22)'; setTimeout(function () { card.style.boxShadow = ''; }, 2500); }
     pushRequest(r);
   }
@@ -1626,8 +1557,8 @@ Duplicate found → Duplicate / Rejected</pre>
     renderConn();
   }
   function testConnection() {
-    if (!state.webAppUrl) { toast('Save a Web App URL first.', 'warn'); return; }
-    toast('Testing connection…', 'ok');
+    if (!state.webAppUrl) { toast('Save the sheet connection link first.', 'warn'); return; }
+    toast('Checking connection…', 'ok');
     apiGet('ping').then(function (j) {
       state.connected = true; state.connError = '';
       renderConn();
@@ -1651,7 +1582,7 @@ Duplicate found → Duplicate / Rejected</pre>
     return Object.keys(map).map(function (k) { return map[k]; });
   }
   function syncNow(silent) {
-    if (!state.webAppUrl) { if (!silent) toast('Save a Web App URL first.', 'warn'); return Promise.resolve(); }
+    if (!state.webAppUrl) { if (!silent) toast('Save the sheet connection link first.', 'warn'); return Promise.resolve(); }
     if (!silent) toast('Syncing with Google Sheet…', 'ok');
     return apiPost({ action: 'sync', requests: state.requests, training: state.training }).then(function (j) {
       state.requests = mergeById(state.requests, j.requests || [], normalizeRequest);
@@ -1676,7 +1607,7 @@ Duplicate found → Duplicate / Rejected</pre>
   /* ===================== Events ===================== */
   function bind() {
     $all('.tab').forEach(function (t) { t.addEventListener('click', function () { showView(t.dataset.view); }); });
-    $('#newRequestBtn').addEventListener('click', function () { showView('submit'); });
+    if ($('#newRequestBtn')) $('#newRequestBtn').addEventListener('click', function () { showView('submit'); });
 
     $('#searchInput').addEventListener('input', function (e) { state.search = e.target.value; renderQueue(); });
     $('#storeFilter').addEventListener('change', function (e) { state.store = e.target.value; renderQueue(); });
@@ -1706,7 +1637,7 @@ Duplicate found → Duplicate / Rejected</pre>
     }
     $('#queueList').addEventListener('click', onCardClick);
     $('#approvalList').addEventListener('click', onCardClick);
-    $('#newRequestInlineBtn').addEventListener('click', function () { showView('submit'); });
+    if ($('#newRequestInlineBtn')) $('#newRequestInlineBtn').addEventListener('click', function () { showView('submit'); });
 
     $('#approvalSearchInput').addEventListener('input', function (e) { state.aSearch = e.target.value; renderApprovals(); });
     $('#approvalStoreFilter').addEventListener('change', function (e) { state.aStore = e.target.value; renderApprovals(); });
@@ -1753,23 +1684,23 @@ Duplicate found → Duplicate / Rejected</pre>
     /* Sync */
     $('#saveUrlBtn').addEventListener('click', function () {
       var u = $('#webAppUrl').value.trim();
-      if (!u) { toast('Paste the Web App URL first.', 'warn'); return; }
-      if (!validWebAppUrl(u)) { toast('That does not look like an Apps Script Web App URL (https://script.google.com/macros/s/…/exec).', 'warn'); return; }
+      if (!u) { toast('Paste the sheet connection link first.', 'warn'); return; }
+      if (!validWebAppUrl(u)) { toast('That does not look like a Google Sheet connection link.', 'warn'); return; }
       state.webAppUrl = u; lsSet(LS_URL, u); state.connected = false; state.connError = '';
-      renderConn(); toast('Web App URL saved in this browser.', 'ok');
+      renderConn(); toast('Sheet link saved in this browser.', 'ok');
       testConnection();
     });
     $('#testConnBtn').addEventListener('click', testConnection);
     $('#syncNowBtn').addEventListener('click', function () { syncNow(false); });
     $('#disconnectBtn').addEventListener('click', function () {
       state.webAppUrl = ''; state.connected = false; state.connError = ''; lsDel(LS_URL); lsDel(LS_LASTSYNC);
-      $('#webAppUrl').value = ''; renderConn(); toast('Disconnected. Back to Local Preview Mode.', 'ok');
+      $('#webAppUrl').value = ''; renderConn(); toast('Disconnected. Working on this computer only.', 'ok');
     });
-    $('#autoRefresh').addEventListener('change', function () { lsSet(LS_AUTOREFRESH, this.checked); toast(this.checked ? 'Auto-refresh every 5 minutes enabled.' : 'Auto-refresh disabled.', 'ok'); });
+    $('#autoRefresh').addEventListener('change', function () { lsSet(LS_AUTOREFRESH, this.checked); toast(this.checked ? 'Auto refresh is on.' : 'Auto refresh is off.', 'ok'); });
     $('#exportCsvBtn').addEventListener('click', exportCsv);
     $('#exportJsonBtn').addEventListener('click', exportJson);
     $('#clearLocalBtn').addEventListener('click', function () {
-      if (!confirm('Clear all local listing requests and training log entries stored in this browser?')) return;
+      if (!confirm('Clear all requests and feedback saved in this browser?')) return;
       state.requests = [];
       state.training = [];
       saveLocal();
@@ -1794,7 +1725,7 @@ Duplicate found → Duplicate / Rejected</pre>
     bind();
     renderAll();
     var hash = (location.hash || '').replace('#', '');
-    showView(hash === 'queue' ? 'requests' : (VIEWS.indexOf(hash) >= 0 ? hash : 'requests'), true);
+    showView(hash === 'queue' ? 'requests' : (VIEWS.indexOf(hash) >= 0 ? hash : 'submit'), true);
     if (state.webAppUrl) syncNow(true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

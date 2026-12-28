@@ -1,15 +1,15 @@
-# Millionkart POD Listing Portal
+# Millionkart Listing Portal
 
-Internal listing-request portal for Millionkart's Listing Department.
+Simple listing-request portal for Millionkart.
 
 ## What it does
 
-- Marketers submit a POD listing request: product photo or link, target website, and a reference listing to match.
-- The listing bot picks up new requests, builds the listing in the reference format, and records a Grade A rubric score.
-- Reviewers use **Approve (Make Live)** or **Remake (With Changes)** beside each request.
-- Remake remarks are kept in the training log so later listings can follow them.
+- Anyone can submit a product request in 5 short steps: website, photo, similar product link, optional name and price, and their name.
+- The listing team creates the listing to match the similar product.
+- Reviewers use **Approve & Make Live** or **Send Back With Changes**.
+- Change notes are kept in **Past Feedback** so the same mistake is not repeated.
 
-## Phase 1 stores (POD only)
+## Websites
 
 - boldacc.co
 - alphacases.in
@@ -25,9 +25,9 @@ Internal listing-request portal for Millionkart's Listing Department.
 1. Create a Google Sheet and open **Extensions → Apps Script**.
 2. Paste `google-apps-script-backend.gs` and save.
 3. **Deploy → New deployment → Web app**. Execute as **Me**, access **Anyone**, then deploy.
-4. Copy the Web App URL (ends in `/exec`) into the portal's **Google Sheet Sync & Setup** tab.
+4. Copy the Web App URL (ends in `/exec`) into the portal's **Settings** tab.
 
-The portal works in local preview mode until that URL is added. The URL is stored only in the browser.
+The portal works on this computer until that URL is added. The URL is stored only in the browser.
 
 ## Security
 
