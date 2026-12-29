@@ -1859,9 +1859,91 @@ body.signed-in #signinScreen{display:none}
     String(name || '').replace(/(\d+(?:\.\d+)?)/g, function (_, n) { nums.push(parseFloat(n)); return _; });
     return nums;
   }
-  function compareModelsNewestFirst(a, b) {
-    var na = modelNumbers(a && a.name ? a.name : a);
-    var nb = modelNumbers(b && b.name ? b.name : b);
+  function seriesRank(brand, name) {
+    var n = String(name || '');
+    if (brand === 'iPhone') {
+      if (/iPhone SE/i.test(n)) return 3;
+      if (/iPhone XR/i.test(n)) return 4;
+      if (/iPhone X$/i.test(n)) return 5;
+      return 2;
+    }
+    if (brand === 'Samsung') {
+      if (/Galaxy S/i.test(n)) return 1;
+      if (/Z Fold|TriFold/i.test(n)) return 2;
+      if (/Z Flip/i.test(n)) return 3;
+      if (/Note/i.test(n)) return 4;
+      if (/Galaxy A/i.test(n)) return 5;
+      return 6;
+    }
+    if (brand === 'Vivo') {
+      var vivo = n.replace(/^vivo\s+/i, '');
+      if (/^X/i.test(vivo)) return 1;
+      if (/^V/i.test(vivo)) return 2;
+      if (/^T/i.test(vivo)) return 3;
+      if (/^Y/i.test(vivo)) return 4;
+      return 5;
+    }
+    if (brand === 'OnePlus') {
+      if (/Open/i.test(n)) return 2;
+      if (/Nord/i.test(n)) return 3;
+      return 1;
+    }
+    if (brand === 'Oppo') {
+      if (/Find/i.test(n)) return 1;
+      if (/Reno/i.test(n)) return 2;
+      if (/\bF\d/i.test(n)) return 3;
+      if (/\bK\d/i.test(n)) return 4;
+      if (/\bA\d/i.test(n)) return 5;
+      return 6;
+    }
+    if (brand === 'Realme') {
+      if (/GT/i.test(n)) return 2;
+      if (/\bP\d/i.test(n)) return 3;
+      if (/Narzo/i.test(n)) return 4;
+      if (/\bC\d/i.test(n)) return 5;
+      return 1;
+    }
+    if (brand === 'Xiaomi / Redmi') {
+      if (/Xiaomi/i.test(n)) return 1;
+      if (/Note/i.test(n)) return 2;
+      return 3;
+    }
+    if (brand === 'Motorola') {
+      if (/Signature/i.test(n)) return 1;
+      if (/Edge/i.test(n)) return 2;
+      return 3;
+    }
+    if (brand === 'Poco') {
+      if (/\bF\d/i.test(n)) return 1;
+      if (/\bX\d/i.test(n)) return 2;
+      if (/\bM\d/i.test(n)) return 3;
+      return 4;
+    }
+    if (brand === 'iQOO') {
+      if (/NEO/i.test(n)) return 2;
+      if (/\bZ\d/i.test(n)) return 3;
+      return 1;
+    }
+    return 1;
+  }
+  function variantRank(name) {
+    var n = String(name || '').toLowerCase();
+    if (/pro max|ultra|pro\+|pro plus/.test(n)) return 1;
+    if (/\bpro\b/.test(n)) return 2;
+    if (/\bplus\b|\bxl\b/.test(n)) return 3;
+    if (/\bair\b|\bedge\b/.test(n)) return 4;
+    if (/\bfe\b|\blite\b|\bmini\b/.test(n)) return 6;
+    return 5;
+  }
+  function compareModelsNewestFirst(a, b, brand) {
+    var sa = String(a && a.name ? a.name : a);
+    var sb = String(b && b.name ? b.name : b);
+    var ra = seriesRank(brand, sa), rb = seriesRank(brand, sb);
+    if (ra !== rb) return ra - rb;
+    var na = modelNumbers(sa);
+    var nb = modelNumbers(sb);
+    if (brand === 'iPhone' && /iPhone Air/i.test(sa) && !na.length) na = [17];
+    if (brand === 'iPhone' && /iPhone Air/i.test(sb) && !nb.length) nb = [17];
     var len = Math.max(na.length, nb.length);
     for (var i = 0; i < len; i++) {
       var va = na[i], vb = nb[i];
@@ -1870,9 +1952,8 @@ body.signed-in #signinScreen{display:none}
       if (vb == null) return -1;
       if (va !== vb) return vb - va;
     }
-    var sa = String(a && a.name ? a.name : a);
-    var sb = String(b && b.name ? b.name : b);
-    if (sa.length !== sb.length) return sb.length - sa.length;
+    var vra = variantRank(sa), vrb = variantRank(sb);
+    if (vra !== vrb) return vra - vrb;
     return sa.localeCompare(sb);
   }
   function indexCatalog(brands) {
@@ -1880,8 +1961,9 @@ body.signed-in #signinScreen{display:none}
       var models = (row.models || []).map(function (m) {
         return { name: String(m.name || '').replace(/\s+/g, ' ').trim(), stores: Array.isArray(m.stores) ? m.stores.slice() : [] };
       }).filter(function (m) { return m.name; });
-      models.sort(compareModelsNewestFirst);
-      return { brand: String(row.brand || '').trim(), models: models };
+      var brandName = String(row.brand || '').trim();
+      models.sort(function (a, b) { return compareModelsNewestFirst(a, b, brandName); });
+      return { brand: brandName, models: models };
     }).filter(function (row) { return row.brand; });
     MODEL_TO_BRAND = {};
     MODEL_STORES = {};
@@ -2135,8 +2217,7 @@ body.signed-in #signinScreen{display:none}
     btn.classList.toggle('is-busy', !!busy);
     btn.textContent = busy ? 'Submitting…' : 'Submit Request';
   }
-  function resetForm() {
-    $('#requestForm').reset();
+  function restoreFormAfterReset() {
     state.uploads = []; renderPreviews();
     $('#seriesCustom').hidden = true;
     $all('.err').forEach(function (e) { e.classList.remove('show'); });
@@ -2145,6 +2226,10 @@ body.signed-in #signinScreen{display:none}
     syncFormSeriesOptions();
     clearModelPicker();
     setSubmitBusy(false);
+  }
+  function resetForm() {
+    $('#requestForm').reset();
+    restoreFormAfterReset();
   }
   function submitForm(ev) {
     ev.preventDefault();
@@ -2418,7 +2503,7 @@ body.signed-in #signinScreen{display:none}
 
     /* Form */
     $('#requestForm').addEventListener('submit', submitForm);
-    $('#requestForm').addEventListener('reset', function () { setTimeout(resetForm, 0); });
+    $('#requestForm').addEventListener('reset', function () { setTimeout(restoreFormAfterReset, 0); });
     $all('input[name="store"]').forEach(function (el) {
       el.addEventListener('change', function () { clearErr('store'); syncFormSeriesOptions(); renderModelGroups(); });
     });
