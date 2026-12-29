@@ -5,9 +5,11 @@ Simple shared listing-request portal.
 ## What it does
 
 - Anyone on the team signs in with their name and the shared passcode.
-- After sign-in, they can submit a product request with 4 required items: website, photo, a similar product link, and at least one phone model. Price, series, colours, and notes are optional.
+- After sign-in, they can submit a product request with these fields: website, design name, shell/series, at least one brand, and a photo. A similar product link, priority, and notes are optional. Asked by is filled from the signed-in name.
+- Models, colours, and price are not entered on the form. The listing team sets them later from the Zopoxo raw SKU for that shell and brand.
+- Design names must be unique. The portal rejects a name that matches an existing request or a product title on boldacc.co, alphacases.in, prettyplz.in, millioncases.com, casedekho.com, or peeperly.in.
 - Uploaded photos are kept at up to 1600 px on the long side (up to 8 photos per request), so they stay above the 800 x 800 listing minimum. Photos smaller than that are not enlarged.
-- Phone models use a Brand → Model picker with every brand and model sold on alphacases.in and boldacc.co.
+- Brand chips come from `data/brands-models.json`.
 - The live site keeps one shared list for every device.
 - If a request, approval, or change note cannot be sent, it stays on that device marked **Not sent yet** and is sent again on its own, also after a reload.
 - Reviewers use **Approve & Make Live** or **Send Back With Changes**. The signed-in name is saved as Asked by, Approved by, or Remake by.
@@ -16,15 +18,20 @@ Simple shared listing-request portal.
 
 ## Websites
 
+Request websites:
+
 - boldacc.co
 - alphacases.in
 - prettyplz.in
 
+Name checks also read public product titles from millioncases.com, casedekho.com, and peeperly.in.
+
 ## Files
 
 - `index.html` — the portal.
-- `data/brands-models.json` — verified phone brands and models from alphacases.in and boldacc.co.
+- `data/brands-models.json` — verified phone brands and models from alphacases.in and boldacc.co. The form uses the brand names.
 - `api/portal.js` — shared live API backed by Vercel Blob.
+- `lib/name-index.js` — design-name normalisation and store title index.
 - `google-apps-script-backend.gs` — optional older Google Sheet backend, not needed for the live portal.
 
 ## Live hosting
