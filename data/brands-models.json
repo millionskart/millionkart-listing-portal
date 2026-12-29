@@ -1,0 +1,2226 @@
+{
+ "source": "boldacc.co + alphacases.in /products.json 'Select Model' option values, 29 Dec 2026",
+ "brands": [
+  {
+   "brand": "iPhone",
+   "models": [
+    {
+     "name": "iPhone 11",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 11 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 11 Pro Max",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 12",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 12 Mini",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 12 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 12 Pro Max",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 13",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 13 Mini",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 13 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 13 Pro Max",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 14",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 14 Plus",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 14 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 14 Pro Max",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 15",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 15 Plus",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 15 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 15 Pro Max",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 16",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 16 Plus",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 16 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 16 Pro Max",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 16e",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 17",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 17 Air",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 17 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 17 Pro Max",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 18 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone 18 Pro Max",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone Air",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPhone SE",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "iPhone X",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "iPhone XR",
+     "stores": [
+      "alphacases.in"
+     ]
+    }
+   ]
+  },
+  {
+   "brand": "Samsung",
+   "models": [
+    {
+     "name": "Galaxy A07 5G",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy A15",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Galaxy A16",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy A17",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy A26 5G",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy A27 5G",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy A36",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy A37",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy A52",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy A52s",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy A53",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy A54",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy A55",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy A56",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy A57",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy A72",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy A73",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy Note 8",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy Note 9",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy Note 10",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy Note 10 Lite",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy Note 10 Plus",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy Note 20",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy Note 20 Ultra",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S10",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S10 Lite",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S10 Plus",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S10e",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S20",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S20 FE",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S20 Plus",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S20 Ultra",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S21",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S21 FE",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S21 Plus",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S21 Ultra",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S22",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S22 Plus",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S22 Ultra",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S23",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S23 FE",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S23 Plus",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S23 Ultra",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S24",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S24 FE",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S24 Plus",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S24 Ultra",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S25",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S25 Edge",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S25 FE",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S25 Plus",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S25 Ultra",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S26",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S26 Plus",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy S26 Ultra",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy Z Flip5",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy Z Flip6",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy Z Flip7",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy Z Flip7 FE",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy Z Flip8",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy Z Fold4",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy Z Fold5",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy Z Fold6",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy Z Fold7",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy Z Fold8",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy Z Fold8 Ultra",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Galaxy Z TriFold",
+     "stores": [
+      "boldacc.co"
+     ]
+    }
+   ]
+  },
+  {
+   "brand": "Vivo",
+   "models": [
+    {
+     "name": "Vivo T4",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Vivo T4 Lite",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Vivo T4 Pro",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo T4 Ultra",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Vivo T4X",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo T5X",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Vivo V29 Pro",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Vivo V30",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Vivo V30 Pro",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Vivo V40",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo V40 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo V40e",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo V40E",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Vivo V50",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo V50e",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo V60",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo V60e",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo V60E",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Vivo V70",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "VIVO V70 Elite",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo V70 Elite",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "VIVO V70 FE",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "VIVO V70 LITE",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Vivo X200",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo X200 FE",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo X200 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo X200E",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "VIVO X200T",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo X200T",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo X300",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "VIVO X300 PRO",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo X300 Pro",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo X300 Ultra",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo X Fold5",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo Y19E",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Vivo Y19s 5G",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo Y29",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Vivo Y31",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Vivo Y300",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Vivo Y300 5G",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Vivo Y300 Plus",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Vivo Y400 Pro",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Vivo Y400 Pro 5G",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    }
+   ]
+  },
+  {
+   "brand": "OnePlus",
+   "models": [
+    {
+     "name": "OnePlus 6",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "OnePlus 7 Pro",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus 7T",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "OnePlus 8",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus 8 Pro",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "OnePlus 8T",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "OnePlus 9",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus 9 Pro",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "OnePlus 9R",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus 9RT",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "OnePlus 10 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus 10R",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus 10T",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "OnePlus 11",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus 11R",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus 12",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus 12R",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus 13",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus 13R",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus 13S",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus 15",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus 15R",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus Nord",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus Nord 2",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus Nord 3",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus Nord 4",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus Nord 5",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus Nord 6",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus Nord CE",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "OnePlus Nord CE 2 Lite",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "OnePlus Nord CE 3",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus Nord CE 3 Lite",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus Nord CE 4",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus Nord CE 4 Lite",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus Nord CE 5",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OnePlus Open",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    }
+   ]
+  },
+  {
+   "brand": "Oppo",
+   "models": [
+    {
+     "name": "OPPO A6s 5G",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Oppo A6x",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Oppo F27 5G",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Oppo F27 Pro+",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Oppo F29",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Oppo F29 Pro",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Oppo F31",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Oppo F31 Pro",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Oppo F31 Pro Plus",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "OPPO Find N6",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OPPO Find X8",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OPPO Find X8 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OPPO Find X9",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OPPO Find X9 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OPPO Find X9 Ultra",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OPPO K14 5G",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OPPO K14x 5G",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Oppo Reno12 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OPPO Reno13",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OPPO Reno15 5G",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OPPO Reno15 Pro Mini",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OPPO Reno15c 5G",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "OPPO Reno16",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Oppo Reno 12",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Oppo Reno 12 Pro",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Oppo Reno 13 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Oppo Reno 14",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Oppo Reno 14 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Oppo Reno 15",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Oppo Reno 15 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Oppo Reno 15 Pro Mini",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Oppo Reno 15C",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    }
+   ]
+  },
+  {
+   "brand": "Google Pixel",
+   "models": [
+    {
+     "name": "Google Pixel 7",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Google Pixel 7 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Google Pixel 7a",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Google Pixel 8",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Google Pixel 8 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Google Pixel 8a",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Google Pixel 8A",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Google Pixel 9",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Google Pixel 9 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Google Pixel 9 Pro Fold",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Google Pixel 9 Pro XL",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Google Pixel 9A",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Google Pixel 10",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Google Pixel 10 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Google Pixel 10 Pro Fold",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Google Pixel 10 Pro XL",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Google Pixel 11",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Google Pixel 11 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Google Pixel 11 Pro XL",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Google Pixel Fold",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Pixel 9",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Pixel 9 Pro",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Pixel 9 Pro XL",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Pixel 10",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Pixel 10 Pro",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Pixel 10 Pro XL",
+     "stores": [
+      "boldacc.co"
+     ]
+    }
+   ]
+  },
+  {
+   "brand": "Realme",
+   "models": [
+    {
+     "name": "Realme 13",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Realme 14",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Realme 15",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Realme 15 5G",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Realme 15 Pro 5G",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Realme 15T",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Realme 15X",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Realme 16 5G",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Realme 16 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Realme 16 Pro 5G",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Realme 16 Pro Plus",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Realme 16 Pro+ 5G",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Realme C83 5G",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Realme GT 7T",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Realme Narzo 70",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Realme Narzo 90 5G",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Realme Narzo 90x 5G",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Realme Narzo Power 5G",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Realme P1",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Realme P2",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Realme P3 Pro",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Realme P3X",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Realme P4",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Realme P4 Power 5G",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Realme P4x 5G",
+     "stores": [
+      "boldacc.co"
+     ]
+    }
+   ]
+  },
+  {
+   "brand": "Xiaomi / Redmi",
+   "models": [
+    {
+     "name": "Redmi 15 5G",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Redmi 15C",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Redmi 15C 5G",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Redmi Note 13",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Redmi Note 13 Pro",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Redmi Note 13 Pro+",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Redmi Note 14 5G",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Redmi Note 14 Pro 5G",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Redmi Note 14 Pro+ 5G",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Redmi Note 15 5G",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Redmi Note 15 Pro 5G",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Redmi Note 15 Pro+ 5G",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Xiaomi 14 Ultra",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Xiaomi 15",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Xiaomi 15 ultra",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Xiaomi 17",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Xiaomi 17 Ultra",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Xiaomi 17T",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    }
+   ]
+  },
+  {
+   "brand": "Motorola",
+   "models": [
+    {
+     "name": "Moto G67 Power",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Moto G86 Power",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Moto G96 5G",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Motorola Edge 50",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Motorola Edge 50 Fusion",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Motorola Edge 50 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Motorola Edge 60",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Motorola Edge 60 Fusion",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Motorola Edge 60 Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Motorola Edge 70",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Motorola Edge 70 Fusion",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Motorola G84",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Motorola G85",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Motorola G96 5G",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Motorola Signature",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    }
+   ]
+  },
+  {
+   "brand": "Nothing",
+   "models": [
+    {
+     "name": "Nothing CMF Phone 2 Pro",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Nothing Phone 1",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Nothing Phone 2",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Nothing Phone 2A",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Nothing Phone 3",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "Nothing Phone 3A",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Nothing Phone 3A Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Nothing Phone 4A",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "Nothing Phone 4A Pro",
+     "stores": [
+      "alphacases.in",
+      "boldacc.co"
+     ]
+    }
+   ]
+  },
+  {
+   "brand": "Poco",
+   "models": [
+    {
+     "name": "POCO C85 5G",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "POCO F7",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "POCO M8 5G",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "POCO M8 Pro 5G",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "POCO X7 Pro",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "POCO X7 Pro 5G",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "POCO X8 Pro",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "POCO X8 Pro Iron Man Edition",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "POCO X8 Pro Max",
+     "stores": [
+      "boldacc.co"
+     ]
+    }
+   ]
+  },
+  {
+   "brand": "iQOO",
+   "models": [
+    {
+     "name": "iQOO 13",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "IQOO 15",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "IQOO NEO 10",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "IQOO Z9 LITE",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "IQOO Z10",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "iQOO Z11",
+     "stores": [
+      "alphacases.in"
+     ]
+    },
+    {
+     "name": "VIVO IQOO 15R",
+     "stores": [
+      "alphacases.in"
+     ]
+    }
+   ]
+  },
+  {
+   "brand": "Infinix",
+   "models": [
+    {
+     "name": "Infinix Note 50",
+     "stores": [
+      "alphacases.in"
+     ]
+    }
+   ]
+  },
+  {
+   "brand": "iPad",
+   "models": [
+    {
+     "name": "iPad 10.2\" (8th & 9th Gen)",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPad 10.9\" (10th Gen 2022)",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPad 10.9\" (Air4/Air5)",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPad 11\" Pro (2nd/3rd & 4th Gen)",
+     "stores": [
+      "boldacc.co"
+     ]
+    },
+    {
+     "name": "iPad 12.9\" (4/5/6th Gen)",
+     "stores": [
+      "boldacc.co"
+     ]
+    }
+   ]
+  }
+ ]
+}
