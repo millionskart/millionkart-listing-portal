@@ -6,6 +6,7 @@ Simple shared listing-request portal.
 
 - Anyone on the team signs in with their name and the shared passcode.
 - After sign-in, they can submit a product request with 4 required items: website, photo, a similar product link, and at least one phone model. Price, series, colours, and notes are optional.
+- Uploaded photos are kept at up to 1600 px on the long side (up to 8 photos per request), so they stay above the 800 x 800 listing minimum. Photos smaller than that are not enlarged.
 - Phone models use a Brand → Model picker with every brand and model sold on alphacases.in and boldacc.co.
 - The live site keeps one shared list for every device.
 - Reviewers use **Approve & Make Live** or **Send Back With Changes**. The signed-in name is saved as Asked by, Approved by, or Remake by.

@@ -1245,7 +1245,12 @@ body.signed-in #signinScreen{display:none}
     }
     state.webAppUrl = '';
   }
-  function saveLocal() { lsSet(LS_REQUESTS, state.requests); lsSet(LS_TRAINING, state.training); }
+  /* Photos still being uploaded are too big for browser storage, so only their thumbnail is kept there. */
+  function withoutPendingPhotos(r) {
+    var urls = (r.imageUrls || []).filter(function (u) { return !/^data:/i.test(u); });
+    return urls.length === (r.imageUrls || []).length ? r : Object.assign({}, r, { imageUrls: urls });
+  }
+  function saveLocal() { lsSet(LS_REQUESTS, state.requests.map(withoutPendingPhotos)); lsSet(LS_TRAINING, state.training); }
   function emptyState(title, detail, cta) {
     return '<div class="empty"><h3>' + title + '</h3>' + (detail ? '<p>' + detail + '</p>' : '') + (cta || '') + '</div>';
   }
@@ -2158,8 +2163,37 @@ body.signed-in #signinScreen{display:none}
   }
   function renderPreviews() {
     $('#previews').innerHTML = state.uploads.map(function (u, i) {
-      return '<div class="pv"><img src="' + esc(u) + '" alt=""><button type="button" data-remove-upload="' + i + '" aria-label="Remove image">×</button></div>';
+      return '<div class="pv"><img src="' + esc(u.thumb) + '" alt=""><button type="button" data-remove-upload="' + i + '" aria-label="Remove image">×</button></div>';
     }).join('');
+  }
+  /* Listings need photos of at least 800 x 800. Eight photos plus a thumbnail must also fit
+     in one request (4 MB limit in api/portal.js), so each photo gets a fixed share of it. */
+  var PHOTO_MAX_CHARS = 460000;
+  var PHOTO_MIN_SIDE = 800;
+  var PHOTO_STEPS = [[1600, 0.86], [1600, 0.78], [1400, 0.78], [1200, 0.76], [1200, 0.66], [1000, 0.6]];
+  function drawJpeg(img, scale, quality) {
+    var w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var ctx = c.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    return c.toDataURL('image/jpeg', quality);
+  }
+  function encodePhoto(img) {
+    var longSide = Math.max(img.width, img.height), shortSide = Math.min(img.width, img.height);
+    var scale = 1, out = '';
+    for (var i = 0; i < PHOTO_STEPS.length; i++) {
+      scale = Math.min(1, Math.max(PHOTO_STEPS[i][0] / longSide, PHOTO_MIN_SIDE / shortSide));
+      out = drawJpeg(img, scale, PHOTO_STEPS[i][1]);
+      if (out.length <= PHOTO_MAX_CHARS) return out;
+    }
+    /* Only unusually detailed photos get here. Keep shrinking so the request can still be sent. */
+    while (out.length > PHOTO_MAX_CHARS && longSide * scale > 480) {
+      scale *= 0.85;
+      out = drawJpeg(img, scale, 0.6);
+    }
+    return out;
   }
   function resizeImage(file) {
     return new Promise(function (resolve, reject) {
@@ -2170,14 +2204,10 @@ body.signed-in #signinScreen{display:none}
         var img = new Image();
         img.onerror = function () { reject(new Error('Decode failed')); };
         img.onload = function () {
-          var max = 480;
-          var scale = Math.min(1, max / Math.max(img.width, img.height));
-          var w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
-          var c = document.createElement('canvas'); c.width = w; c.height = h;
-          var ctx = c.getContext('2d');
-          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
-          ctx.drawImage(img, 0, 0, w, h);
-          resolve(c.toDataURL('image/jpeg', 0.72));
+          resolve({
+            full: encodePhoto(img),
+            thumb: drawJpeg(img, Math.min(1, 480 / Math.max(img.width, img.height)), 0.72)
+          });
         };
         img.src = reader.result;
       };
@@ -2263,12 +2293,12 @@ body.signed-in #signinScreen{display:none}
     }
     state.submitting = true;
     setSubmitBusy(true);
-    var urls = state.uploads.slice();
+    var urls = state.uploads.map(function (u) { return u.full; });
     if (imageUrl) urls.push(imageUrl);
     var t = nowIso();
     var r = normalizeRequest({
       id: nextRequestId(), createdAt: t, updatedAt: t, store: store, designName: $('#designName').value.trim(), productTitle: '',
-      imageUrls: urls, thumbnail: state.uploads[0] || '', imageMode: ($('input[name="imageMode"]:checked') || {}).value || 'ready',
+      imageUrls: urls, thumbnail: state.uploads[0] ? state.uploads[0].thumb : '', imageMode: ($('input[name="imageMode"]:checked') || {}).value || 'ready',
       referenceUrl: ref, series: series, models: models, brands: brands, phoneColour: $('#phoneColour').value || 'N/A',
       caseColours: $all('input[name="caseColours"]:checked').map(function (i) { return i.value; }),
       price: price === '' ? '' : Number(price), compareAt: compareAt === '' ? '' : Number(compareAt),
@@ -2363,6 +2393,11 @@ body.signed-in #signinScreen{display:none}
   }
   function syncNow(silent) {
     if (!state.live) return Promise.resolve();
+    /* A refresh now would hide the request that is still uploading. Its reply brings the fresh list anyway. */
+    if (state.sending) {
+      if (!silent) toast('Still sending your last request. The list will refresh after that.', 'warn');
+      return Promise.resolve();
+    }
     if (!silent) toast('Refreshing the shared list…', 'ok');
     return apiGet().then(function (j) {
       applyRemote(j);
@@ -2376,13 +2411,14 @@ body.signed-in #signinScreen{display:none}
   }
   function pushRequest(r) {
     if (!state.live) return Promise.resolve();
+    state.sending = (state.sending || 0) + 1;
     return apiPost({ action: 'upsertRequest', request: r }).then(function (j) {
       applyRemote(j);
     }).catch(function (e) {
       if (e && e.status === 401) { forceSignIn(e.message); return; }
       syncError(e);
       toast('Saved on this screen, but the shared list did not update. Please tap Refresh.', 'warn');
-    });
+    }).then(function () { state.sending -= 1; });
   }
   function pushTraining(t) {
     if (!state.live) return Promise.resolve();
@@ -2574,6 +2610,9 @@ body.signed-in #signinScreen{display:none}
     });
 
     setInterval(function () { if (state.live) syncNow(true); }, 30 * 1000);
+    window.addEventListener('beforeunload', function (e) {
+      if (state.sending) { e.preventDefault(); e.returnValue = ''; }
+    });
   }
   function fallbackCopy(text) {
     var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
