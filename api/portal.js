@@ -1,16 +1,17 @@
 /**
- * Millions Listing Portal — shared Vercel Blob API
+ * Millions Listing Portal — shared Postgres API (Neon Postgres)
  *
  * GET  /api/portal  -> current shared queue + activity log (auth required)
- * POST /api/portal  -> login | logout | upsertRequest | upsertTraining | replaceState | clearAll
+ * GET  /api/portal?action=image&id=... -> public image bytes (no auth)
+ * POST /api/portal  -> login | logout | upsertRequest | upsertTraining | replaceState | clearAll | uploadImage | importActivity
  * PUT  /api/portal  -> same mutations, used when a listing changes status
  *
- * Photos sent as data URLs are stored as their own blobs under portal/images/.
+ * Photos sent as data URLs are stored in Postgres (portal_images) and served via GET /api/portal?action=image&id=...
  * No passwords, API keys, or tokens belong in this file.
  */
 
 const crypto = require('crypto');
-const { list, put, get, del } = require('@vercel/blob');
+const { Pool } = require('pg');
 const names = require('../lib/name-index');
 
 /* Data files. The Blob store is public, so each file is stored under an unguessable name (see secretPath). */
@@ -184,17 +185,179 @@ function extFor(contentType) {
   return 'jpg';
 }
 
+var pgPool = null;
+var schemaReady = null;
+var currentBaseUrl = 'https://listing.millionskart.com';
+
+function requestBaseUrl(req) {
+  var host = headerValue(req, 'x-forwarded-host') || headerValue(req, 'host');
+  if (!host) return 'https://listing.millionskart.com';
+  var proto = headerValue(req, 'x-forwarded-proto') || 'https';
+  return proto + '://' + host;
+}
+
+function getPool() {
+  if (pgPool) return pgPool;
+  var conn = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_URL_NON_POOLING || '';
+  if (!conn) throw new Error('Database is not configured (missing DATABASE_URL).');
+  var isLocal = /@(localhost|127\.0\.0\.1)(:|\/)/i.test(conn);
+  pgPool = new Pool({
+    connectionString: conn,
+    max: 3,
+    idleTimeoutMillis: 10000,
+    connectionTimeoutMillis: 10000,
+    ssl: isLocal ? false : { rejectUnauthorized: false }
+  });
+  pgPool.on('error', function (err) {
+    console.error('Postgres pool error: ' + (err && err.message ? err.message : err));
+  });
+  return pgPool;
+}
+
+function ensureSchema() {
+  if (schemaReady) return schemaReady;
+  schemaReady = (async function () {
+    var pool = getPool();
+    await pool.query(
+      'CREATE TABLE IF NOT EXISTS portal_kv (' +
+      '  key TEXT PRIMARY KEY,' +
+      '  data JSONB NOT NULL,' +
+      '  version INTEGER NOT NULL DEFAULT 1,' +
+      '  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()' +
+      ')'
+    );
+    await pool.query(
+      'CREATE TABLE IF NOT EXISTS portal_images (' +
+      '  id TEXT PRIMARY KEY,' +
+      '  content_type TEXT NOT NULL,' +
+      '  data BYTEA NOT NULL,' +
+      '  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()' +
+      ')'
+    );
+  })().catch(function (err) {
+    schemaReady = null;
+    throw err;
+  });
+  return schemaReady;
+}
+
+function safeImageId(raw) {
+  var cleaned = String(raw || '').replace(/^portal\/images\//, '').replace(/[^A-Za-z0-9._-]/g, '');
+  if (!cleaned || cleaned.length > 120) return '';
+  return cleaned;
+}
+
+function queryParam(req, name) {
+  if (req && req.query && req.query[name] != null && req.query[name] !== '') {
+    var value = req.query[name];
+    return String(Array.isArray(value) ? value[0] : value);
+  }
+  try {
+    return new URL(req.url || '/', 'http://localhost').searchParams.get(name) || '';
+  } catch (e) {
+    return '';
+  }
+}
+
+function blobImageId(url) {
+  var raw = String(url || '');
+  if (!/\.blob\.vercel-storage\.com/i.test(raw)) return '';
+  try {
+    var parsed = new URL(raw);
+    var base = decodeURIComponent((parsed.pathname || '').split('/').pop() || '');
+    return safeImageId(base);
+  } catch (e) {
+    return '';
+  }
+}
+
+function publicImageUrl(id) {
+  return currentBaseUrl + '/api/portal?action=image&id=' + encodeURIComponent(id);
+}
+
+async function saveImageBytes(id, contentType, buffer) {
+  await ensureSchema();
+  await getPool().query(
+    'INSERT INTO portal_images (id, content_type, data, updated_at) VALUES ($1, $2, $3, now()) ' +
+    'ON CONFLICT (id) DO UPDATE SET content_type = EXCLUDED.content_type, data = EXCLUDED.data, updated_at = now()',
+    [id, contentType, buffer]
+  );
+  return publicImageUrl(id);
+}
+
+async function existingImageIds(ids) {
+  var wanted = (ids || []).filter(Boolean);
+  var have = {};
+  if (!wanted.length) return have;
+  await ensureSchema();
+  var result = await getPool().query('SELECT id FROM portal_images WHERE id = ANY($1::text[])', [wanted]);
+  (result.rows || []).forEach(function (row) {
+    if (row && row.id) have[row.id] = true;
+  });
+  return have;
+}
+
+async function rewriteBlobImageUrls(requests) {
+  var list = Array.isArray(requests) ? requests : [];
+  var ids = [];
+  function consider(url) {
+    var id = blobImageId(url);
+    if (id && ids.indexOf(id) < 0) ids.push(id);
+  }
+  list.forEach(function (request) {
+    if (!request) return;
+    consider(request.thumbnail);
+    (Array.isArray(request.imageUrls) ? request.imageUrls : []).forEach(consider);
+  });
+  if (!ids.length) return list;
+  var have = {};
+  try { have = await existingImageIds(ids); } catch (e) { return list; }
+  return list.map(function (request) {
+    if (!request) return request;
+    var next = Object.assign({}, request);
+    var thumbId = blobImageId(next.thumbnail);
+    if (thumbId && have[thumbId]) next.thumbnail = publicImageUrl(thumbId);
+    if (Array.isArray(next.imageUrls)) {
+      next.imageUrls = next.imageUrls.map(function (url) {
+        var id = blobImageId(url);
+        return id && have[id] ? publicImageUrl(id) : url;
+      });
+    }
+    return next;
+  });
+}
+
 async function uploadDataUrl(dataUrl, pathnameBase) {
   var parsed = parseDataUrl(dataUrl);
   if (!parsed) return dataUrl;
-  var pathname = pathnameBase + '.' + extFor(parsed.contentType);
-  var blob = await put(pathname, parsed.buffer, {
-    access: 'public',
-    addRandomSuffix: false,
-    allowOverwrite: true,
-    contentType: parsed.contentType
-  });
-  return blob.url;
+  var id = safeImageId(pathnameBase + '.' + extFor(parsed.contentType));
+  if (!id) throw new Error('Invalid image identifier.');
+  return saveImageBytes(id, parsed.contentType, parsed.buffer);
+}
+
+async function serveImage(res, rawId) {
+  var id = safeImageId(rawId);
+  if (!id) {
+    res.statusCode = 400;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.end(JSON.stringify({ ok: false, error: 'Invalid image id.' }));
+    return;
+  }
+  await ensureSchema();
+  var result = await getPool().query('SELECT content_type, data FROM portal_images WHERE id = $1', [id]);
+  if (!result.rows || !result.rows.length) {
+    res.statusCode = 404;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.end(JSON.stringify({ ok: false, error: 'Image not found.' }));
+    return;
+  }
+  var row = result.rows[0];
+  res.statusCode = 200;
+  res.setHeader('Content-Type', row.content_type || 'image/jpeg');
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.end(row.data);
 }
 
 async function persistRequestImages(request) {
@@ -218,106 +381,55 @@ async function persistRequestImages(request) {
   return req;
 }
 
-function secretPath(file) {
-  var secret = process.env.BLOB_READ_WRITE_TOKEN || process.env.PORTAL_BOT_KEY || '';
-  if (!secret) return file + '.json';
-  return file + '-' + crypto.createHmac('sha256', secret).update(file).digest('hex').slice(0, 40) + '.json';
-}
-
-/* Finds a data file by its pattern, so it is still found if the secret behind its name is ever changed. */
-async function findFiles(file) {
-  var listed = await list({ prefix: file });
-  var blobs = listed && listed.blobs ? listed.blobs : [];
-  var wanted = secretPath(file);
-  var secretName = /^-[0-9a-f]{40}\.json$/;
-  var current = null;
-  var legacy = null;
-  blobs.forEach(function (blob) {
-    if (blob.pathname === file + '.json') { legacy = blob; return; }
-    if (!secretName.test(blob.pathname.slice(file.length))) return;
-    if (!current || blob.pathname === wanted || (current.pathname !== wanted && new Date(blob.uploadedAt) > new Date(current.uploadedAt))) current = blob;
-  });
-  if (wanted === file + '.json') { current = current || legacy; legacy = null; }
-  return { current: current, legacy: legacy };
-}
-
-async function readBlobText(blob, fallbackPath) {
-  try {
-    var res = await fetch(blob.url + (blob.url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
-    if (res.ok) return await res.text();
-  } catch (e) {}
-  var got = await get(blob.pathname || fallbackPath, { access: 'public', useCache: false });
-  if (!got || !got.stream) throw new Error('Could not read the shared portal data.');
-  var reader = got.stream.getReader();
-  var chunks = [];
-  while (true) {
-    var step = await reader.read();
-    if (step.done) break;
-    chunks.push(Buffer.from(step.value));
+async function loadJsonBlob(file, fallback) {
+  await ensureSchema();
+  var result = await getPool().query('SELECT data, version FROM portal_kv WHERE key = $1', [file]);
+  if (!result.rows || !result.rows.length) {
+    return { data: fallback, file: { key: file, version: 0, exists: false } };
   }
-  return Buffer.concat(chunks).toString('utf8');
-}
-
-async function readJson(blob) {
-  var text = await readBlobText(blob, blob.pathname);
-  try {
-    return JSON.parse(text);
-  } catch (e) {
-    /* Never treat an unreadable file as empty: the next save would then wipe the real list. */
-    throw new Error('Could not read the shared portal data. Nothing was changed. Please try again.');
-  }
-}
-
-/* Moves a data file from its old, guessable name. The old file is deleted only after the new copy is confirmed. */
-async function moveLegacyFile(file, found, addMissing) {
-  var old = await readJson(found.legacy);
-  if (!found.current) {
-    var text = JSON.stringify(old);
-    await put(secretPath(file), text, { access: 'public', addRandomSuffix: false, allowOverwrite: false, contentType: 'application/json' });
-    var copy = (await findFiles(file)).current;
-    if (!copy || JSON.stringify(await readJson(copy)) !== text) throw new Error('Could not confirm the copied portal data.');
-  } else if (addMissing) {
-    var merged = addMissing(await readJson(found.current), old);
-    if (merged) {
-      await saveJsonBlob({ pathname: found.current.pathname, etag: found.current.etag, exists: true }, merged);
-      var saved = (await findFiles(file)).current;
-      if (!saved || addMissing(await readJson(saved), old)) throw new Error('Could not confirm the merged portal data.');
-    }
-  }
-  await del(found.legacy.url, found.legacy.etag ? { ifMatch: found.legacy.etag } : undefined);
-}
-
-async function loadJsonBlob(file, fallback, addMissing) {
-  var found = await findFiles(file);
-  for (var attempt = 0; found.legacy && attempt < 2; attempt++) {
-    try {
-      await moveLegacyFile(file, found, addMissing);
-    } catch (e) {
-      console.error('Could not move ' + file + ' yet: ' + (e && e.message ? e.message : e));
-    }
-    found = await findFiles(file);
-  }
-  var blob = found.current || found.legacy;
-  if (!blob) return { data: fallback, file: { pathname: secretPath(file), etag: null, exists: false } };
-  return { data: await readJson(blob), file: { pathname: blob.pathname, etag: blob.etag || null, exists: true } };
+  var row = result.rows[0];
+  return {
+    data: row.data != null ? row.data : fallback,
+    file: { key: file, version: Number(row.version) || 1, exists: true }
+  };
 }
 
 async function saveJsonBlob(target, payload) {
-  var options = {
-    access: 'public',
-    addRandomSuffix: false,
-    allowOverwrite: target.exists,
-    contentType: 'application/json'
-  };
-  if (target.etag) options.ifMatch = target.etag;
-  await put(target.pathname, JSON.stringify(payload), options);
+  await ensureSchema();
+  var key = target.key || target.pathname;
+  var json = JSON.stringify(payload);
+  if (!target.exists) {
+    try {
+      await getPool().query(
+        'INSERT INTO portal_kv (key, data, version, updated_at) VALUES ($1, $2::jsonb, 1, now())',
+        [key, json]
+      );
+      return payload;
+    } catch (err) {
+      if (err && err.code === '23505') {
+        var dup = new Error('Precondition failed: record already exists');
+        dup.name = 'PreconditionFailed';
+        throw dup;
+      }
+      throw err;
+    }
+  }
+  var res = await getPool().query(
+    'UPDATE portal_kv SET data = $2::jsonb, version = version + 1, updated_at = now() WHERE key = $1 AND version = $3',
+    [key, json, Number(target.version) || 1]
+  );
+  if (!res.rowCount) {
+    var conflict = new Error('Precondition failed: concurrent update');
+    conflict.name = 'PreconditionFailed';
+    throw conflict;
+  }
   return payload;
 }
 
 function isPreconditionError(err) {
   var name = err && err.name ? String(err.name) : '';
   var message = String(err && err.message || '');
-  return name.indexOf('Precondition') >= 0 || message.indexOf('ifMatch') >= 0 || message.indexOf('ETag') >= 0 || message.indexOf('already exists') >= 0;
+  return name.indexOf('Precondition') >= 0 || message.indexOf('Precondition') >= 0 || message.indexOf('already exists') >= 0;
 }
 
 function addMissingRows(current, old, idPrefix, pad, stamp) {
@@ -426,6 +538,29 @@ async function appendActivity(entries) {
   for (var attempt = 0; attempt < 4; attempt++) {
     var loaded = await loadActivity();
     var next = incoming.concat(loaded.entries).slice(0, ACTIVITY_CAP);
+    try {
+      await saveJsonBlob(loaded.file, { entries: next, updatedAt: nowIso() });
+      return next;
+    } catch (err) {
+      lastError = err;
+      if (!isPreconditionError(err)) throw err;
+    }
+  }
+  throw lastError || new Error('Could not save the activity log.');
+}
+
+async function mergeActivity(entries) {
+  var incoming = (entries || []).map(normalizeActivity).filter(function (row) { return row.id && row.action; });
+  if (!incoming.length) return (await loadActivity()).entries;
+  var lastError = null;
+  for (var attempt = 0; attempt < 4; attempt++) {
+    var loaded = await loadActivity();
+    var byId = {};
+    loaded.entries.forEach(function (row) { if (row && row.id) byId[row.id] = row; });
+    incoming.forEach(function (row) { byId[row.id] = row; });
+    var next = Object.keys(byId).map(function (id) { return byId[id]; }).sort(function (a, b) {
+      return String(b.at).localeCompare(String(a.at));
+    }).slice(0, ACTIVITY_CAP);
     try {
       await saveJsonBlob(loaded.file, { entries: next, updatedAt: nowIso() });
       return next;
@@ -655,11 +790,18 @@ function fail(message, status) {
 }
 
 var titleIndexRefresh = null;
+var titleIndexMem = null;
+var titleIndexLastAttempt = 0;
+var TITLE_INDEX_RETRY_MS = 10 * 60 * 1000;
 
 async function loadTitleIndex() {
+  if (titleIndexMem && names.indexIsFresh(titleIndexMem, TITLE_INDEX_TTL_MS) && titleIndexMem.titleCount) {
+    return { index: titleIndexMem, file: null };
+  }
   var loaded = await loadJsonBlob(TITLE_INDEX_FILE, names.emptyIndex());
   var data = loaded.data && typeof loaded.data === 'object' ? loaded.data : names.emptyIndex();
   if (!data.byKey || typeof data.byKey !== 'object') data.byKey = {};
+  if (names.indexIsFresh(data, TITLE_INDEX_TTL_MS) && data.titleCount) titleIndexMem = data;
   return { index: data, file: loaded.file };
 }
 
@@ -677,15 +819,20 @@ async function refreshTitleIndex() {
   titleIndexRefresh = (async function () {
     var loaded = await loadTitleIndex();
     if (names.indexIsFresh(loaded.index, TITLE_INDEX_TTL_MS) && loaded.index.titleCount) return loaded.index;
+    titleIndexLastAttempt = Date.now();
     var built = await names.buildTitleIndex();
     var latest = await loadTitleIndex();
     await saveTitleIndex(built, latest.file);
+    titleIndexMem = built;
     return built;
   })().finally(function () { titleIndexRefresh = null; });
   return titleIndexRefresh;
 }
 
 function scheduleTitleIndexRefresh() {
+  if (titleIndexMem && names.indexIsFresh(titleIndexMem, TITLE_INDEX_TTL_MS) && titleIndexMem.titleCount) return;
+  if (titleIndexRefresh) return;
+  if (titleIndexLastAttempt && Date.now() - titleIndexLastAttempt < TITLE_INDEX_RETRY_MS) return;
   refreshTitleIndex().catch(function (err) {
     console.error('Could not refresh the store title index: ' + (err && err.message ? err.message : err));
   });
@@ -982,8 +1129,19 @@ async function mutate(body, actor, ip) {
       var saved = await saveState(next, loaded.file);
       var activity = [];
       try {
-        var log = activityForMutation(body, previousState, saved, actor, ip);
-        activity = log.length ? await appendActivity(log) : undefined;
+        if (body && (body.action === 'replaceState' || body.action === 'upsertRequest') && actor && actor.kind === 'bot' && Array.isArray(body.activity)) {
+          var restoredEntries = body.activity.map(normalizeActivity).filter(function (row) { return row.id && row.action; }).slice(0, ACTIVITY_CAP);
+          if (body.action === 'replaceState') {
+            var actLoaded = await loadActivity();
+            await saveJsonBlob(actLoaded.file, { entries: restoredEntries, updatedAt: nowIso() });
+            activity = restoredEntries;
+          } else {
+            activity = await mergeActivity(restoredEntries);
+          }
+        } else {
+          var log = activityForMutation(body, previousState, saved, actor, ip);
+          activity = log.length ? await appendActivity(log) : undefined;
+        }
       } catch (e) {
         /* The request itself is saved, so a log problem must not report it as failed. */
         try { activity = (await loadActivity()).entries; } catch (err) { activity = undefined; }
@@ -1078,13 +1236,40 @@ async function portalPayload() {
   } catch (e) {
     activity = [];
   }
+  var requests = loaded.state.requests;
+  try { requests = await rewriteBlobImageUrls(requests); } catch (e) {}
   return {
     ok: true,
-    requests: loaded.state.requests,
+    requests: requests,
     trainingLog: loaded.state.trainingLog,
     updatedAt: loaded.state.updatedAt,
     activity: activity
   };
+}
+
+function requireBot(actor) {
+  if (!actor || actor.kind !== 'bot') throw fail('This action is only available to the listing bot.', 403);
+}
+
+async function handleUploadImage(res, body, actor) {
+  requireBot(actor);
+  var id = safeImageId(body && (body.key || body.id));
+  var contentType = String(body && body.contentType || '').toLowerCase();
+  var dataBase64 = String(body && body.dataBase64 || '').replace(/\s+/g, '');
+  if (!id) throw fail('Missing image key.');
+  if (!/^image\/[a-z0-9.+-]+$/.test(contentType)) throw fail('Image content type is required.');
+  if (!dataBase64) throw fail('Missing image data.');
+  var buffer = Buffer.from(dataBase64, 'base64');
+  if (!buffer.length) throw fail('Image data was empty.');
+  var url = await saveImageBytes(id, contentType, buffer);
+  send(res, 200, { ok: true, id: id, key: id, url: url });
+}
+
+async function handleImportActivity(res, body, actor) {
+  requireBot(actor);
+  var entries = Array.isArray(body && body.entries) ? body.entries : [];
+  var activity = await mergeActivity(entries);
+  send(res, 200, { ok: true, imported: entries.length, activity: activity });
 }
 
 module.exports = async function handler(req, res) {
@@ -1098,6 +1283,7 @@ module.exports = async function handler(req, res) {
     return;
   }
   var ip = clientIp(req);
+  currentBaseUrl = requestBaseUrl(req);
   try {
     if (req.method === 'POST' || req.method === 'PUT') {
       var body = await readBody(req);
@@ -1118,14 +1304,26 @@ module.exports = async function handler(req, res) {
         send(res, 200, await portalPayload());
         return;
       }
+      if (body && body.action === 'uploadImage') {
+        await handleUploadImage(res, body, actor);
+        return;
+      }
+      if (body && body.action === 'importActivity') {
+        await handleImportActivity(res, body, actor);
+        return;
+      }
       var result = await mutate(body || {}, actor, ip);
       var saved = result.saved;
-      try {
-        await deliverWebhooks(result.previousRequests, saved.requests);
-      } catch (e) {}
+      if (!(body && body.silent === true && actor && actor.kind === 'bot')) {
+        try {
+          await deliverWebhooks(result.previousRequests, saved.requests);
+        } catch (e) {}
+      }
+      var requests = saved.requests;
+      try { requests = await rewriteBlobImageUrls(requests); } catch (e) {}
       send(res, 200, {
         ok: true,
-        requests: saved.requests,
+        requests: requests,
         trainingLog: saved.trainingLog,
         updatedAt: saved.updatedAt,
         activity: result.activity
@@ -1133,14 +1331,17 @@ module.exports = async function handler(req, res) {
       return;
     }
     if (req.method === 'GET') {
+      if (queryParam(req, 'action') === 'image') {
+        await serveImage(res, queryParam(req, 'id'));
+        return;
+      }
       if (!authenticate(req)) {
         send(res, 401, { ok: false, error: 'Please sign in.' });
         return;
       }
-      var url = new URL(req.url || '/', 'http://localhost');
-      if (url.searchParams.get('action') === 'checkName') {
-        var name = String(url.searchParams.get('name') || '').trim();
-        var excludeId = String(url.searchParams.get('excludeId') || '').trim();
+      if (queryParam(req, 'action') === 'checkName') {
+        var name = String(queryParam(req, 'name') || '').trim();
+        var excludeId = String(queryParam(req, 'excludeId') || '').trim();
         if (!name) {
           send(res, 200, { ok: true, duplicate: false, name: '' });
           return;
