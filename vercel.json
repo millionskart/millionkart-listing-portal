@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/portal.js": {
+      "maxDuration": 60
+    }
+  }
+}

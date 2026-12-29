@@ -166,6 +166,11 @@ main{max-width:1120px;margin:0 auto;padding:40px 32px 64px}
 .sample-badge{background:transparent;color:var(--text-3);box-shadow:inset 0 0 0 1px var(--border-input);font-weight:500;letter-spacing:.04em;font-size:10.5px}
 .prio-high{background:var(--orange-bg);color:var(--orange)}
 .prio-urgent{background:var(--red-bg);color:var(--red)}
+.dup-badge{background:var(--red-bg);color:var(--red);box-shadow:inset 0 0 0 1px var(--red-border)}
+.name-check{font-size:12.5px;line-height:1.4;min-height:18px}
+.name-check.bad{color:var(--red)}
+.name-check.ok{color:var(--green)}
+.name-check.wait{color:var(--text-3)}
 .pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;border:0;white-space:nowrap}
 .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.85}
 .st-pending{background:#eeeef0;color:var(--text-2)}
@@ -515,7 +520,7 @@ body.signed-in #signinScreen{display:none}
     <div class="submit-wrap">
       <form class="card submit-card" id="requestForm" novalidate>
         <h2>Add a New Product</h2>
-        <p class="lead">Pick a website, add a photo, paste a similar product link, and choose the phone models. Everything else is optional.</p>
+        <p class="lead">Pick a website, name the design, choose the shell and brands, and add a photo. Models, colours and price are set automatically from the shell's raw SKU.</p>
 
         <div class="step">
           <div class="step-label"><span>1</span> Pick the website</div>
@@ -528,7 +533,40 @@ body.signed-in #signinScreen{display:none}
         </div>
 
         <div class="step">
-          <div class="step-label"><span>2</span> Add product photo</div>
+          <div class="step-label"><span>2</span> Design name</div>
+          <input type="text" id="designName" maxlength="80" placeholder="e.g. Drake Rune" autocomplete="off">
+          <span class="help">Use a name that has never been listed before. The same design cannot be submitted twice.</span>
+          <div class="name-check" id="nameCheck" aria-live="polite"></div>
+          <span class="err" data-err="designName">Please enter a design name that has not been used.</span>
+        </div>
+
+        <div class="step">
+          <div class="step-label"><span>3</span> Shell / Series</div>
+          <select id="series">
+            <option value="">Pick a shell</option>
+            <option value="Other">Other</option>
+          </select>
+          <input type="text" id="seriesCustom" maxlength="60" placeholder="Other shell or series name" hidden>
+          <span class="help" id="seriesHelp">Pick a website first to see every shell sold there.</span>
+        </div>
+
+        <div class="step">
+          <div class="step-label"><span>4</span> Pick brands</div>
+          <div class="model-picker" id="modelPicker">
+            <div class="picker-step">
+              <div class="chips" id="brandChips"><span class="help" id="brandCatalogStatus">Loading phone brands…</span></div>
+            </div>
+            <div class="picker-summary" id="modelSummary">
+              <span id="modelSummaryText">No brands selected</span>
+              <button type="button" class="picker-clear" id="clearModelsBtn" hidden>Clear</button>
+            </div>
+          </div>
+          <span class="help">Models, colours and price are set automatically from the shell's raw SKU.</span>
+          <span class="err" data-err="brands">Pick at least one brand.</span>
+        </div>
+
+        <div class="step">
+          <div class="step-label"><span>5</span> Add product photo</div>
           <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload product photo">
             <div class="big">Upload Photo</div>
             <div class="help">Drag a photo here, or click to choose a file</div>
@@ -541,50 +579,17 @@ body.signed-in #signinScreen{display:none}
         </div>
 
         <div class="step">
-          <div class="step-label"><span>3</span> Link to a similar product</div>
+          <div class="step-label"><span>6</span> Link to a similar product <span class="muted">(optional)</span></div>
           <input type="url" id="referenceUrl" placeholder="https://boldacc.co/products/…">
-          <span class="help">Paste the link of any similar case already on that website (we'll match its style and stock automatically).</span>
-          <span class="err" data-err="referenceUrl">Please paste a similar product link.</span>
-        </div>
-
-        <div class="step">
-          <div class="step-label"><span>4</span> Pick phone models</div>
-          <div class="model-picker" id="modelPicker">
-            <div class="picker-step">
-              <div class="picker-kicker">1. Choose brands</div>
-              <div class="chips" id="brandChips"><span class="help" id="brandCatalogStatus">Loading phone brands…</span></div>
-            </div>
-            <div class="picker-step" id="modelStep" hidden>
-              <div class="picker-kicker">2. Choose models</div>
-              <input type="search" class="model-search" id="modelSearch" placeholder="Search models" aria-label="Search models">
-              <div class="model-groups" id="modelGroups"></div>
-            </div>
-            <div class="picker-summary" id="modelSummary">
-              <span id="modelSummaryText">No models selected</span>
-              <button type="button" class="picker-clear" id="clearModelsBtn" hidden>Clear</button>
-            </div>
-          </div>
-          <span class="help">Pick every brand this case fits, then choose All iPhone, All Samsung, or individual models.</span>
-          <span class="err" data-err="models">Pick at least one phone model.</span>
+          <span class="help">Optional. Paste a similar case already on that website if you have one.</span>
+          <span class="err" data-err="referenceUrl">Please paste a valid product link, or leave this blank.</span>
         </div>
 
         <div class="optional-section">
           <p class="optional-kicker">Optional</p>
           <h3>More options</h3>
-          <p class="lead">Skip these if the listing should stay the same as the similar product. We will fill in the rest.</p>
+          <p class="lead">Priority and notes are optional. Asked by is saved from the name you signed in with.</p>
           <div class="optional-body">
-            <div class="form-grid">
-              <div class="field">
-                <label for="designName">Short name <span class="muted">(optional)</span></label>
-                <input type="text" id="designName" maxlength="80" placeholder="e.g. Black Leather Case">
-                <span class="help">Leave blank and we will name it.</span>
-              </div>
-              <div class="field">
-                <label for="price">Selling Price in ₹ <span class="muted">(optional)</span></label>
-                <input type="number" id="price" min="0" step="1" inputmode="numeric" placeholder="Same as similar product">
-                <span class="err" data-err="price">Price must be a positive number.</span>
-              </div>
-            </div>
             <div class="form-grid">
               <div class="field">
                 <span class="label-like">Asked by</span>
@@ -598,27 +603,7 @@ body.signed-in #signinScreen{display:none}
             </div>
             <div class="field">
               <label for="notes">Note <span class="muted">(optional)</span></label>
-              <textarea id="notes" maxlength="1000" placeholder="Only iPhone 17 Pro, Deep Blue phone inside"></textarea>
-            </div>
-            <div class="field">
-              <label for="series">Shell / Series <span class="muted">(optional)</span></label>
-              <select id="series">
-                <option value="">Pick automatically from reference link</option>
-                <option value="Other">Other</option>
-              </select>
-              <input type="text" id="seriesCustom" maxlength="60" placeholder="Other shell or series name" hidden>
-              <span class="help" id="seriesHelp">Pick a website first to see every shell sold there.</span>
-            </div>
-            <div class="field">
-              <label for="phoneColour">Phone colour <span class="muted">(optional)</span></label>
-              <select id="phoneColour">
-                <option>N/A</option><option>Deep Blue</option><option>Silver</option><option>Cosmic Orange</option>
-                <option>Black</option><option>Glacier</option><option>Burgundy</option>
-              </select>
-            </div>
-            <div class="field">
-              <span class="label-like">Case colours <span class="muted">(optional)</span></span>
-              <div class="chips" id="colourChips"></div>
+              <textarea id="notes" maxlength="1000" placeholder="Any extra detail for the listing team"></textarea>
             </div>
             <div class="field">
               <span class="label-like">Image mode <span class="muted">(optional)</span></span>
@@ -627,7 +612,6 @@ body.signed-in #signinScreen{display:none}
                 <label class="radio-card"><input type="radio" name="imageMode" value="anchor"><span><span class="t">I have 1 photo — please make more angles</span></span></label>
               </div>
             </div>
-            <input type="hidden" id="compareAt" value="">
           </div>
         </div>
 
@@ -1013,11 +997,12 @@ body.signed-in #signinScreen{display:none}
 
   var REQUEST_COLUMNS = [
     ['Request ID', 'e.g. REQ-101'], ['Created At', 'ISO timestamp'], ['Updated At', 'ISO timestamp; newest change wins on sync'],
-    ['Store', 'boldacc.co / alphacases.in / prettyplz.in'], ['Design Name', 'Blank = bot proposes'], ['Product Title', 'Final SOP title once drafted'],
+    ['Store', 'boldacc.co / alphacases.in / prettyplz.in'], ['Design Name', 'Required unique name'], ['Product Title', 'Final SOP title once drafted'],
     ['Image URLs', 'Uploaded image link(s), separated by " | "'], ['Thumbnail', 'Small preview (may be empty for large uploads)'],
-    ['Image Mode', 'Ready multi-angle images / 1 reference photo → generate 8 angles'], ['Reference Listing URL', 'Required'],
-    ['Shell / Series', 'POD series'], ['Target Models', 'Separated by " | "'], ['Phone Colour', 'Official phone colour inside case'],
-    ['Case Colours', 'Separated by " | "'], ['Selling Price', '₹'], ['Compare-at Price', '₹'], ['Requested By', 'Marketer name'],
+    ['Image Mode', 'Ready multi-angle images / 1 reference photo → generate 8 angles'], ['Reference Listing URL', 'Optional'],
+    ['Shell / Series', 'POD series'], ['Brands', 'Separated by " | "'], ['Target Models', 'Filled later from the raw SKU'], ['Phone Colour', 'Filled later from the raw SKU'],
+    ['Case Colours', 'Filled later from the raw SKU'], ['Selling Price', 'Filled later from the raw SKU'], ['Compare-at Price', 'Filled later from the raw SKU'], ['Requested By', 'Marketer name'],
+    ['Duplicate Check', 'Optional bot result; status duplicate shows a badge'],
     ['Priority', 'Normal / High / Urgent'], ['Notes', 'Marketer notes'], ['Status', 'One of the portal statuses'],
     ['POD Stock', 'Filled by bot from POD - <Series> - <Brand>'], ['SKU', 'Filled by bot'], ['Grade A Score', '0–100'],
     ['Grade', 'A / B / C / D / F'], ['Rubric JSON', 'Area scores, item scores, caps, SEO preview'], ['SEO Title', 'Proposed, ≤ 60 chars'],
@@ -1290,7 +1275,8 @@ body.signed-in #signinScreen{display:none}
       seoTitle: r.seoTitle || '', metaDescription: r.metaDescription || '', draftUrl: r.draftUrl || '', liveUrl: r.liveUrl || '', shopifyUrl: r.shopifyUrl || '', zopoxoUrl: r.zopoxoUrl || '',
       botNotes: r.botNotes || '', approver: r.approver || '', approvedAt: r.approvedAt || '', liveAt: r.liveAt || '',
       remakeRemarks: r.remakeRemarks || '', issueCategory: r.issueCategory || '', remakeBy: r.remakeBy || '', remakeAt: r.remakeAt || '',
-      remakeCount: Number(r.remakeCount || 0), sample: r.sample === true || String(r.sample).toUpperCase() === 'TRUE'
+      remakeCount: Number(r.remakeCount || 0), sample: r.sample === true || String(r.sample).toUpperCase() === 'TRUE',
+      duplicateCheck: r.duplicateCheck && typeof r.duplicateCheck === 'object' ? r.duplicateCheck : null
     };
     return out;
   }
@@ -1394,6 +1380,7 @@ body.signed-in #signinScreen{display:none}
     h += '<div style="min-width:0">';
     h += '<div class="req-head">' + storeBadge(r.store) +
       (r.priority && r.priority !== 'Normal' ? '<span class="badge prio-' + r.priority.toLowerCase() + '">' + esc(r.priority) + '</span>' : '') +
+      duplicateBadge(r) +
       '<span style="margin-left:auto">' + cardPill(r) + '</span></div>';
     h += '<h3 class="req-title">' + titleHtml + '</h3>';
     h += '<div class="simple-meta">';
@@ -1402,6 +1389,7 @@ body.signed-in #signinScreen{display:none}
       h += '<div>Approved by <b>' + esc(r.approver) + '</b></div>';
     }
     if (r.series) h += '<div>Shell / Series <b>' + esc(r.series) + '</b></div>';
+    h += brandsMarkup(r);
     if (r.price !== '') h += '<div>Price <b>' + inr(r.price) + '</b></div>';
     h += modelsMarkup(r);
     h += '</div>';
@@ -1496,12 +1484,15 @@ body.signed-in #signinScreen{display:none}
     h += thumbMarkup(r, imgs);
     h += '<div style="min-width:0">';
     h += '<div class="req-head">' + storeBadge(r.store) +
+      duplicateBadge(r) +
       '<span style="margin-left:auto">' + cardPill(r) + '</span></div>';
     h += '<h3 class="req-title">' + titleHtml + '</h3>';
     h += '<div class="simple-meta">';
     h += '<div>Asked by <b>' + esc(r.requestedBy || '—') + '</b></div>';
     h += '<div>Approved by <b>' + esc(r.approver || '—') + '</b>' + (liveWhen ? ' · ' + fmtDate(liveWhen) : '') + '</div>';
     if (r.series) h += '<div>Shell / Series <b>' + esc(r.series) + '</b></div>';
+    h += brandsMarkup(r);
+    if (r.price !== '') h += '<div>Price <b>' + inr(r.price) + '</b></div>';
     h += modelsMarkup(r);
     h += '</div>';
     h += '<div class="links">' + listingLinkPill(r, true) +
@@ -1860,7 +1851,7 @@ body.signed-in #signinScreen{display:none}
   function syncFormSeriesOptions() {
     var store = selectedStore();
     var help = $('#seriesHelp');
-    fillSelectOptions($('#series'), store ? shellsForStore(store) : [], 'Pick automatically from reference link', SERIES_OTHER);
+    fillSelectOptions($('#series'), store ? shellsForStore(store) : [], 'Pick a shell', SERIES_OTHER);
     if (help) {
       help.textContent = store
         ? 'Every shell sold on ' + store + ' is listed here.'
@@ -2050,6 +2041,17 @@ body.signed-in #signinScreen{display:none}
       return { brand: brand, models: groups[brand] };
     });
   }
+  function brandsMarkup(r) {
+    var brands = (r && r.brands) || [];
+    if (!brands.length && r && r.models && r.models.length) brands = brandsFromModels(r.models);
+    if (!brands.length) return '';
+    return '<div>Brands <b>' + esc(brands.join(' · ')) + '</b></div>';
+  }
+  function duplicateBadge(r) {
+    return r && r.duplicateCheck && r.duplicateCheck.status === 'duplicate'
+      ? '<span class="badge dup-badge">Possible duplicate design</span>'
+      : '';
+  }
   function modelsMarkup(r) {
     var models = (r && r.models) || [];
     if (!models.length) return '';
@@ -2079,7 +2081,7 @@ body.signed-in #signinScreen{display:none}
       return BRAND_CATALOG;
     }).catch(function () {
       var status = $('#brandCatalogStatus');
-      if (status) status.textContent = 'Phone models could not be loaded. Please refresh.';
+      if (status) status.textContent = 'Phone brands could not be loaded. Please refresh.';
       return [];
     });
   }
@@ -2089,14 +2091,13 @@ body.signed-in #signinScreen{display:none}
     return stores.indexOf(store) < 0;
   }
   function updateModelSummary() {
-    var models = state.selectedModels.length;
-    var brands = brandsFromModels(state.selectedModels).length;
+    var brands = selectedBrandNames();
     var text = $('#modelSummaryText');
     var clearBtn = $('#clearModelsBtn');
     if (!text) return;
-    if (!models) text.textContent = 'No models selected';
-    else text.innerHTML = '<b>' + models + ' model' + (models === 1 ? '' : 's') + ' selected across ' + brands + ' brand' + (brands === 1 ? '' : 's') + '</b>';
-    if (clearBtn) clearBtn.hidden = !models && !state.selectedBrands.length;
+    if (!brands.length) text.textContent = 'No brands selected';
+    else text.innerHTML = '<b>' + esc(brands.join(' · ')) + '</b>';
+    if (clearBtn) clearBtn.hidden = !brands.length;
   }
   function renderBrandPicker() {
     var wrap = $('#brandChips');
@@ -2107,9 +2108,8 @@ body.signed-in #signinScreen{display:none}
     }
     wrap.innerHTML = BRAND_CATALOG.map(function (row) {
       var checked = state.selectedBrands.indexOf(row.brand) >= 0 ? ' checked' : '';
-      return '<label class="chip-toggle brand-chip"><input type="checkbox" name="brands" value="' + esc(row.brand) + '"' + checked + '>' + esc(row.brand) + '<span class="chip-count">' + row.models.length + '</span></label>';
+      return '<label class="chip-toggle brand-chip"><input type="checkbox" name="brands" value="' + esc(row.brand) + '"' + checked + '>' + esc(row.brand) + '</label>';
     }).join('');
-    renderModelGroups();
     updateModelSummary();
   }
   function renderModelGroups() {
@@ -2178,7 +2178,6 @@ body.signed-in #signinScreen{display:none}
   /* ===================== Submit form ===================== */
   function buildChips() {
     renderBrandPicker();
-    $('#colourChips').innerHTML = CASE_COLOURS.map(function (c) { return '<label class="chip-toggle"><input type="checkbox" name="caseColours" value="' + esc(c) + '">' + esc(c) + '</label>'; }).join('');
     $('#statusFilter').innerHTML = '<option value="">Open requests</option><option value="__all__">All requests</option>' +
       REQUEST_STAGE.map(function (s) { return '<option value="' + esc(s) + '">' + esc(friendlyStatus(s)) + '</option>'; }).join('') +
       APPROVAL_STAGE.map(function (s) { return '<option value="' + esc(s) + '">' + esc(friendlyStatus(s)) + '</option>'; }).join('');
@@ -2277,11 +2276,63 @@ body.signed-in #signinScreen{display:none}
     restoreFormDefaults();
     syncFormSeriesOptions();
     clearModelPicker();
+    setNameCheck('', '');
     setSubmitBusy(false);
   }
   function resetForm() {
     $('#requestForm').reset();
     restoreFormAfterReset();
+  }
+  function setNameCheck(kind, text) {
+    var el = $('#nameCheck');
+    if (!el) return;
+    el.className = 'name-check' + (kind ? ' ' + kind : '');
+    el.textContent = text || '';
+  }
+  function localNameDuplicate(name) {
+    var key = normalizeClientName(name);
+    if (!key) return null;
+    for (var i = 0; i < state.requests.length; i++) {
+      var row = state.requests[i];
+      var labels = [row.designName, row.productTitle];
+      for (var j = 0; j < labels.length; j++) {
+        if (labels[j] && normalizeClientName(labels[j]) === key) {
+          return { message: 'Name already used on a portal request: ' + labels[j] };
+        }
+      }
+    }
+    return null;
+  }
+  function normalizeClientName(value) {
+    var text = String(value || '').trim();
+    var idx = text.lastIndexOf(' - ');
+    if (idx > 0) text = text.slice(0, idx);
+    text = text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    var shells = ['anti yellow clear case', 'pastel pop series', 'mirror muse series', 'metallic series', 'minimal series', 'shadow series', 'rainbow series', 'phantom series', 'cloud series', 'spectra', 'prisma', 'fusion', 'vogue', 'regalia', 'crystal', 'glaze', 'lumea'];
+    shells.forEach(function (phrase) {
+      text = (' ' + text + ' ').replace(new RegExp(' ' + phrase + ' ', 'g'), ' ').trim();
+    });
+    return text.split(/\s+/).filter(function (word) { return word && word !== 'case' && word !== 'cover' && word !== 'series' && word !== 'shell'; }).join(' ');
+  }
+  function checkDesignName(name) {
+    var value = String(name || '').trim();
+    if (!value) { setNameCheck('', ''); return Promise.resolve(null); }
+    var local = localNameDuplicate(value);
+    if (local) { setNameCheck('bad', local.message); return Promise.resolve(local); }
+    if (!state.live) { setNameCheck('', ''); return Promise.resolve(null); }
+    setNameCheck('wait', 'Checking this name…');
+    return apiFetch('/api/portal?action=checkName&name=' + encodeURIComponent(value) + '&_=' + Date.now(), { method: 'GET', cache: 'no-store', headers: authHeaders() }, 45 * 1000).then(function (j) {
+      if ($('#designName') && $('#designName').value.trim() !== value) return null;
+      if (j && j.duplicate) {
+        setNameCheck('bad', j.message || 'This name is already used.');
+        return j.match || { message: j.message };
+      }
+      setNameCheck('ok', 'This name is available.');
+      return null;
+    }).catch(function () {
+      if ($('#designName') && $('#designName').value.trim() === value) setNameCheck('', '');
+      return null;
+    });
   }
   function submitForm(ev) {
     ev.preventDefault();
@@ -2289,6 +2340,8 @@ body.signed-in #signinScreen{display:none}
     var ok = true;
     var store = ($('input[name="store"]:checked') || {}).value || '';
     setErr('store', !store); if (!store) ok = false;
+    var designName = $('#designName').value.trim();
+    setErr('designName', !designName); $('#designName').classList.toggle('invalid', !designName); if (!designName) ok = false;
     var series = $('#series').value;
     if (series === SERIES_OTHER || series === 'Custom') series = $('#seriesCustom').value.trim();
     var imageUrl = $('#imageUrl').value.trim();
@@ -2296,49 +2349,55 @@ body.signed-in #signinScreen{display:none}
     setErr('photo', !hasPhoto); if (!hasPhoto) ok = false;
     if (imageUrl && !isHttpUrl(imageUrl)) { setErr('photo', true); ok = false; }
     var ref = $('#referenceUrl').value.trim();
-    var refOk = isHttpUrl(ref);
+    var refOk = !ref || isHttpUrl(ref);
     setErr('referenceUrl', !refOk); $('#referenceUrl').classList.toggle('invalid', !refOk); if (!refOk) ok = false;
-    var models = state.selectedModels.slice();
-    var brands = brandsFromModels(models);
-    setErr('models', !models.length); if (!models.length) ok = false;
-    var price = $('#price').value.trim(), compareAt = ($('#compareAt') && $('#compareAt').value ? $('#compareAt').value.trim() : '');
-    var priceBad = price !== '' && !(Number(price) > 0);
-    setErr('price', priceBad); if (priceBad) ok = false;
-    var cmpBad = compareAt !== '' && (!(Number(compareAt) > 0) || (price !== '' && Number(compareAt) <= Number(price)));
-    setErr('compareAt', cmpBad); if (cmpBad) ok = false;
+    var brands = selectedBrandNames();
+    setErr('brands', !brands.length); if (!brands.length) ok = false;
     var by = signedInName();
     if (!by) { toast('Please sign in first.', 'warn'); return; }
     if (!ok) {
-      toast(!models.length ? 'Pick at least one phone model.' : 'Please add the website, photo, and similar product link.', 'warn');
+      toast(!brands.length ? 'Pick at least one brand.' : 'Please add the website, design name, photo, and at least one brand.', 'warn');
       var firstErr = $('.err.show'); if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     state.submitting = true;
     setSubmitBusy(true);
-    var urls = state.uploads.map(function (u) { return u.full; });
-    if (imageUrl) urls.push(imageUrl);
-    var t = nowIso();
-    var r = normalizeRequest({
-      id: nextRequestId(), createdAt: t, updatedAt: t, store: store, designName: $('#designName').value.trim(), productTitle: '',
-      imageUrls: urls, thumbnail: state.uploads[0] ? state.uploads[0].thumb : '', imageMode: ($('input[name="imageMode"]:checked') || {}).value || 'ready',
-      referenceUrl: ref, series: series, models: models, brands: brands, phoneColour: $('#phoneColour').value || 'N/A',
-      caseColours: $all('input[name="caseColours"]:checked').map(function (i) { return i.value; }),
-      price: price === '' ? '' : Number(price), compareAt: compareAt === '' ? '' : Number(compareAt),
-      requestedBy: by, priority: $('#priority').value || 'Normal', notes: $('#notes').value.trim(), status: 'Pending', sample: false
+    checkDesignName(designName).then(function (dup) {
+      if (dup) {
+        setErr('designName', true);
+        toast(dup.message || 'This name is already used.', 'err');
+        state.submitting = false;
+        setSubmitBusy(false);
+        return;
+      }
+      var urls = state.uploads.map(function (u) { return u.full; });
+      if (imageUrl) urls.push(imageUrl);
+      var t = nowIso();
+      var r = normalizeRequest({
+        id: nextRequestId(), createdAt: t, updatedAt: t, store: store, designName: designName, productTitle: '',
+        imageUrls: urls, thumbnail: state.uploads[0] ? state.uploads[0].thumb : '', imageMode: ($('input[name="imageMode"]:checked') || {}).value || 'ready',
+        referenceUrl: ref, series: series, models: [], brands: brands, phoneColour: '',
+        caseColours: [], price: '', compareAt: '',
+        requestedBy: by, priority: $('#priority').value || 'Normal', notes: $('#notes').value.trim(), status: 'Pending', sample: false
+      });
+      lsSet(LS_LAST_STORE, store);
+      state.requests.push(r);
+      saveLocal();
+      pushNewRequest(r);
+      resetForm();
+      state.search = ''; state.store = ''; state.series = ''; state.status = '';
+      $('#searchInput').value = ''; $('#storeFilter').value = ''; $('#seriesFilter').value = ''; $('#statusFilter').value = '';
+      syncAllSeriesFilters();
+      renderAll();
+      showView('requests');
+      toast(state.live ? 'Sending your request…' : 'Request saved.', 'ok');
+      var card = $('.req[data-id="' + r.id + '"]'); if (card) { card.style.boxShadow = '0 0 0 4px rgba(0,113,227,.22)'; setTimeout(function () { card.style.boxShadow = ''; }, 2500); }
+      state.submitting = false;
+    }).catch(function () {
+      state.submitting = false;
+      setSubmitBusy(false);
+      toast('Could not check this name. Please try again.', 'err');
     });
-    lsSet(LS_LAST_STORE, store);
-    state.requests.push(r);
-    saveLocal();
-    pushNewRequest(r);
-    resetForm();
-    state.search = ''; state.store = ''; state.series = ''; state.status = '';
-    $('#searchInput').value = ''; $('#storeFilter').value = ''; $('#seriesFilter').value = ''; $('#statusFilter').value = '';
-    syncAllSeriesFilters();
-    renderAll();
-    showView('requests');
-    toast(state.live ? 'Sending your request…' : 'Request saved.', 'ok');
-    var card = $('.req[data-id="' + r.id + '"]'); if (card) { card.style.boxShadow = '0 0 0 4px rgba(0,113,227,.22)'; setTimeout(function () { card.style.boxShadow = ''; }, 2500); }
-    state.submitting = false;
   }
 
   /* ===================== Export ===================== */
@@ -2361,7 +2420,7 @@ body.signed-in #signinScreen{display:none}
   }
   function requestToRow(r) {
     return [r.id, r.createdAt, r.updatedAt, r.store, r.designName, r.productTitle, (r.imageUrls || []).join(' | '), r.thumbnail, r.imageMode === 'anchor' ? '1 reference photo → generate 8 angles' : 'Ready multi-angle images',
-      r.referenceUrl, r.series, (r.models || []).join(' | '), r.phoneColour, (r.caseColours || []).join(' | '), r.price, r.compareAt, r.requestedBy, r.priority, r.notes, r.status,
+      r.referenceUrl, r.series, (r.brands || []).join(' | '), (r.models || []).join(' | '), r.phoneColour, (r.caseColours || []).join(' | '), r.price, r.compareAt, r.requestedBy, r.duplicateCheck ? JSON.stringify(r.duplicateCheck) : '', r.priority, r.notes, r.status,
       r.podStock, r.sku, r.score == null ? '' : r.score, r.score == null ? '' : gradeOf(r.score), r.rubric ? JSON.stringify(r.rubric) : '', r.seoTitle, r.metaDescription,
       r.draftUrl, r.liveUrl, r.shopifyUrl, r.zopoxoUrl, r.botNotes, r.approver, r.approvedAt, r.liveAt, r.remakeRemarks, r.issueCategory, r.remakeCount, r.sample ? 'TRUE' : 'FALSE'];
   }
@@ -2562,6 +2621,14 @@ body.signed-in #signinScreen{display:none}
       else if (e.kind === 'edit' && e.tries) toast('Your earlier change is saved now.', 'ok');
     }).catch(function (err) {
       if (err && err.status === 401) throw err;
+      if (err && err.status === 409 && e.kind === 'new') {
+        outboxRemove(e);
+        state.requests = state.requests.filter(function (r) { return !(r.id === e.item.id && r.createdAt === e.item.createdAt); });
+        saveLocal();
+        renderAll();
+        toast(err.message || 'This name is already used.', 'err');
+        return;
+      }
       markFailed(e, err);
       if (!err || !err.status) throw err; /* No connection: the rest would fail too. */
     });
@@ -2739,7 +2806,7 @@ body.signed-in #signinScreen{display:none}
     $('#requestForm').addEventListener('submit', submitForm);
     $('#requestForm').addEventListener('reset', function () { setTimeout(restoreFormAfterReset, 0); });
     $all('input[name="store"]').forEach(function (el) {
-      el.addEventListener('change', function () { clearErr('store'); syncFormSeriesOptions(); renderModelGroups(); });
+      el.addEventListener('change', function () { clearErr('store'); syncFormSeriesOptions(); });
     });
     if ($('#modelPicker')) {
       $('#modelPicker').addEventListener('change', function (e) {
@@ -2748,25 +2815,21 @@ body.signed-in #signinScreen{display:none}
         if (input.name === 'brands') {
           setBrandSelected(input.value, input.checked);
           renderBrandPicker();
-          if (state.selectedModels.length) clearErr('models');
-        } else if (input.getAttribute('data-select-all')) {
-          setAllModelsForBrand(input.getAttribute('data-select-all'), input.checked);
-          renderModelGroups();
-          if (state.selectedModels.length) clearErr('models');
-        } else if (input.name === 'models') {
-          setModelSelected(input.value, input.checked);
-          renderModelGroups();
-          if (state.selectedModels.length) clearErr('models');
-        }
-      });
-      $('#modelPicker').addEventListener('input', function (e) {
-        if (e.target && e.target.id === 'modelSearch') {
-          state.modelSearch = e.target.value;
-          renderModelGroups();
+          if (state.selectedBrands.length) clearErr('brands');
         }
       });
     }
     if ($('#clearModelsBtn')) $('#clearModelsBtn').addEventListener('click', function () { clearModelPicker(); });
+    if ($('#designName')) {
+      var nameTimer = null;
+      $('#designName').addEventListener('input', function () {
+        clearErr('designName');
+        $('#designName').classList.remove('invalid');
+        var value = this.value;
+        clearTimeout(nameTimer);
+        nameTimer = setTimeout(function () { checkDesignName(value); }, 350);
+      });
+    }
     $('#series').addEventListener('change', function () { $('#seriesCustom').hidden = this.value !== SERIES_OTHER; if (this.value) clearErr('series'); });
     var dz = $('#dropzone'), fi = $('#fileInput');
     dz.addEventListener('click', function () { fi.click(); });

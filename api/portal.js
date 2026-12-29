@@ -11,12 +11,15 @@
 
 const crypto = require('crypto');
 const { list, put, get, del } = require('@vercel/blob');
+const names = require('../lib/name-index');
 
 /* Data files. The Blob store is public, so each file is stored under an unguessable name (see secretPath). */
 const STATE_FILE = 'portal/state';
 const ACTIVITY_FILE = 'portal/activity-log';
 const ATTEMPTS_FILE = 'portal/login-attempts';
+const TITLE_INDEX_FILE = 'portal/title-index';
 const IMAGE_PREFIX = 'portal/images/';
+const TITLE_INDEX_TTL_MS = 6 * 60 * 60 * 1000;
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 const THUMB_LIMIT = 150 * 1024;
 const ACTIVITY_CAP = 20000;
@@ -510,6 +513,11 @@ function normalizeRequest(request) {
   req.remakeBy = req.remakeBy || '';
   req.models = Array.isArray(req.models) ? req.models.map(function (m) { return String(m || '').trim(); }).filter(Boolean) : (req.models ? String(req.models).split('|').map(function (m) { return m.trim(); }).filter(Boolean) : []);
   req.brands = Array.isArray(req.brands) ? req.brands.map(function (b) { return String(b || '').trim(); }).filter(Boolean) : (req.brands ? String(req.brands).split('|').map(function (b) { return b.trim(); }).filter(Boolean) : []);
+  if (req.duplicateCheck && typeof req.duplicateCheck === 'object' && !Array.isArray(req.duplicateCheck)) {
+    req.duplicateCheck = Object.assign({}, req.duplicateCheck);
+  } else if (req.duplicateCheck == null || req.duplicateCheck === '') {
+    delete req.duplicateCheck;
+  }
   return req;
 }
 
@@ -573,6 +581,9 @@ function mergeById(list, item) {
       keepFilled(merged, prev, 'remakeBy');
       keepFilledList(merged, prev, item, 'models');
       keepFilledList(merged, prev, item, 'brands');
+      if (!(item && Object.prototype.hasOwnProperty.call(item, 'duplicateCheck')) && prev.duplicateCheck) {
+        merged.duplicateCheck = prev.duplicateCheck;
+      }
       next[i] = merged;
       found = true;
       break;
@@ -637,9 +648,96 @@ function productTitleOf(request) {
   return String(request.productTitle || request.designName || '');
 }
 
+function fail(message, status) {
+  var err = new Error(message);
+  err.status = status || 400;
+  return err;
+}
+
+var titleIndexRefresh = null;
+
+async function loadTitleIndex() {
+  var loaded = await loadJsonBlob(TITLE_INDEX_FILE, names.emptyIndex());
+  var data = loaded.data && typeof loaded.data === 'object' ? loaded.data : names.emptyIndex();
+  if (!data.byKey || typeof data.byKey !== 'object') data.byKey = {};
+  return { index: data, file: loaded.file };
+}
+
+async function saveTitleIndex(index, file) {
+  try {
+    await saveJsonBlob(file, index);
+  } catch (err) {
+    if (!isPreconditionError(err)) throw err;
+  }
+  return index;
+}
+
+async function refreshTitleIndex() {
+  if (titleIndexRefresh) return titleIndexRefresh;
+  titleIndexRefresh = (async function () {
+    var loaded = await loadTitleIndex();
+    if (names.indexIsFresh(loaded.index, TITLE_INDEX_TTL_MS) && loaded.index.titleCount) return loaded.index;
+    var built = await names.buildTitleIndex();
+    var latest = await loadTitleIndex();
+    await saveTitleIndex(built, latest.file);
+    return built;
+  })().finally(function () { titleIndexRefresh = null; });
+  return titleIndexRefresh;
+}
+
+function scheduleTitleIndexRefresh() {
+  refreshTitleIndex().catch(function (err) {
+    console.error('Could not refresh the store title index: ' + (err && err.message ? err.message : err));
+  });
+}
+
+async function currentTitleIndex(options) {
+  var opts = options || {};
+  var loaded = { index: names.emptyIndex(), file: null };
+  try { loaded = await loadTitleIndex(); } catch (e) { loaded = { index: names.emptyIndex(), file: null }; }
+  var hasCache = !!(loaded.index && loaded.index.byKey && loaded.index.updatedAt);
+  var fresh = names.indexIsFresh(loaded.index, TITLE_INDEX_TTL_MS);
+  if (hasCache && fresh) return loaded.index;
+  if (opts.waitIfMissing && !hasCache) {
+    try { return await refreshTitleIndex(); } catch (e) { return loaded.index; }
+  }
+  scheduleTitleIndexRefresh();
+  return loaded.index;
+}
+
+function requestNameOf(request) {
+  return String((request && (request.designName || request.productTitle)) || '').trim();
+}
+
+async function assertUniqueName(request, previous, state, actor) {
+  if (previous) return;
+  var name = requestNameOf(request);
+  if (!name) {
+    if (actor && actor.kind === 'bot') return;
+    throw fail('Please enter a design name.');
+  }
+  var index = await currentTitleIndex({ waitIfMissing: false });
+  var hit = names.findDuplicateName(name, {
+    requests: state.requests,
+    index: index,
+    excludeId: request.id
+  });
+  if (hit) throw fail(hit.message, 409);
+}
+
+function assertNewRequestFields(request, previous, actor) {
+  if (previous) return;
+  if (actor && actor.kind === 'bot') return;
+  var name = requestNameOf(request);
+  if (!name) throw fail('Please enter a design name.');
+  if (!Array.isArray(request.brands) || !request.brands.length) throw fail('Pick at least one brand.');
+}
+
 function requestChanged(before, after) {
   if (!before || !after) return true;
   var keys = ['store', 'designName', 'productTitle', 'referenceUrl', 'series', 'price', 'notes', 'priority', 'status', 'draftUrl', 'liveUrl', 'shopifyUrl', 'zopoxoUrl', 'botNotes', 'approver', 'remakeRemarks', 'issueCategory', 'sku', 'podStock'];
+  if (JSON.stringify(before.brands || []) !== JSON.stringify(after.brands || [])) return true;
+  if (JSON.stringify(before.duplicateCheck || null) !== JSON.stringify(after.duplicateCheck || null)) return true;
   for (var i = 0; i < keys.length; i++) {
     if (String(before[keys[i]] == null ? '' : before[keys[i]]) !== String(after[keys[i]] == null ? '' : after[keys[i]])) return true;
   }
@@ -654,6 +752,9 @@ async function applyAction(state, body, actor) {
     var request = assignRequestId(state, body.request);
     var previous = findById(state.requests, request.id);
     request = stampActor(request, previous, actor);
+    request = normalizeRequest(request);
+    assertNewRequestFields(request, previous, actor);
+    await assertUniqueName(request, previous, state, actor);
     request = await persistRequestImages(request);
     state.requests = mergeById(state.requests, request);
     return state;
@@ -1036,11 +1137,37 @@ module.exports = async function handler(req, res) {
         send(res, 401, { ok: false, error: 'Please sign in.' });
         return;
       }
+      var url = new URL(req.url || '/', 'http://localhost');
+      if (url.searchParams.get('action') === 'checkName') {
+        var name = String(url.searchParams.get('name') || '').trim();
+        var excludeId = String(url.searchParams.get('excludeId') || '').trim();
+        if (!name) {
+          send(res, 200, { ok: true, duplicate: false, name: '' });
+          return;
+        }
+        var loadedState = await loadState();
+        var index = await currentTitleIndex({ waitIfMissing: true });
+        var hit = names.findDuplicateName(name, {
+          requests: loadedState.state.requests,
+          index: index,
+          excludeId: excludeId
+        });
+        send(res, 200, {
+          ok: true,
+          duplicate: !!hit,
+          name: name,
+          match: hit || null,
+          message: hit ? hit.message : '',
+          indexReady: !!(index && index.updatedAt)
+        });
+        return;
+      }
+      scheduleTitleIndexRefresh();
       send(res, 200, await portalPayload());
       return;
     }
     send(res, 405, { ok: false, error: 'Use GET, POST, or PUT.' });
   } catch (err) {
-    send(res, 500, { ok: false, error: String(err && err.message ? err.message : err) });
+    send(res, err && err.status ? err.status : 500, { ok: false, error: String(err && err.message ? err.message : err) });
   }
 };
