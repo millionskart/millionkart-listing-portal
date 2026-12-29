@@ -5,7 +5,8 @@ Simple shared listing-request portal.
 ## What it does
 
 - Anyone on the team signs in with their name and the shared passcode.
-- After sign-in, they can submit a product request with 3 required items: website, photo, and a similar product link. Price, series, models, colours, and notes are optional.
+- After sign-in, they can submit a product request with 4 required items: website, photo, a similar product link, and at least one phone model. Price, series, colours, and notes are optional.
+- Phone models use a Brand → Model picker with every brand and model sold on alphacases.in and boldacc.co.
 - The live site keeps one shared list for every device.
 - Reviewers use **Approve & Make Live** or **Send Back With Changes**. The signed-in name is saved as Asked by, Approved by, or Remake by.
 - Change notes are kept in **Past Feedback** so the same mistake is not repeated.
@@ -20,6 +21,7 @@ Simple shared listing-request portal.
 ## Files
 
 - `index.html` — the portal.
+- `data/brands-models.json` — verified phone brands and models from alphacases.in and boldacc.co.
 - `api/portal.js` — shared live API backed by Vercel Blob.
 - `google-apps-script-backend.gs` — optional older Google Sheet backend, not needed for the live portal.
 

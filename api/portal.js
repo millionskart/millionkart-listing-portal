@@ -420,12 +420,20 @@ function normalizeRequest(request) {
   req.liveAt = req.liveAt || '';
   req.requestedBy = req.requestedBy || '';
   req.remakeBy = req.remakeBy || '';
+  req.models = Array.isArray(req.models) ? req.models.map(function (m) { return String(m || '').trim(); }).filter(Boolean) : (req.models ? String(req.models).split('|').map(function (m) { return m.trim(); }).filter(Boolean) : []);
+  req.brands = Array.isArray(req.brands) ? req.brands.map(function (b) { return String(b || '').trim(); }).filter(Boolean) : (req.brands ? String(req.brands).split('|').map(function (b) { return b.trim(); }).filter(Boolean) : []);
   return req;
 }
 
 function keepFilled(next, prev, key) {
   if (!prev) return;
   if ((next[key] == null || next[key] === '') && prev[key]) next[key] = prev[key];
+}
+
+function keepFilledList(next, prev, incoming, key) {
+  if (!prev) return;
+  if (incoming && Object.prototype.hasOwnProperty.call(incoming, key)) return;
+  if (Array.isArray(prev[key]) && prev[key].length) next[key] = prev[key].slice();
 }
 
 function isApprovedStatus(status) {
@@ -475,6 +483,8 @@ function mergeById(list, item) {
       keepFilled(merged, prev, 'liveAt');
       keepFilled(merged, prev, 'requestedBy');
       keepFilled(merged, prev, 'remakeBy');
+      keepFilledList(merged, prev, item, 'models');
+      keepFilledList(merged, prev, item, 'brands');
       next[i] = merged;
       found = true;
       break;
