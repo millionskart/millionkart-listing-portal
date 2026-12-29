@@ -30,19 +30,19 @@ Name checks also read public product titles from millioncases.com, casedekho.com
 
 - `index.html` — the portal.
 - `data/brands-models.json` — verified phone brands and models from alphacases.in and boldacc.co. The form uses the brand names.
-- `api/portal.js` — shared live API backed by Vercel Blob.
+- `api/portal.js` — shared live API backed by Neon Postgres.
 - `lib/name-index.js` — design-name normalisation and store title index.
 - `google-apps-script-backend.gs` — optional older Google Sheet backend, not needed for the live portal.
 
 ## Live hosting
 
-The Vercel project uses the Blob store `millionkart-listing-portal-data`. These environment variables must stay set on Vercel. Do not put their values in this repository.
+The Vercel project stores portal data in the connected Neon Postgres database. These environment variables must stay set on Vercel. Do not put their values in this repository.
 
-- `BLOB_READ_WRITE_TOKEN` — shared portal storage
+- `DATABASE_URL` / `POSTGRES_URL` — shared portal storage
 - `PORTAL_PASSCODE` — team sign-in passcode
 - `PORTAL_BOT_KEY` — key for TL - Listing bot routines (`x-portal-key` header)
 
-The Blob store is public, so the request list, activity log, and sign-in attempts are stored under long secret file names. Always read them through `api/portal.js`, never by file link.
+Photos are served from `GET /api/portal?action=image&id=...`. Always read portal data through `api/portal.js`.
 
 If the page is opened as a local `file://` copy, sign-in cannot reach the live API.
 

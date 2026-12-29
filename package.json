@@ -8,6 +8,6 @@
     "test": "node --check api/portal.js && node --check lib/name-index.js && node --test tests/*.test.js"
   },
   "dependencies": {
-    "@vercel/blob": "^3.0.1"
+    "pg": "^8.13.1"
   }
 }
