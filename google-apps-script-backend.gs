@@ -1,5 +1,5 @@
 /**
- * Millionkart Listing Portal — Google Apps Script backend (POD-Only Phase 1)
+ * Millions Listing Portal — Google Apps Script backend (POD-Only Phase 1)
  *
  * Connects millionkart-listing-portal.html to a Google Sheet with two tabs:
  *   - Requests     (one row per listing request)

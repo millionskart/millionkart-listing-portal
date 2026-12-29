@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Millionkart Listing</title>
+<title>Millions Listing Portal</title>
 <style>
 :root{
   --bg:#f5f5f7; --surface:#ffffff; --surface-2:#fbfbfd; --fill:#f5f5f7; --track:#e8e8ed;
@@ -205,7 +205,7 @@ main{max-width:1120px;margin:0 auto;padding:40px 32px 64px}
 label,.label-like{font-size:13px;font-weight:600;color:var(--text);letter-spacing:-.005em}
 .req-star{color:var(--red);margin-left:2px}
 .help{font-size:12.5px;color:var(--text-3);line-height:1.4}
-input[type=text],input[type=url],input[type=number],input[type=search],select,textarea{width:100%;height:42px;padding:0 14px;border:1px solid var(--border-input);border-radius:12px;background:#fff;font-size:15px;transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
+input[type=text],input[type=url],input[type=number],input[type=search],input[type=password],select,textarea{width:100%;height:42px;padding:0 14px;border:1px solid var(--border-input);border-radius:12px;background:#fff;font-size:15px;transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
 input::placeholder,textarea::placeholder{color:#a1a1a6}
 select{appearance:none;-webkit-appearance:none;padding-right:36px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%236e6e73' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M1 1.5l5 5 5-5'/></svg>");background-repeat:no-repeat;background-position:right 14px center}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:var(--focus)}
@@ -399,21 +399,70 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
 .score-simple{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--fill);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600;width:100%;justify-content:center}
 .score-simple.none{color:var(--text-3);font-weight:500;cursor:default}
 @media (max-width:640px){.store-cards{grid-template-columns:1fr}.submit-card{padding:20px}}
+
+/* ---------- Sign-in gate ---------- */
+body:not(.signed-in) .topbar,
+body:not(.signed-in) main,
+body:not(.signed-in) footer,
+body:not(.signed-in) .overlay{display:none !important}
+body.signed-in #signinScreen{display:none}
+.signin-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 16px;background:var(--bg)}
+.signin-card{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--hairline);border-radius:28px;box-shadow:var(--shadow-hover);padding:36px 32px 32px;text-align:center}
+.signin-card .logo{width:52px;height:52px;border-radius:16px;margin:0 auto 16px;font-size:16px}
+.signin-card h1{margin:0;font-size:28px;font-weight:600;letter-spacing:-.028em;line-height:1.15}
+.signin-card .signin-sub{margin:8px 0 28px;color:var(--text-2);font-size:14px}
+.signin-card form{text-align:left;display:flex;flex-direction:column;gap:10px}
+.signin-card .btn{height:44px;margin-top:6px}
+.signin-card .signin-who{margin:0 0 4px;font-size:14px;color:var(--text-2);text-align:center}
+.signin-back{display:inline-block;margin-top:8px;border:0;background:none;color:var(--blue);font-size:13px;font-weight:500;padding:0;align-self:center}
+.signin-back:hover{text-decoration:underline}
+.signin-error{min-height:18px;font-size:13px;color:var(--red);text-align:center}
+.signed-in-chip{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 4px 0 11px;border-radius:999px;background:rgba(0,0,0,.04);font-size:12px;font-weight:500;color:var(--text-2);white-space:nowrap}
+.signed-in-chip button{border:0;background:none;color:var(--blue);font-size:12px;font-weight:600;padding:0 8px 0 0}
+.signed-in-chip button:hover{text-decoration:underline}
+.readonly-name{height:42px;display:flex;align-items:center;padding:0 14px;border:1px solid var(--hairline-2);border-radius:12px;background:var(--fill);font-size:15px;font-weight:500}
+.activity-wrap{max-width:1120px;margin:0 auto}
+.activity-table td{font-size:13px}
+.activity-table .when{white-space:nowrap;color:var(--text-2)}
+@media (max-width:760px){.signed-in-chip{order:3}.signin-card{padding:28px 20px}}
 </style>
 
 </head>
 <body>
+
+<div class="signin-screen" id="signinScreen">
+  <div class="signin-card">
+    <div class="logo" aria-hidden="true">MK</div>
+    <h1>Millions Listing Portal</h1>
+    <p class="signin-sub">Add a product. We will create the listing.</p>
+    <form id="signinNameForm">
+      <label for="signinName">What's your name?</label>
+      <input type="text" id="signinName" maxlength="40" autocomplete="name" placeholder="Your name" required>
+      <div class="signin-error" id="signinNameError"></div>
+      <button class="btn btn-primary btn-block" type="submit">Continue</button>
+    </form>
+    <form id="signinPassForm" hidden>
+      <p class="signin-who">Signing in as <b id="signinNamePreview"></b></p>
+      <label for="signinPasscode">Enter passcode</label>
+      <input type="password" id="signinPasscode" inputmode="numeric" autocomplete="current-password" placeholder="Passcode">
+      <div class="signin-error" id="signinPassError"></div>
+      <button class="btn btn-primary btn-block" type="submit" id="signinSubmitBtn">Sign in</button>
+      <button class="signin-back" type="button" id="signinBackBtn">Back</button>
+    </form>
+  </div>
+</div>
 
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
       <div class="logo" aria-hidden="true">MK</div>
       <div>
-        <h1>Millionkart Listing</h1>
+        <h1>Millions Listing Portal</h1>
         <div class="sub"><span>Add a product. We will create the listing.</span></div>
       </div>
     </div>
     <div class="header-badges">
+      <span class="signed-in-chip" id="signedInChip"><span id="signedInAs">Signed in</span><button type="button" id="signOutBtn">Sign out</button></span>
       <span class="chip connected" id="connBadge"><span class="dot"></span><span id="connBadgeText">Live · Shared Portal</span></span>
       <button class="btn" id="refreshBtn" type="button">Refresh</button>
       <button class="btn btn-primary" id="newRequestBtn" type="button">Submit Request</button>
@@ -427,6 +476,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
       <button class="tab" role="tab" id="tab-live" data-view="live" aria-selected="false" type="button">Live <span class="count live" id="liveCount" title="Listings already on the website">0</span></button>
       <button class="tab" role="tab" id="tab-training" data-view="training" aria-selected="false" type="button">Past Feedback <span class="count" id="trainingCount">0</span></button>
       <button class="tab" role="tab" id="tab-sync" data-view="sync" aria-selected="false" type="button">Settings</button>
+      <button class="tab" role="tab" id="tab-activity" data-view="activity" aria-selected="false" type="button">Activity</button>
     </nav>
   </div>
 </header>
@@ -488,9 +538,9 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
             </div>
             <div class="form-grid">
               <div class="field">
-                <label for="requestedBy">Your name <span class="muted">(optional)</span></label>
-                <input type="text" id="requestedBy" maxlength="60" placeholder="Leave blank to use Team">
-                <span class="help">If you skip this, we will save it as Team.</span>
+                <span class="label-like">Asked by</span>
+                <div class="readonly-name" id="requestedByName">—</div>
+                <span class="help">Saved from the name you signed in with.</span>
               </div>
               <div class="field">
                 <label for="priority">How urgent is this? <span class="muted">(optional)</span></label>
@@ -685,9 +735,47 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
       </div>
     </div>
   </section>
+
+  <!-- ============ TAB 7: ACTIVITY ============ -->
+  <section class="view" id="view-activity" role="tabpanel" aria-labelledby="tab-activity" hidden>
+    <div class="activity-wrap">
+      <div class="section-head compact">
+        <div>
+          <h2>Activity</h2>
+          <p>Every sign-in, request, approval, and status change is saved here.</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="activitySearchInput" placeholder="Search activity…" aria-label="Search activity">
+        </div>
+        <select id="activityNameFilter" aria-label="Filter by name">
+          <option value="">All names</option>
+        </select>
+        <select id="activityActionFilter" aria-label="Filter by action">
+          <option value="">All actions</option>
+        </select>
+        <button class="btn btn-sm" id="activityClearFilters" type="button">Clear</button>
+        <span class="result-count" id="activityResultCount"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="activity-table">
+          <thead>
+            <tr><th>Time</th><th>Name</th><th>Action</th><th>Request</th><th>Details</th></tr>
+          </thead>
+          <tbody id="activityBody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="activityEmpty" hidden>
+        <h3>No activity yet</h3>
+        <p>Sign-ins and listing updates will show up here.</p>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer>Millionkart Listing · Times shown in India time.</footer>
+<footer>Millions Listing Portal · Times shown in India time.</footer>
 
 <!-- Approve modal -->
 <div class="overlay" id="approveOverlay" hidden>
@@ -698,8 +786,8 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     </div>
     <div class="modal-body">
       <div class="field">
-        <label for="approverName">Your name<span class="req-star">*</span></label>
-        <input type="text" id="approverName" maxlength="60" placeholder="Your name">
+        <span class="label-like">Approved by</span>
+        <div class="readonly-name" id="approverName">—</div>
         <span class="help">Saved on this listing for everyone to see.</span>
       </div>
       <p class="help" style="margin:14px 0 0">Publishing starts immediately once you approve.</p>
@@ -737,8 +825,8 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
         <span class="err" data-err="remakeRemarks">Please say what should be fixed.</span>
       </div>
       <div class="field" style="margin-top:12px">
-        <label for="remakeBy">Your name</label>
-        <input type="text" id="remakeBy" maxlength="60" placeholder="Your name">
+        <span class="label-like">Remake by</span>
+        <div class="readonly-name" id="remakeBy">—</div>
       </div>
       <div class="banner warn" style="margin-top:12px"><div>This listing goes back to All Requests as Needs Fix. Your note is saved in Past Feedback.</div></div>
     </div>
@@ -787,6 +875,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
   var LS_LAST_STORE = 'mk_listing_portal_last_store_v1';
   var LS_AUTOREFRESH = 'mk_listing_portal_autorefresh_v1';
   var LS_LASTSYNC = 'mk_listing_portal_lastsync_v1';
+  var LS_SESSION = 'mk_listing_portal_session_v1';
 
   var STORES = {
     'boldacc.co': { name: 'Boldacc', cls: 'store-boldacc' },
@@ -898,7 +987,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
   ];
 
   /* ===================== State ===================== */
-  var state = { requests: [], training: [], webAppUrl: '', connected: false, connError: '', live: false, search: '', store: '', series: '', status: '', aSearch: '', aStore: '', aSeries: '', aStatus: '', liveSearch: '', liveStore: '', liveSeries: '', uploads: [], activeId: null };
+  var state = { requests: [], training: [], activity: [], webAppUrl: '', connected: false, connError: '', live: false, search: '', store: '', series: '', status: '', aSearch: '', aStore: '', aSeries: '', aStatus: '', liveSearch: '', liveStore: '', liveSeries: '', activitySearch: '', activityName: '', activityAction: '', uploads: [], activeId: null, session: null, portalReady: false };
 
   /* ===================== Helpers ===================== */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -921,6 +1010,25 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     var d = new Date(iso);
     if (isNaN(d.getTime())) return esc(iso);
     return d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) + ' IST';
+  }
+  function fmtActivityTime(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    var parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).formatToParts(d);
+    var map = {};
+    parts.forEach(function (p) { map[p.type] = p.value; });
+    return (map.day || '') + ' ' + (map.month || '') + ', ' + (map.hour || '') + ':' + (map.minute || '') + ' ' + String(map.dayPeriod || '').toUpperCase();
+  }
+  function signedInName() {
+    return (state.session && state.session.name) ? String(state.session.name) : '';
+  }
+  function fillSignedInNames() {
+    var name = signedInName() || '—';
+    if ($('#requestedByName')) $('#requestedByName').textContent = name;
+    if ($('#approverName')) $('#approverName').textContent = name;
+    if ($('#remakeBy')) $('#remakeBy').textContent = name;
+    if ($('#signedInAs')) $('#signedInAs').textContent = signedInName() ? ('Signed in as ' + signedInName()) : 'Signed in';
   }
   function inr(n) {
     if (n === '' || n == null || isNaN(Number(n))) return '';
@@ -1394,7 +1502,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
   }
   function trainingMarkdown() {
     var ts = state.training.slice().sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });
-    var lines = ['# TL - Listing — Training Rules from Remake Feedback', '', 'Exported: ' + fmtDate(nowIso()), 'Source: Millionkart Listing Portal (POD-Only Phase 1)', '', 'Total remarks: ' + ts.length, ''];
+    var lines = ['# TL - Listing — Training Rules from Remake Feedback', '', 'Exported: ' + fmtDate(nowIso()), 'Source: Millions Listing Portal (POD-Only Phase 1)', '', 'Total remarks: ' + ts.length, ''];
     var byCat = {};
     ts.forEach(function (t) { (byCat[t.category] = byCat[t.category] || []).push(t); });
     ISSUE_CATEGORIES.concat(Object.keys(byCat).filter(function (c) { return ISSUE_CATEGORIES.indexOf(c) < 0; })).forEach(function (c) {
@@ -1416,6 +1524,68 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     $('#dataSummary').textContent = state.requests.length + ' request' + (state.requests.length === 1 ? '' : 's') + ' · ' + state.training.length + ' feedback note' + (state.training.length === 1 ? '' : 's') + (state.live ? ' on the shared portal.' : ' saved in this browser.');
     renderConn();
   }
+  function uniqueSorted(values) {
+    var seen = {};
+    var out = [];
+    (values || []).forEach(function (v) {
+      v = String(v || '').trim();
+      if (!v || seen[v]) return;
+      seen[v] = true;
+      out.push(v);
+    });
+    return out.sort(function (a, b) { return a.localeCompare(b); });
+  }
+  function fillActivityFilters() {
+    var nameSel = $('#activityNameFilter');
+    var actionSel = $('#activityActionFilter');
+    if (!nameSel || !actionSel) return;
+    var names = uniqueSorted(state.activity.map(function (row) { return row.name; }));
+    var actions = uniqueSorted(state.activity.map(function (row) { return row.action; }));
+    fillSelectOptions(nameSel, names, 'All names');
+    fillSelectOptions(actionSel, actions, 'All actions');
+    if (state.activityName) nameSel.value = state.activityName;
+    if (state.activityAction) actionSel.value = state.activityAction;
+  }
+  function filteredActivity() {
+    var q = String(state.activitySearch || '').trim().toLowerCase();
+    return state.activity.filter(function (row) {
+      if (state.activityName && row.name !== state.activityName) return false;
+      if (state.activityAction && row.action !== state.activityAction) return false;
+      if (!q) return true;
+      var hay = [row.name, row.action, row.requestId, row.store, row.productTitle, row.details, row.fromStatus, row.toStatus].join(' ').toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+  }
+  function renderActivity() {
+    fillActivityFilters();
+    var list = filteredActivity();
+    var body = $('#activityBody');
+    var emptyEl = $('#activityEmpty');
+    var tableWrap = body ? body.closest('.table-wrap') : null;
+    if ($('#activityResultCount')) $('#activityResultCount').textContent = list.length + ' of ' + state.activity.length + ' event' + (state.activity.length === 1 ? '' : 's');
+    if (!list.length) {
+      if (body) body.innerHTML = '';
+      if (tableWrap) tableWrap.hidden = true;
+      if (emptyEl) {
+        emptyEl.hidden = false;
+        emptyEl.querySelector('h3').textContent = state.activity.length ? 'No activity matches this search.' : 'No activity yet';
+        emptyEl.querySelector('p').textContent = state.activity.length ? 'Try a different search or clear the filters.' : 'Sign-ins and listing updates will show up here.';
+      }
+      return;
+    }
+    if (tableWrap) tableWrap.hidden = false;
+    if (emptyEl) emptyEl.hidden = true;
+    body.innerHTML = list.map(function (row) {
+      var request = row.requestId ? (row.requestId + (row.productTitle ? ' · ' + row.productTitle : '')) : (row.productTitle || '—');
+      return '<tr>' +
+        '<td class="when">' + esc(fmtActivityTime(row.at)) + '</td>' +
+        '<td>' + esc(row.name || '—') + '</td>' +
+        '<td>' + esc(row.action || '—') + '</td>' +
+        '<td>' + esc(request) + '</td>' +
+        '<td>' + esc(row.details || '—') + '</td>' +
+        '</tr>';
+    }).join('');
+  }
   function renderConn() {
     var badge = $('#connBadge'), txt = $('#connBadgeText'), box = $('#connStatus');
     if (!state.live) {
@@ -1430,10 +1600,10 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     }
   }
 
-  function renderAll() { syncAllSeriesFilters(); renderKpis(); renderQueue(); renderApprovals(); renderLive(); renderTraining(); renderSyncTab(); }
+  function renderAll() { syncAllSeriesFilters(); renderKpis(); renderQueue(); renderApprovals(); renderLive(); renderTraining(); renderSyncTab(); renderActivity(); fillSignedInNames(); }
 
   /* ===================== Tabs ===================== */
-  var VIEWS = ['requests', 'approvals', 'live', 'submit', 'training', 'sync'];
+  var VIEWS = ['requests', 'approvals', 'live', 'submit', 'training', 'sync', 'activity'];
   function showView(name, keepScroll) {
     if (name === 'queue') name = 'requests';
     if (VIEWS.indexOf(name) < 0) name = 'submit';
@@ -1442,6 +1612,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
       $('#tab-' + v).setAttribute('aria-selected', v === name ? 'true' : 'false');
     });
     if (name === 'sync') renderSyncTab();
+    if (name === 'activity') renderActivity();
     try { history.replaceState(null, '', '#' + name); } catch (e) {}
     if (!keepScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1456,7 +1627,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     var r = findReq(id); if (!r) return;
     state.activeId = id;
     $('#approveSub').textContent = r.id + ' · ' + (displayName(r) || 'Untitled design') + ' · ' + r.store;
-    $('#approverName').value = lsGet(LS_REVIEWER, '') || '';
+    fillSignedInNames();
     var warn = $('#approveWarn');
     var msgs = [];
     if (r.status !== 'Draft Ready') msgs.push('This listing is currently “' + friendlyStatus(r.status) + '”, not “Ready to Check”.');
@@ -1468,10 +1639,8 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
   }
   function confirmApprove() {
     var r = findReq(state.activeId); if (!r) return;
-    var name = $('#approverName').value.trim();
-    if (!name) { $('#approverName').classList.add('invalid'); $('#approverName').focus(); toast('Please enter the approver name.', 'warn'); return; }
-    $('#approverName').classList.remove('invalid');
-    lsSet(LS_REVIEWER, name);
+    var name = signedInName();
+    if (!name) { toast('Please sign in first.', 'warn'); return; }
     r.approver = name; r.approvedAt = nowIso(); r.status = 'Approved → Publishing'; r.updatedAt = nowIso();
     saveLocal(); closeModal('approveOverlay'); renderAll();
     toast('Approved. Publishing starts immediately.', 'ok');
@@ -1492,7 +1661,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     $('#remakeRemarks').classList.remove('invalid');
     $('[data-err="remakeRemarks"]').classList.remove('show');
     $('#remakeCategory').value = 'Images / Camera Layout';
-    $('#remakeBy').value = lsGet(LS_REVIEWER, '') || '';
+    fillSignedInNames();
     openModal('remakeOverlay');
   }
   function confirmRemake() {
@@ -1501,8 +1670,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     if (remarks.length < 5) {
       $('#remakeRemarks').classList.add('invalid'); $('[data-err="remakeRemarks"]').classList.add('show'); $('#remakeRemarks').focus(); return;
     }
-    var by = $('#remakeBy').value.trim();
-    if (by) lsSet(LS_REVIEWER, by);
+    var by = signedInName();
     var cat = $('#remakeCategory').value;
     var t = nowIso();
     r.status = 'Remake Requested'; r.remakeRemarks = remarks; r.issueCategory = cat; r.remakeBy = by; r.remakeAt = t;
@@ -1698,8 +1866,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     if (lastStore) {
       $all('input[name="store"]').forEach(function (el) { el.checked = el.value === lastStore; });
     }
-    var lastName = lsGet(LS_REQUESTER, '') || '';
-    if (lastName && lastName !== 'Team') $('#requestedBy').value = lastName;
+    fillSignedInNames();
     syncFormSeriesOptions();
   }
   function setSubmitBusy(busy) {
@@ -1741,7 +1908,8 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     setErr('price', priceBad); if (priceBad) ok = false;
     var cmpBad = compareAt !== '' && (!(Number(compareAt) > 0) || (price !== '' && Number(compareAt) <= Number(price)));
     setErr('compareAt', cmpBad); if (cmpBad) ok = false;
-    var by = $('#requestedBy').value.trim() || 'Team';
+    var by = signedInName();
+    if (!by) { toast('Please sign in first.', 'warn'); return; }
     if (!ok) {
       toast('Please add the website, photo, and similar product link.', 'warn');
       var firstErr = $('.err.show'); if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1761,7 +1929,6 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
       requestedBy: by, priority: $('#priority').value || 'Normal', notes: $('#notes').value.trim(), status: 'Pending', sample: false
     });
     lsSet(LS_LAST_STORE, store);
-    if (by !== 'Team') lsSet(LS_REQUESTER, by);
     state.requests.push(r);
     saveLocal();
     resetForm();
@@ -1790,7 +1957,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     toast('Queue exported as CSV.', 'ok');
   }
   function exportJson() {
-    var data = { exportedAt: nowIso(), portal: 'Millionkart Listing Portal (POD-Only Phase 1)', requests: state.requests, trainingLog: state.training };
+    var data = { exportedAt: nowIso(), portal: 'Millions Listing Portal (POD-Only Phase 1)', requests: state.requests, trainingLog: state.training, activity: state.activity };
     download('millionkart-listing-portal-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(data, null, 2), 'application/json');
     toast('Portal data exported as JSON.', 'ok');
   }
@@ -1805,23 +1972,38 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
   function isLiveHost() {
     return location.protocol === 'http:' || location.protocol === 'https:';
   }
+  function authHeaders(extra) {
+    var headers = extra ? Object.assign({}, extra) : {};
+    if (state.session && state.session.token) headers.Authorization = 'Bearer ' + state.session.token;
+    return headers;
+  }
   function parseJson(res) {
     return res.text().then(function (txt) {
       var j = safeJson(txt);
+      if (res.status === 401) {
+        var err = new Error((j && j.error) || 'Please sign in.');
+        err.status = 401;
+        throw err;
+      }
       if (!j) throw new Error('The portal did not return data.');
-      if (j.ok === false) throw new Error(j.error || 'The portal could not save this change.');
+      if (j.ok === false) {
+        var fail = new Error(j.error || 'The portal could not save this change.');
+        fail.status = res.status;
+        throw fail;
+      }
       return j;
     });
   }
   function apiGet() {
-    return fetch('/api/portal?_=' + Date.now(), { method: 'GET', cache: 'no-store' }).then(parseJson);
+    return fetch('/api/portal?_=' + Date.now(), { method: 'GET', cache: 'no-store', headers: authHeaders() }).then(parseJson);
   }
   function apiPost(payload) {
-    return fetch('/api/portal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).then(parseJson);
+    return fetch('/api/portal', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(payload) }).then(parseJson);
   }
   function applyRemote(j) {
     state.requests = (j.requests || []).map(normalizeRequest);
     state.training = (j.trainingLog || j.training || []).map(normalizeTraining);
+    if (Array.isArray(j.activity)) state.activity = j.activity;
     state.connected = true;
     state.connError = '';
     lsSet(LS_LASTSYNC, j.updatedAt || nowIso());
@@ -1840,6 +2022,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
       applyRemote(j);
       if (!silent) toast('List refreshed.', 'ok');
     }).catch(function (e) {
+      if (e && e.status === 401) { forceSignIn(e.message); return; }
       state.connected = false;
       syncError(e);
       if (!silent) toast('Could not refresh the shared list.', 'err');
@@ -1850,6 +2033,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     return apiPost({ action: 'upsertRequest', request: r }).then(function (j) {
       applyRemote(j);
     }).catch(function (e) {
+      if (e && e.status === 401) { forceSignIn(e.message); return; }
       syncError(e);
       toast('Saved on this screen, but the shared list did not update. Please tap Refresh.', 'warn');
     });
@@ -1859,12 +2043,16 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     return apiPost({ action: 'upsertTraining', entry: t }).then(function (j) {
       applyRemote(j);
     }).catch(function (e) {
+      if (e && e.status === 401) { forceSignIn(e.message); return; }
       syncError(e);
     });
   }
   function clearShared() {
     if (!state.live) return Promise.resolve();
-    return apiPost({ action: 'clearAll' }).then(function (j) { applyRemote(j); });
+    return apiPost({ action: 'clearAll' }).then(function (j) { applyRemote(j); }).catch(function (e) {
+      if (e && e.status === 401) { forceSignIn(e.message); return; }
+      throw e;
+    });
   }
 
   /* ===================== Events ===================== */
@@ -1939,6 +2127,16 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     $('#liveSeriesFilter').addEventListener('change', function (e) { state.liveSeries = e.target.value; renderLive(); });
     $('#liveClearFilters').addEventListener('click', function () { state.liveSearch = ''; state.liveStore = ''; state.liveSeries = ''; $('#liveSearchInput').value = ''; $('#liveStoreFilter').value = ''; syncAllSeriesFilters(); renderLive(); });
 
+    $('#activitySearchInput').addEventListener('input', function (e) { state.activitySearch = e.target.value; renderActivity(); });
+    $('#activityNameFilter').addEventListener('change', function (e) { state.activityName = e.target.value; renderActivity(); });
+    $('#activityActionFilter').addEventListener('change', function (e) { state.activityAction = e.target.value; renderActivity(); });
+    $('#activityClearFilters').addEventListener('click', function () {
+      state.activitySearch = ''; state.activityName = ''; state.activityAction = '';
+      $('#activitySearchInput').value = ''; $('#activityNameFilter').value = ''; $('#activityActionFilter').value = '';
+      renderActivity();
+    });
+    if ($('#signOutBtn')) $('#signOutBtn').addEventListener('click', signOut);
+
     $('#trainingBody').addEventListener('click', function (e) {
       var el = e.target.closest('[data-action="toggle-training"]'); if (!el) return;
       var t = state.training.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!t) return;
@@ -2007,19 +2205,151 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
     ta.remove();
   }
 
-  /* ===================== Init ===================== */
-  function init() {
-    loadLocal();
-    state.live = isLiveHost();
-    buildChips();
-    bind();
-    restoreFormDefaults();
-    syncFormSeriesOptions();
-    syncAllSeriesFilters();
+  /* ===================== Sign-in ===================== */
+  function loadSession() {
+    var saved = lsGet(LS_SESSION, null);
+    if (!saved || typeof saved !== 'object') return null;
+    var name = String(saved.name || '').trim();
+    var token = String(saved.token || '').trim();
+    if (name.length < 2 || !token) return null;
+    return { name: name, token: token };
+  }
+  function saveSession(session) {
+    state.session = session;
+    if (session) lsSet(LS_SESSION, session);
+    else lsDel(LS_SESSION);
+    fillSignedInNames();
+  }
+  function showSignIn(step) {
+    document.body.classList.remove('signed-in');
+    $('#signinScreen').hidden = false;
+    var nameForm = $('#signinNameForm');
+    var passForm = $('#signinPassForm');
+    if (step === 'pass') {
+      nameForm.hidden = true;
+      passForm.hidden = false;
+      $('#signinNamePreview').textContent = ($('#signinName').value || '').trim();
+      setTimeout(function () { $('#signinPasscode').focus(); }, 30);
+    } else {
+      nameForm.hidden = false;
+      passForm.hidden = true;
+      $('#signinPasscode').value = '';
+      $('#signinPassError').textContent = '';
+      setTimeout(function () { $('#signinName').focus(); }, 30);
+    }
+  }
+  function forceSignIn(message) {
+    saveSession(null);
+    state.requests = [];
+    state.training = [];
+    state.activity = [];
+    showSignIn('name');
+    if (message) $('#signinNameError').textContent = message === 'Please sign in.' ? 'Please sign in to continue.' : message;
+  }
+  function enterPortal() {
+    document.body.classList.add('signed-in');
+    fillSignedInNames();
+    if (!state.portalReady) {
+      loadLocal();
+      state.live = isLiveHost();
+      buildChips();
+      bind();
+      restoreFormDefaults();
+      syncFormSeriesOptions();
+      syncAllSeriesFilters();
+      state.portalReady = true;
+    }
     renderAll();
     var hash = (location.hash || '').replace('#', '');
     showView(hash === 'queue' ? 'requests' : (VIEWS.indexOf(hash) >= 0 ? hash : 'submit'), true);
     if (state.live) syncNow(true);
+  }
+  function signOut() {
+    var done = function () {
+      saveSession(null);
+      state.requests = [];
+      state.training = [];
+      state.activity = [];
+      showSignIn('name');
+    };
+    if (state.live && state.session && state.session.token) {
+      apiPost({ action: 'logout' }).then(done).catch(done);
+    } else done();
+  }
+  function bindSignIn() {
+    $('#signinNameForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = String($('#signinName').value || '').trim().replace(/\s+/g, ' ');
+      $('#signinName').value = name;
+      if (name.length < 2 || name.length > 40) {
+        $('#signinNameError').textContent = 'Please enter your name (2–40 characters).';
+        $('#signinName').focus();
+        return;
+      }
+      $('#signinNameError').textContent = '';
+      showSignIn('pass');
+    });
+    $('#signinBackBtn').addEventListener('click', function () { showSignIn('name'); });
+    $('#signinPassForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = String($('#signinName').value || '').trim().replace(/\s+/g, ' ');
+      var passcode = String($('#signinPasscode').value || '');
+      var btn = $('#signinSubmitBtn');
+      if (!passcode) {
+        $('#signinPassError').textContent = 'Please enter the passcode.';
+        $('#signinPasscode').focus();
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Signing in…';
+      fetch('/api/portal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'login', name: name, passcode: passcode })
+      }).then(function (res) {
+        return res.text().then(function (txt) {
+          var j = safeJson(txt) || {};
+          if (!res.ok || j.ok === false) {
+            var err = new Error(j.error || "That passcode isn't right. Try again.");
+            err.status = res.status;
+            throw err;
+          }
+          return j;
+        });
+      }).then(function (j) {
+        saveSession({ name: j.name || name, token: j.token });
+        $('#signinPasscode').value = '';
+        $('#signinPassError').textContent = '';
+        enterPortal();
+      }).catch(function (err) {
+        $('#signinPassError').textContent = (err && err.message) ? err.message : "That passcode isn't right. Try again.";
+        $('#signinPasscode').focus();
+      }).then(function () {
+        btn.disabled = false;
+        btn.textContent = 'Sign in';
+      });
+    });
+  }
+
+  /* ===================== Init ===================== */
+  function init() {
+    bindSignIn();
+    var session = loadSession();
+    if (!session) {
+      showSignIn('name');
+      return;
+    }
+    state.session = session;
+    if (!isLiveHost()) {
+      forceSignIn('Please open the live portal to sign in.');
+      return;
+    }
+    apiGet().then(function (j) {
+      enterPortal();
+      applyRemote(j);
+    }).catch(function () {
+      forceSignIn('Please sign in to continue.');
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
