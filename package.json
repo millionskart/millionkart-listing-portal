@@ -5,8 +5,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test tests/*.test.js",
-    "build": "node --check api/portal.js && node --check lib/name-index.js && node --test tests/*.test.js"
+    "test": "node --check api/portal.js && node --check lib/name-index.js && node --test tests/*.test.js"
   },
   "dependencies": {
     "@vercel/blob": "^3.0.1"
