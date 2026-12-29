@@ -1,8 +1,8 @@
 /**
- * Millionkart Listing Portal — shared Vercel Blob API
+ * Millions Listing Portal — shared Vercel Blob API
  *
- * GET  /api/portal  -> current shared queue
- * POST /api/portal  -> upsertRequest | upsertTraining | replaceState | clearAll
+ * GET  /api/portal  -> current shared queue + activity log (auth required)
+ * POST /api/portal  -> login | logout | upsertRequest | upsertTraining | replaceState | clearAll
  * PUT  /api/portal  -> same mutations, used when a listing changes status
  *
  * Photos sent as data URLs are stored as their own blobs under portal/images/.
@@ -13,9 +13,17 @@ const crypto = require('crypto');
 const { list, put, get } = require('@vercel/blob');
 
 const STATE_PATH = 'portal/state.json';
+const ACTIVITY_PATH = 'portal/activity-log.json';
+const ATTEMPTS_PATH = 'portal/login-attempts.json';
 const IMAGE_PREFIX = 'portal/images/';
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 const THUMB_LIMIT = 150 * 1024;
+const ACTIVITY_CAP = 20000;
+const TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const LOGIN_WINDOW_MS = 10 * 60 * 1000;
+const LOGIN_MAX_FAILS = 5;
+const BOT_ACTOR_NAME = 'TL - Listing (bot)';
+const CORS_HEADERS = 'Content-Type, Authorization, x-portal-key';
 
 function nowIso() {
   return new Date().toISOString();
@@ -31,7 +39,7 @@ function send(res, status, body) {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', CORS_HEADERS);
   res.end(JSON.stringify(body));
 }
 
@@ -62,6 +70,101 @@ function readBody(req) {
     });
     req.on('error', reject);
   });
+}
+
+function headerValue(req, name) {
+  var headers = req.headers || {};
+  var value = headers[name] || headers[name.toLowerCase()] || '';
+  if (Array.isArray(value)) value = value[0];
+  return String(value || '');
+}
+
+function clientIp(req) {
+  var forwarded = headerValue(req, 'x-forwarded-for');
+  if (forwarded) return forwarded.split(',')[0].trim();
+  var real = headerValue(req, 'x-real-ip');
+  if (real) return real.trim();
+  return (req.socket && req.socket.remoteAddress) || '';
+}
+
+function sha256(value) {
+  return crypto.createHash('sha256').update(String(value), 'utf8').digest();
+}
+
+function timingSafeEqualText(a, b) {
+  return crypto.timingSafeEqual(sha256(a), sha256(b));
+}
+
+function b64urlEncode(value) {
+  var buf = Buffer.isBuffer(value) ? value : Buffer.from(String(value), 'utf8');
+  return buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+function b64urlDecode(value) {
+  var str = String(value || '').replace(/-/g, '+').replace(/_/g, '/');
+  while (str.length % 4) str += '=';
+  return Buffer.from(str, 'base64');
+}
+
+function sessionKey() {
+  return String(process.env.PORTAL_PASSCODE || '') + ':session';
+}
+
+function signToken(name) {
+  var payload = b64urlEncode(JSON.stringify({ name: name, iat: Date.now() }));
+  var sig = crypto.createHmac('sha256', sessionKey()).update(payload).digest();
+  return payload + '.' + b64urlEncode(sig);
+}
+
+function readToken(token) {
+  var raw = String(token || '');
+  var parts = raw.split('.');
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+  var expected = crypto.createHmac('sha256', sessionKey()).update(parts[0]).digest();
+  var given;
+  try { given = b64urlDecode(parts[1]); } catch (e) { return null; }
+  if (given.length !== expected.length) return null;
+  if (!crypto.timingSafeEqual(given, expected)) return null;
+  var parsed;
+  try { parsed = JSON.parse(b64urlDecode(parts[0]).toString('utf8')); } catch (e) { return null; }
+  var name = String(parsed && parsed.name || '').trim();
+  var iat = Number(parsed && parsed.iat);
+  if (name.length < 2 || name.length > 40) return null;
+  if (!isFinite(iat) || iat <= 0) return null;
+  if (Date.now() - iat > TOKEN_TTL_MS) return null;
+  if (iat - Date.now() > 5 * 60 * 1000) return null;
+  return { name: name, iat: iat, kind: 'user' };
+}
+
+function readBearer(req) {
+  var header = headerValue(req, 'authorization');
+  var m = /^Bearer\s+(\S+)$/i.exec(header);
+  return m ? m[1] : '';
+}
+
+function authenticate(req) {
+  var passcode = process.env.PORTAL_PASSCODE;
+  if (passcode) {
+    var token = readBearer(req);
+    if (token) {
+      var session = readToken(token);
+      if (session) return session;
+    }
+  }
+  var botKey = process.env.PORTAL_BOT_KEY;
+  var givenKey = headerValue(req, 'x-portal-key');
+  if (botKey && givenKey && timingSafeEqualText(givenKey, botKey)) {
+    return { name: BOT_ACTOR_NAME, kind: 'bot' };
+  }
+  return null;
+}
+
+function normalizeName(value) {
+  return String(value || '').trim().replace(/\s+/g, ' ');
+}
+
+function validName(name) {
+  return name.length >= 2 && name.length <= 40;
 }
 
 function parseDataUrl(value) {
@@ -111,21 +214,21 @@ async function persistRequestImages(request) {
   return req;
 }
 
-async function findStateBlob() {
-  var listed = await list({ prefix: STATE_PATH });
+async function findBlob(pathname) {
+  var listed = await list({ prefix: pathname });
   var blobs = listed && listed.blobs ? listed.blobs : [];
   for (var i = 0; i < blobs.length; i++) {
-    if (blobs[i].pathname === STATE_PATH) return blobs[i];
+    if (blobs[i].pathname === pathname) return blobs[i];
   }
-  return blobs[0] || null;
+  return blobs[0] && blobs[0].pathname === pathname ? blobs[0] : null;
 }
 
-async function readBlobText(blob) {
+async function readBlobText(blob, fallbackPath) {
   try {
     var res = await fetch(blob.url + (blob.url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
     if (res.ok) return await res.text();
   } catch (e) {}
-  var got = await get(blob.pathname || STATE_PATH, { access: 'public', useCache: false });
+  var got = await get(blob.pathname || fallbackPath, { access: 'public', useCache: false });
   if (!got || !got.stream) throw new Error('Could not read the shared portal data.');
   var reader = got.stream.getReader();
   var chunks = [];
@@ -137,19 +240,43 @@ async function readBlobText(blob) {
   return Buffer.concat(chunks).toString('utf8');
 }
 
-async function loadState() {
-  var blob = await findStateBlob();
-  if (!blob) return { state: emptyState(), etag: null };
-  var text = await readBlobText(blob);
+async function loadJsonBlob(pathname, fallback) {
+  var blob = await findBlob(pathname);
+  if (!blob) return { data: fallback, etag: null };
+  var text = await readBlobText(blob, pathname);
   var parsed;
-  try { parsed = JSON.parse(text); } catch (e) { parsed = {}; }
+  try { parsed = JSON.parse(text); } catch (e) { parsed = fallback; }
+  return { data: parsed, etag: blob.etag || null };
+}
+
+async function saveJsonBlob(pathname, payload, etag) {
+  var options = {
+    access: 'public',
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: 'application/json'
+  };
+  if (etag) options.ifMatch = etag;
+  await put(pathname, JSON.stringify(payload), options);
+  return payload;
+}
+
+function isPreconditionError(err) {
+  var name = err && err.name ? String(err.name) : '';
+  var message = String(err && err.message || '');
+  return name.indexOf('Precondition') >= 0 || message.indexOf('ifMatch') >= 0 || message.indexOf('ETag') >= 0;
+}
+
+async function loadState() {
+  var loaded = await loadJsonBlob(STATE_PATH, emptyState());
+  var parsed = loaded.data && typeof loaded.data === 'object' ? loaded.data : {};
   return {
     state: {
       requests: Array.isArray(parsed.requests) ? parsed.requests.map(normalizeRequest) : [],
       trainingLog: Array.isArray(parsed.trainingLog) ? parsed.trainingLog : (Array.isArray(parsed.training) ? parsed.training : []),
       updatedAt: parsed.updatedAt || nowIso()
     },
-    etag: blob.etag || null
+    etag: loaded.etag
   };
 }
 
@@ -159,15 +286,127 @@ async function saveState(state, etag) {
     trainingLog: state.trainingLog || [],
     updatedAt: nowIso()
   };
-  var options = {
-    access: 'public',
-    addRandomSuffix: false,
-    allowOverwrite: true,
-    contentType: 'application/json'
-  };
-  if (etag) options.ifMatch = etag;
-  await put(STATE_PATH, JSON.stringify(payload), options);
+  await saveJsonBlob(STATE_PATH, payload, etag);
   return payload;
+}
+
+function normalizeActivity(entry) {
+  var row = entry && typeof entry === 'object' ? entry : {};
+  return {
+    id: String(row.id || ''),
+    at: row.at || nowIso(),
+    name: String(row.name || ''),
+    action: String(row.action || ''),
+    requestId: String(row.requestId || ''),
+    store: String(row.store || ''),
+    productTitle: String(row.productTitle || ''),
+    fromStatus: String(row.fromStatus || ''),
+    toStatus: String(row.toStatus || ''),
+    details: String(row.details || ''),
+    ip: String(row.ip || '')
+  };
+}
+
+async function loadActivity() {
+  var loaded = await loadJsonBlob(ACTIVITY_PATH, { entries: [] });
+  var parsed = loaded.data && typeof loaded.data === 'object' ? loaded.data : {};
+  var entries = Array.isArray(parsed.entries) ? parsed.entries : (Array.isArray(parsed) ? parsed : []);
+  return {
+    entries: entries.map(normalizeActivity).filter(function (row) { return row.id; }),
+    etag: loaded.etag
+  };
+}
+
+function newActivityId() {
+  return 'ACT-' + Date.now().toString(36) + '-' + crypto.randomBytes(4).toString('hex');
+}
+
+function makeActivity(fields) {
+  return normalizeActivity(Object.assign({
+    id: newActivityId(),
+    at: nowIso()
+  }, fields || {}));
+}
+
+async function appendActivity(entries) {
+  var incoming = (entries || []).map(normalizeActivity).filter(function (row) { return row.action; });
+  if (!incoming.length) return [];
+  var lastError = null;
+  for (var attempt = 0; attempt < 4; attempt++) {
+    var loaded = await loadActivity();
+    var next = incoming.concat(loaded.entries).slice(0, ACTIVITY_CAP);
+    try {
+      await saveJsonBlob(ACTIVITY_PATH, { entries: next, updatedAt: nowIso() }, loaded.etag);
+      return next;
+    } catch (err) {
+      lastError = err;
+      if (!isPreconditionError(err)) throw err;
+    }
+  }
+  throw lastError || new Error('Could not save the activity log.');
+}
+
+async function loadAttempts() {
+  var loaded = await loadJsonBlob(ATTEMPTS_PATH, { byIp: {} });
+  var parsed = loaded.data && typeof loaded.data === 'object' ? loaded.data : {};
+  return {
+    byIp: parsed.byIp && typeof parsed.byIp === 'object' ? parsed.byIp : {},
+    etag: loaded.etag
+  };
+}
+
+function pruneAttempts(byIp, now) {
+  var next = {};
+  Object.keys(byIp || {}).forEach(function (ip) {
+    var times = Array.isArray(byIp[ip]) ? byIp[ip].map(Number).filter(function (t) { return isFinite(t) && now - t < LOGIN_WINDOW_MS; }) : [];
+    if (times.length) next[ip] = times;
+  });
+  return next;
+}
+
+async function recentFailCount(ip) {
+  var loaded = await loadAttempts();
+  var now = Date.now();
+  var times = Array.isArray(loaded.byIp[ip]) ? loaded.byIp[ip] : [];
+  return times.map(Number).filter(function (t) { return isFinite(t) && now - t < LOGIN_WINDOW_MS; }).length;
+}
+
+async function recordLoginFail(ip) {
+  var lastError = null;
+  for (var attempt = 0; attempt < 4; attempt++) {
+    var loaded = await loadAttempts();
+    var now = Date.now();
+    var byIp = pruneAttempts(loaded.byIp, now);
+    var times = Array.isArray(byIp[ip]) ? byIp[ip].slice() : [];
+    times.push(now);
+    byIp[ip] = times;
+    try {
+      await saveJsonBlob(ATTEMPTS_PATH, { byIp: byIp, updatedAt: nowIso() }, loaded.etag);
+      return times.length;
+    } catch (err) {
+      lastError = err;
+      if (!isPreconditionError(err)) throw err;
+    }
+  }
+  throw lastError || new Error('Could not record the sign-in attempt.');
+}
+
+async function clearLoginFails(ip) {
+  var lastError = null;
+  for (var attempt = 0; attempt < 4; attempt++) {
+    var loaded = await loadAttempts();
+    var byIp = pruneAttempts(loaded.byIp, Date.now());
+    if (!byIp[ip]) return;
+    delete byIp[ip];
+    try {
+      await saveJsonBlob(ATTEMPTS_PATH, { byIp: byIp, updatedAt: nowIso() }, loaded.etag);
+      return;
+    } catch (err) {
+      lastError = err;
+      if (!isPreconditionError(err)) throw err;
+    }
+  }
+  throw lastError || new Error('Could not update sign-in attempts.');
 }
 
 function normalizeRequest(request) {
@@ -179,12 +418,44 @@ function normalizeRequest(request) {
   req.approver = req.approver || '';
   req.approvedAt = req.approvedAt || '';
   req.liveAt = req.liveAt || '';
+  req.requestedBy = req.requestedBy || '';
+  req.remakeBy = req.remakeBy || '';
   return req;
 }
 
 function keepFilled(next, prev, key) {
   if (!prev) return;
   if ((next[key] == null || next[key] === '') && prev[key]) next[key] = prev[key];
+}
+
+function isApprovedStatus(status) {
+  var value = String(status || '');
+  return value === 'Approved' || value === 'Approved → Publishing';
+}
+
+function stampActor(request, previous, actor) {
+  var req = normalizeRequest(request);
+  var name = actor && actor.name ? actor.name : '';
+  if (!previous) {
+    req.requestedBy = name;
+    return req;
+  }
+  req.requestedBy = previous.requestedBy || name;
+  var nextStatus = String(req.status || '');
+  var prevStatus = String(previous.status || '');
+  if (isApprovedStatus(nextStatus) && !isApprovedStatus(prevStatus)) {
+    req.approver = name;
+    if (!req.approvedAt) req.approvedAt = nowIso();
+  } else if (previous.approver) {
+    req.approver = previous.approver;
+  }
+  if (nextStatus === 'Remake Requested' && prevStatus !== 'Remake Requested') {
+    req.remakeBy = name;
+    if (!req.remakeAt) req.remakeAt = nowIso();
+  } else if (previous.remakeBy) {
+    req.remakeBy = previous.remakeBy;
+  }
+  return req;
 }
 
 function mergeById(list, item) {
@@ -202,6 +473,8 @@ function mergeById(list, item) {
       keepFilled(merged, prev, 'approver');
       keepFilled(merged, prev, 'approvedAt');
       keepFilled(merged, prev, 'liveAt');
+      keepFilled(merged, prev, 'requestedBy');
+      keepFilled(merged, prev, 'remakeBy');
       next[i] = merged;
       found = true;
       break;
@@ -240,12 +513,35 @@ function assignTrainingId(state, entry) {
   return item;
 }
 
-async function applyAction(state, body) {
+function findById(list, id) {
+  var key = String(id || '');
+  for (var i = 0; i < (list || []).length; i++) {
+    if (String(list[i].id) === key) return list[i];
+  }
+  return null;
+}
+
+function productTitleOf(request) {
+  if (!request) return '';
+  return String(request.productTitle || request.designName || '');
+}
+
+function requestChanged(before, after) {
+  if (!before || !after) return true;
+  var keys = ['store', 'designName', 'productTitle', 'referenceUrl', 'series', 'price', 'notes', 'priority', 'status', 'draftUrl', 'liveUrl', 'shopifyUrl', 'zopoxoUrl', 'botNotes', 'approver', 'remakeRemarks', 'issueCategory', 'sku', 'podStock'];
+  for (var i = 0; i < keys.length; i++) {
+    if (String(before[keys[i]] == null ? '' : before[keys[i]]) !== String(after[keys[i]] == null ? '' : after[keys[i]])) return true;
+  }
+  return JSON.stringify(before.imageUrls || []) !== JSON.stringify(after.imageUrls || []);
+}
+
+async function applyAction(state, body, actor) {
   var action = body && body.action;
   if (action === 'upsertRequest') {
     if (!body.request || typeof body.request !== 'object') throw new Error('Missing request.');
     var request = assignRequestId(state, body.request);
-    request = normalizeRequest(request);
+    var previous = findById(state.requests, request.id);
+    request = stampActor(request, previous, actor);
     request = await persistRequestImages(request);
     state.requests = mergeById(state.requests, request);
     return state;
@@ -254,6 +550,7 @@ async function applyAction(state, body) {
     var entry = body.entry || body.training;
     if (!entry || typeof entry !== 'object') throw new Error('Missing feedback note.');
     entry = assignTrainingId(state, entry);
+    entry.by = actor && actor.name ? actor.name : (entry.by || '');
     state.trainingLog = mergeById(state.trainingLog, entry);
     return state;
   }
@@ -280,11 +577,6 @@ function requestMap(list) {
     if (row && row.id) map[String(row.id)] = row;
   });
   return map;
-}
-
-function isApprovedStatus(status) {
-  var value = String(status || '');
-  return value === 'Approved' || value === 'Approved → Publishing';
 }
 
 function isWaitingStatus(status) {
@@ -357,28 +649,221 @@ async function deliverWebhooks(previousRequests, nextRequests) {
   }
 }
 
-async function mutate(body) {
+function activityForMutation(body, previousState, saved, actor, ip) {
+  var action = body && body.action;
+  var name = actor && actor.name ? actor.name : '';
+  var entries = [];
+  if (action === 'clearAll') {
+    entries.push(makeActivity({
+      name: name,
+      action: 'Cleared all data',
+      details: 'All requests and feedback notes were cleared.',
+      ip: ip
+    }));
+    return entries;
+  }
+  if (action === 'replaceState') {
+    entries.push(makeActivity({
+      name: name,
+      action: 'Replaced portal data',
+      details: (saved.requests || []).length + ' requests and ' + (saved.trainingLog || []).length + ' feedback notes are now stored.',
+      ip: ip
+    }));
+    return entries;
+  }
+  if (action === 'upsertTraining') {
+    var incoming = body.entry || body.training || {};
+    var savedEntry = findById(saved.trainingLog, incoming.id) || incoming;
+    var previousEntry = findById(previousState.trainingLog, savedEntry.id);
+    entries.push(makeActivity({
+      name: name,
+      action: previousEntry ? 'Updated feedback note' : 'Added feedback note',
+      requestId: savedEntry.requestId || '',
+      store: savedEntry.store || '',
+      productTitle: savedEntry.product || '',
+      details: savedEntry.remarks || savedEntry.status || '',
+      ip: ip
+    }));
+    return entries;
+  }
+  if (action !== 'upsertRequest') return entries;
+
+  var previousMap = requestMap(previousState.requests);
+  var nextMap = requestMap(saved.requests);
+  Object.keys(nextMap).forEach(function (id) {
+    var after = nextMap[id];
+    var before = previousMap[id];
+    if (!before) {
+      entries.push(makeActivity({
+        name: name,
+        action: 'Submitted request',
+        requestId: after.id,
+        store: after.store || '',
+        productTitle: productTitleOf(after),
+        fromStatus: '',
+        toStatus: after.status || '',
+        details: after.notes || '',
+        ip: ip
+      }));
+      return;
+    }
+    var prevStatus = String(before.status || '');
+    var nextStatus = String(after.status || '');
+    if (prevStatus !== nextStatus) {
+      var statusAction = 'Changed status';
+      var details = prevStatus + ' → ' + nextStatus;
+      if (isApprovedStatus(nextStatus)) {
+        statusAction = 'Approved';
+        details = 'Approved by ' + (after.approver || name);
+      } else if (nextStatus === 'Remake Requested') {
+        statusAction = 'Sent back with changes';
+        details = after.remakeRemarks || details;
+      } else if (nextStatus === 'Live') {
+        statusAction = 'Marked live';
+      } else if (nextStatus === 'Draft Ready') {
+        statusAction = 'Draft ready';
+      }
+      entries.push(makeActivity({
+        name: name,
+        action: statusAction,
+        requestId: after.id,
+        store: after.store || '',
+        productTitle: productTitleOf(after),
+        fromStatus: prevStatus,
+        toStatus: nextStatus,
+        details: details,
+        ip: ip
+      }));
+    } else if (requestChanged(before, after)) {
+      entries.push(makeActivity({
+        name: name,
+        action: 'Edited request',
+        requestId: after.id,
+        store: after.store || '',
+        productTitle: productTitleOf(after),
+        fromStatus: prevStatus,
+        toStatus: nextStatus,
+        details: 'Request details were updated.',
+        ip: ip
+      }));
+    }
+  });
+  return entries;
+}
+
+async function mutate(body, actor, ip) {
   var lastError = null;
   for (var attempt = 0; attempt < 4; attempt++) {
     var loaded = await loadState();
-    var previousRequests = loaded.state.requests.slice();
+    var previousState = {
+      requests: loaded.state.requests.slice(),
+      trainingLog: loaded.state.trainingLog.slice(),
+      updatedAt: loaded.state.updatedAt
+    };
     var next = await applyAction({
       requests: loaded.state.requests.slice(),
       trainingLog: loaded.state.trainingLog.slice(),
       updatedAt: loaded.state.updatedAt
-    }, body);
+    }, body, actor);
     try {
       var saved = await saveState(next, loaded.etag);
-      return { saved: saved, previousRequests: previousRequests };
+      var activity = [];
+      try {
+        activity = await appendActivity(activityForMutation(body, previousState, saved, actor, ip));
+      } catch (e) {
+        var current = await loadActivity();
+        activity = current.entries;
+      }
+      return { saved: saved, previousRequests: previousState.requests, activity: activity };
     } catch (err) {
       lastError = err;
-      var name = err && err.name ? String(err.name) : '';
-      if (name.indexOf('Precondition') < 0 && String(err && err.message || '').indexOf('ifMatch') < 0 && String(err && err.message || '').indexOf('ETag') < 0) {
-        throw err;
-      }
+      if (!isPreconditionError(err)) throw err;
     }
   }
   throw lastError || new Error('Could not save because another update landed at the same time. Please try again.');
+}
+
+async function handleLogin(req, res, body, ip) {
+  if (!process.env.PORTAL_PASSCODE) {
+    send(res, 500, { ok: false, error: 'Sign-in is not configured on the server.' });
+    return;
+  }
+  var name = normalizeName(body && body.name);
+  if (!validName(name)) {
+    send(res, 400, { ok: false, error: 'Please enter your name (2–40 characters).' });
+    return;
+  }
+  var fails = 0;
+  try { fails = await recentFailCount(ip); } catch (e) { fails = 0; }
+  if (fails >= LOGIN_MAX_FAILS) {
+    try {
+      await appendActivity([makeActivity({
+        name: name,
+        action: 'Sign-in failed',
+        details: 'Too many tries. Wait 10 minutes.',
+        ip: ip
+      })]);
+    } catch (e) {}
+    send(res, 429, { ok: false, error: 'Too many tries. Wait 10 minutes.' });
+    return;
+  }
+  var passcode = String(body && body.passcode != null ? body.passcode : '');
+  var ok = timingSafeEqualText(passcode, process.env.PORTAL_PASSCODE);
+  if (!ok) {
+    try { await recordLoginFail(ip); } catch (e) {}
+    try {
+      await appendActivity([makeActivity({
+        name: name,
+        action: 'Sign-in failed',
+        details: 'The passcode was not accepted.',
+        ip: ip
+      })]);
+    } catch (e) {}
+    send(res, 401, { ok: false, error: "That passcode isn't right. Try again." });
+    return;
+  }
+  try { await clearLoginFails(ip); } catch (e) {}
+  var token = signToken(name);
+  var activity = [];
+  try {
+    activity = await appendActivity([makeActivity({
+      name: name,
+      action: 'Signed in',
+      details: 'Signed in to the portal.',
+      ip: ip
+    })]);
+  } catch (e) {}
+  send(res, 200, { ok: true, name: name, token: token, activity: activity });
+}
+
+async function handleLogout(res, actor, ip) {
+  var activity = [];
+  try {
+    activity = await appendActivity([makeActivity({
+      name: actor.name,
+      action: 'Signed out',
+      details: 'Signed out of the portal.',
+      ip: ip
+    })]);
+  } catch (e) {}
+  send(res, 200, { ok: true, activity: activity });
+}
+
+async function portalPayload() {
+  var loaded = await loadState();
+  var activity = [];
+  try {
+    activity = (await loadActivity()).entries;
+  } catch (e) {
+    activity = [];
+  }
+  return {
+    ok: true,
+    requests: loaded.state.requests,
+    trainingLog: loaded.state.trainingLog,
+    updatedAt: loaded.state.updatedAt,
+    activity: activity
+  };
 }
 
 module.exports = async function handler(req, res) {
@@ -387,24 +872,32 @@ module.exports = async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store, max-age=0');
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Allow-Headers', CORS_HEADERS);
     res.end();
     return;
   }
+  var ip = clientIp(req);
   try {
-    if (req.method === 'GET') {
-      var loaded = await loadState();
-      send(res, 200, {
-        ok: true,
-        requests: loaded.state.requests,
-        trainingLog: loaded.state.trainingLog,
-        updatedAt: loaded.state.updatedAt
-      });
-      return;
-    }
     if (req.method === 'POST' || req.method === 'PUT') {
       var body = await readBody(req);
-      var result = await mutate(body || {});
+      if (body && body.action === 'login') {
+        await handleLogin(req, res, body, ip);
+        return;
+      }
+      var actor = authenticate(req);
+      if (!actor) {
+        send(res, 401, { ok: false, error: 'Please sign in.' });
+        return;
+      }
+      if (body && body.action === 'logout') {
+        await handleLogout(res, actor, ip);
+        return;
+      }
+      if (body && body.action === 'activity') {
+        send(res, 200, await portalPayload());
+        return;
+      }
+      var result = await mutate(body || {}, actor, ip);
       var saved = result.saved;
       try {
         await deliverWebhooks(result.previousRequests, saved.requests);
@@ -413,8 +906,17 @@ module.exports = async function handler(req, res) {
         ok: true,
         requests: saved.requests,
         trainingLog: saved.trainingLog,
-        updatedAt: saved.updatedAt
+        updatedAt: saved.updatedAt,
+        activity: result.activity
       });
+      return;
+    }
+    if (req.method === 'GET') {
+      if (!authenticate(req)) {
+        send(res, 401, { ok: false, error: 'Please sign in.' });
+        return;
+      }
+      send(res, 200, await portalPayload());
       return;
     }
     send(res, 405, { ok: false, error: 'Use GET, POST, or PUT.' });

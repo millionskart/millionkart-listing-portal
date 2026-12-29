@@ -1,13 +1,15 @@
-# Millionkart Listing Portal
+# Millions Listing Portal
 
-Simple shared listing-request portal for Millionkart.
+Simple shared listing-request portal.
 
 ## What it does
 
-- Anyone can submit a product request with 3 required items: website, photo, and a similar product link. Name, price, series, models, colours, and notes are optional.
+- Anyone on the team signs in with their name and the shared passcode.
+- After sign-in, they can submit a product request with 3 required items: website, photo, and a similar product link. Price, series, models, colours, and notes are optional.
 - The live site keeps one shared list for every device.
-- Reviewers use **Approve & Make Live** or **Send Back With Changes**.
+- Reviewers use **Approve & Make Live** or **Send Back With Changes**. The signed-in name is saved as Asked by, Approved by, or Remake by.
 - Change notes are kept in **Past Feedback** so the same mistake is not repeated.
+- Every sign-in, request, approval, and status change is stored in the **Activity** tab.
 
 ## Websites
 
@@ -23,9 +25,13 @@ Simple shared listing-request portal for Millionkart.
 
 ## Live hosting
 
-The Vercel project uses the Blob store `millionkart-listing-portal-data`. The environment variable `BLOB_READ_WRITE_TOKEN` must stay set on Vercel. Do not put that token in this repository.
+The Vercel project uses the Blob store `millionkart-listing-portal-data`. These environment variables must stay set on Vercel. Do not put their values in this repository.
 
-If the page is opened as a local `file://` copy, it falls back to this browser only.
+- `BLOB_READ_WRITE_TOKEN` — shared portal storage
+- `PORTAL_PASSCODE` — team sign-in passcode
+- `PORTAL_BOT_KEY` — key for TL - Listing bot routines (`x-portal-key` header)
+
+If the page is opened as a local `file://` copy, sign-in cannot reach the live API.
 
 ## Security
 
