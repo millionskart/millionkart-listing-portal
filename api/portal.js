@@ -10,11 +10,12 @@
  */
 
 const crypto = require('crypto');
-const { list, put, get } = require('@vercel/blob');
+const { list, put, get, del } = require('@vercel/blob');
 
-const STATE_PATH = 'portal/state.json';
-const ACTIVITY_PATH = 'portal/activity-log.json';
-const ATTEMPTS_PATH = 'portal/login-attempts.json';
+/* Data files. The Blob store is public, so each file is stored under an unguessable name (see secretPath). */
+const STATE_FILE = 'portal/state';
+const ACTIVITY_FILE = 'portal/activity-log';
+const ATTEMPTS_FILE = 'portal/login-attempts';
 const IMAGE_PREFIX = 'portal/images/';
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 const THUMB_LIMIT = 150 * 1024;
@@ -214,13 +215,27 @@ async function persistRequestImages(request) {
   return req;
 }
 
-async function findBlob(pathname) {
-  var listed = await list({ prefix: pathname });
+function secretPath(file) {
+  var secret = process.env.BLOB_READ_WRITE_TOKEN || process.env.PORTAL_BOT_KEY || '';
+  if (!secret) return file + '.json';
+  return file + '-' + crypto.createHmac('sha256', secret).update(file).digest('hex').slice(0, 40) + '.json';
+}
+
+/* Finds a data file by its pattern, so it is still found if the secret behind its name is ever changed. */
+async function findFiles(file) {
+  var listed = await list({ prefix: file });
   var blobs = listed && listed.blobs ? listed.blobs : [];
-  for (var i = 0; i < blobs.length; i++) {
-    if (blobs[i].pathname === pathname) return blobs[i];
-  }
-  return blobs[0] && blobs[0].pathname === pathname ? blobs[0] : null;
+  var wanted = secretPath(file);
+  var secretName = /^-[0-9a-f]{40}\.json$/;
+  var current = null;
+  var legacy = null;
+  blobs.forEach(function (blob) {
+    if (blob.pathname === file + '.json') { legacy = blob; return; }
+    if (!secretName.test(blob.pathname.slice(file.length))) return;
+    if (!current || blob.pathname === wanted || (current.pathname !== wanted && new Date(blob.uploadedAt) > new Date(current.uploadedAt))) current = blob;
+  });
+  if (wanted === file + '.json') { current = current || legacy; legacy = null; }
+  return { current: current, legacy: legacy };
 }
 
 async function readBlobText(blob, fallbackPath) {
@@ -240,35 +255,108 @@ async function readBlobText(blob, fallbackPath) {
   return Buffer.concat(chunks).toString('utf8');
 }
 
-async function loadJsonBlob(pathname, fallback) {
-  var blob = await findBlob(pathname);
-  if (!blob) return { data: fallback, etag: null };
-  var text = await readBlobText(blob, pathname);
-  var parsed;
-  try { parsed = JSON.parse(text); } catch (e) { parsed = fallback; }
-  return { data: parsed, etag: blob.etag || null };
+async function readJson(blob) {
+  var text = await readBlobText(blob, blob.pathname);
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    /* Never treat an unreadable file as empty: the next save would then wipe the real list. */
+    throw new Error('Could not read the shared portal data. Nothing was changed. Please try again.');
+  }
 }
 
-async function saveJsonBlob(pathname, payload, etag) {
+/* Moves a data file from its old, guessable name. The old file is deleted only after the new copy is confirmed. */
+async function moveLegacyFile(file, found, addMissing) {
+  var old = await readJson(found.legacy);
+  if (!found.current) {
+    var text = JSON.stringify(old);
+    await put(secretPath(file), text, { access: 'public', addRandomSuffix: false, allowOverwrite: false, contentType: 'application/json' });
+    var copy = (await findFiles(file)).current;
+    if (!copy || JSON.stringify(await readJson(copy)) !== text) throw new Error('Could not confirm the copied portal data.');
+  } else if (addMissing) {
+    var merged = addMissing(await readJson(found.current), old);
+    if (merged) {
+      await saveJsonBlob({ pathname: found.current.pathname, etag: found.current.etag, exists: true }, merged);
+      var saved = (await findFiles(file)).current;
+      if (!saved || addMissing(await readJson(saved), old)) throw new Error('Could not confirm the merged portal data.');
+    }
+  }
+  await del(found.legacy.url, found.legacy.etag ? { ifMatch: found.legacy.etag } : undefined);
+}
+
+async function loadJsonBlob(file, fallback, addMissing) {
+  var found = await findFiles(file);
+  for (var attempt = 0; found.legacy && attempt < 2; attempt++) {
+    try {
+      await moveLegacyFile(file, found, addMissing);
+    } catch (e) {
+      console.error('Could not move ' + file + ' yet: ' + (e && e.message ? e.message : e));
+    }
+    found = await findFiles(file);
+  }
+  var blob = found.current || found.legacy;
+  if (!blob) return { data: fallback, file: { pathname: secretPath(file), etag: null, exists: false } };
+  return { data: await readJson(blob), file: { pathname: blob.pathname, etag: blob.etag || null, exists: true } };
+}
+
+async function saveJsonBlob(target, payload) {
   var options = {
     access: 'public',
     addRandomSuffix: false,
-    allowOverwrite: true,
+    allowOverwrite: target.exists,
     contentType: 'application/json'
   };
-  if (etag) options.ifMatch = etag;
-  await put(pathname, JSON.stringify(payload), options);
+  if (target.etag) options.ifMatch = target.etag;
+  await put(target.pathname, JSON.stringify(payload), options);
   return payload;
 }
 
 function isPreconditionError(err) {
   var name = err && err.name ? String(err.name) : '';
   var message = String(err && err.message || '');
-  return name.indexOf('Precondition') >= 0 || message.indexOf('ifMatch') >= 0 || message.indexOf('ETag') >= 0;
+  return name.indexOf('Precondition') >= 0 || message.indexOf('ifMatch') >= 0 || message.indexOf('ETag') >= 0 || message.indexOf('already exists') >= 0;
+}
+
+function addMissingRows(current, old, idPrefix, pad, stamp) {
+  var added = false;
+  (Array.isArray(old) ? old : []).forEach(function (row) {
+    if (!row || !row.id) return;
+    for (var i = 0; i < current.length; i++) {
+      var r = current[i];
+      if (!r || String(r[stamp] || '') !== String(row[stamp] || '')) continue;
+      if (r.id !== row.id && !(row[stamp] && r.store === row.store)) continue;
+      /* Same record in both files: keep the newer version of it. */
+      if (String(row.updatedAt || '') > String(r.updatedAt || '')) {
+        current[i] = Object.assign({}, row, { id: r.id });
+        added = true;
+      }
+      return;
+    }
+    var same = findById(current, row.id);
+    current.push(same ? Object.assign({}, row, { id: nextId(current, idPrefix, pad) }) : row);
+    added = true;
+  });
+  return added;
+}
+
+function addMissingState(current, old) {
+  current.requests = Array.isArray(current.requests) ? current.requests : [];
+  current.trainingLog = Array.isArray(current.trainingLog) ? current.trainingLog : [];
+  var requests = addMissingRows(current.requests, old && old.requests, 'REQ-', 0, 'createdAt');
+  var notes = addMissingRows(current.trainingLog, old && old.trainingLog, 'TRN-', 3, 'at');
+  return requests || notes ? current : null;
+}
+
+function addMissingActivity(current, old) {
+  var entries = Array.isArray(current.entries) ? current.entries : [];
+  var missing = (old && Array.isArray(old.entries) ? old.entries : []).filter(function (row) { return row && row.id && !findById(entries, row.id); });
+  if (!missing.length) return null;
+  current.entries = entries.concat(missing).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); }).slice(0, ACTIVITY_CAP);
+  return current;
 }
 
 async function loadState() {
-  var loaded = await loadJsonBlob(STATE_PATH, emptyState());
+  var loaded = await loadJsonBlob(STATE_FILE, emptyState(), addMissingState);
   var parsed = loaded.data && typeof loaded.data === 'object' ? loaded.data : {};
   return {
     state: {
@@ -276,17 +364,17 @@ async function loadState() {
       trainingLog: Array.isArray(parsed.trainingLog) ? parsed.trainingLog : (Array.isArray(parsed.training) ? parsed.training : []),
       updatedAt: parsed.updatedAt || nowIso()
     },
-    etag: loaded.etag
+    file: loaded.file
   };
 }
 
-async function saveState(state, etag) {
+async function saveState(state, file) {
   var payload = {
     requests: state.requests || [],
     trainingLog: state.trainingLog || [],
     updatedAt: nowIso()
   };
-  await saveJsonBlob(STATE_PATH, payload, etag);
+  await saveJsonBlob(file, payload);
   return payload;
 }
 
@@ -308,12 +396,12 @@ function normalizeActivity(entry) {
 }
 
 async function loadActivity() {
-  var loaded = await loadJsonBlob(ACTIVITY_PATH, { entries: [] });
+  var loaded = await loadJsonBlob(ACTIVITY_FILE, { entries: [] }, addMissingActivity);
   var parsed = loaded.data && typeof loaded.data === 'object' ? loaded.data : {};
   var entries = Array.isArray(parsed.entries) ? parsed.entries : (Array.isArray(parsed) ? parsed : []);
   return {
     entries: entries.map(normalizeActivity).filter(function (row) { return row.id; }),
-    etag: loaded.etag
+    file: loaded.file
   };
 }
 
@@ -336,7 +424,7 @@ async function appendActivity(entries) {
     var loaded = await loadActivity();
     var next = incoming.concat(loaded.entries).slice(0, ACTIVITY_CAP);
     try {
-      await saveJsonBlob(ACTIVITY_PATH, { entries: next, updatedAt: nowIso() }, loaded.etag);
+      await saveJsonBlob(loaded.file, { entries: next, updatedAt: nowIso() });
       return next;
     } catch (err) {
       lastError = err;
@@ -347,11 +435,11 @@ async function appendActivity(entries) {
 }
 
 async function loadAttempts() {
-  var loaded = await loadJsonBlob(ATTEMPTS_PATH, { byIp: {} });
+  var loaded = await loadJsonBlob(ATTEMPTS_FILE, { byIp: {} });
   var parsed = loaded.data && typeof loaded.data === 'object' ? loaded.data : {};
   return {
     byIp: parsed.byIp && typeof parsed.byIp === 'object' ? parsed.byIp : {},
-    etag: loaded.etag
+    file: loaded.file
   };
 }
 
@@ -381,7 +469,7 @@ async function recordLoginFail(ip) {
     times.push(now);
     byIp[ip] = times;
     try {
-      await saveJsonBlob(ATTEMPTS_PATH, { byIp: byIp, updatedAt: nowIso() }, loaded.etag);
+      await saveJsonBlob(loaded.file, { byIp: byIp, updatedAt: nowIso() });
       return times.length;
     } catch (err) {
       lastError = err;
@@ -399,7 +487,7 @@ async function clearLoginFails(ip) {
     if (!byIp[ip]) return;
     delete byIp[ip];
     try {
-      await saveJsonBlob(ATTEMPTS_PATH, { byIp: byIp, updatedAt: nowIso() }, loaded.etag);
+      await saveJsonBlob(loaded.file, { byIp: byIp, updatedAt: nowIso() });
       return;
     } catch (err) {
       lastError = err;
@@ -514,8 +602,21 @@ function assignRequestId(state, request) {
   return req;
 }
 
+/* The portal sends a request again when the first reply never arrived. Do not store it twice. */
+function alreadySubmitted(state, request, actor) {
+  if (!request.createdAt || request.updatedAt !== request.createdAt || request.status !== 'Pending') return false;
+  return (state.requests || []).some(function (r) {
+    return r.createdAt === request.createdAt && r.requestedBy === (actor && actor.name) && r.store === request.store;
+  });
+}
+
 function assignTrainingId(state, entry) {
   var item = Object.assign({}, entry || {});
+  var repeat = (state.trainingLog || []).filter(function (t) { return item.at && t.at === item.at && t.requestId === item.requestId; })[0];
+  if (repeat) {
+    item.id = repeat.id;
+    return item;
+  }
   var existing = (state.trainingLog || []).filter(function (t) { return String(t.id) === String(item.id); })[0];
   if (!item.id || (existing && String(existing.at || '') !== String(item.at || ''))) {
     item.id = nextId(state.trainingLog, 'TRN-', 3);
@@ -549,6 +650,7 @@ async function applyAction(state, body, actor) {
   var action = body && body.action;
   if (action === 'upsertRequest') {
     if (!body.request || typeof body.request !== 'object') throw new Error('Missing request.');
+    if (alreadySubmitted(state, body.request, actor)) return state;
     var request = assignRequestId(state, body.request);
     var previous = findById(state.requests, request.id);
     request = stampActor(request, previous, actor);
@@ -776,13 +878,14 @@ async function mutate(body, actor, ip) {
       updatedAt: loaded.state.updatedAt
     }, body, actor);
     try {
-      var saved = await saveState(next, loaded.etag);
+      var saved = await saveState(next, loaded.file);
       var activity = [];
       try {
-        activity = await appendActivity(activityForMutation(body, previousState, saved, actor, ip));
+        var log = activityForMutation(body, previousState, saved, actor, ip);
+        activity = log.length ? await appendActivity(log) : undefined;
       } catch (e) {
-        var current = await loadActivity();
-        activity = current.entries;
+        /* The request itself is saved, so a log problem must not report it as failed. */
+        try { activity = (await loadActivity()).entries; } catch (err) { activity = undefined; }
       }
       return { saved: saved, previousRequests: previousState.requests, activity: activity };
     } catch (err) {
@@ -859,8 +962,15 @@ async function handleLogout(res, actor, ip) {
   send(res, 200, { ok: true, activity: activity });
 }
 
+var attemptsChecked = false;
+
 async function portalPayload() {
   var loaded = await loadState();
+  if (!attemptsChecked) {
+    /* Once per server start: makes sure this file has its secret name too, without waiting for the next sign-in. */
+    attemptsChecked = true;
+    try { await loadAttempts(); } catch (e) {}
+  }
   var activity = [];
   try {
     activity = (await loadActivity()).entries;

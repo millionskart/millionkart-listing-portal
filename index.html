@@ -140,6 +140,8 @@ main{max-width:1120px;margin:0 auto;padding:40px 32px 64px}
 .link-pill.off{color:var(--text-3);background:transparent;box-shadow:inset 0 0 0 1px var(--hairline-2);cursor:default}
 .notes,.remark,.approval-note{margin-top:12px;font-size:13px;border-radius:12px;padding:10px 14px;line-height:1.45}
 .notes{color:var(--text-2);background:var(--fill)}
+.unsent{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.unsent span{flex:1 1 240px}
 .remark{background:var(--orange-bg);color:#8a3400;box-shadow:inset 0 0 0 1px var(--orange-border)}
 .remark b{color:var(--orange)}
 .approval-note{background:var(--green-bg);color:#155f34}
@@ -1031,7 +1033,7 @@ body.signed-in #signinScreen{display:none}
   ];
 
   /* ===================== State ===================== */
-  var state = { requests: [], training: [], activity: [], webAppUrl: '', connected: false, connError: '', live: false, search: '', store: '', series: '', status: '', aSearch: '', aStore: '', aSeries: '', aStatus: '', liveSearch: '', liveStore: '', liveSeries: '', activitySearch: '', activityName: '', activityAction: '', uploads: [], activeId: null, session: null, portalReady: false, selectedBrands: [], selectedModels: [], modelSearch: '', openModels: {} };
+  var state = { outbox: {}, requests: [], training: [], activity: [], webAppUrl: '', connected: false, connError: '', live: false, search: '', store: '', series: '', status: '', aSearch: '', aStore: '', aSeries: '', aStatus: '', liveSearch: '', liveStore: '', liveSeries: '', activitySearch: '', activityName: '', activityAction: '', uploads: [], activeId: null, session: null, portalReady: false, selectedBrands: [], selectedModels: [], modelSearch: '', openModels: {} };
 
   /* ===================== Helpers ===================== */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -1168,6 +1170,22 @@ body.signed-in #signinScreen{display:none}
       return true;
     }
   }
+  function unsentFor(r) {
+    return outboxMine().filter(function (e) { return e.kind !== 'note' && e.item.id === r.id && e.item.createdAt === r.createdAt; })[0] || null;
+  }
+  function isSendingNow(e) { return !e.tries || state.sendingKey === e.key; }
+  function cardPill(r) {
+    var e = unsentFor(r);
+    if (!e) return statusPill(r.status);
+    return isSendingNow(e) ? '<span class="pill st-pending">Sending…</span>' : '<span class="pill st-remake">Not sent yet</span>';
+  }
+  function unsentMarkup(r) {
+    var e = unsentFor(r);
+    if (!e || isSendingNow(e)) return '';
+    return '<div class="remark unsent"><span><b>Not sent yet.</b> ' + (e.error ? esc(e.error) + ' ' : '') + 'It is safe on this device and we keep trying.</span>' +
+      '<button type="button" class="link-pill" data-action="send-now" data-id="' + esc(r.id) + '">Send now</button>' +
+      '<button type="button" class="link-pill" data-action="discard-unsent" data-id="' + esc(r.id) + '">' + (e.kind === 'new' ? 'Delete' : 'Undo') + '</button></div>';
+  }
   function firstDisplayableImage(r) {
     var list = [];
     if (r && r.thumbnail) list.push(r.thumbnail);
@@ -1245,12 +1263,11 @@ body.signed-in #signinScreen{display:none}
     }
     state.webAppUrl = '';
   }
-  /* Photos still being uploaded are too big for browser storage, so only their thumbnail is kept there. */
-  function withoutPendingPhotos(r) {
-    var urls = (r.imageUrls || []).filter(function (u) { return !/^data:/i.test(u); });
-    return urls.length === (r.imageUrls || []).length ? r : Object.assign({}, r, { imageUrls: urls });
+  function saveLocal() {
+    /* On the live portal this copy holds only what the server confirmed (see applyRemote). Unsent changes live in the outbox. */
+    if (state.live) return;
+    lsSet(LS_REQUESTS, state.requests); lsSet(LS_TRAINING, state.training);
   }
-  function saveLocal() { lsSet(LS_REQUESTS, state.requests.map(withoutPendingPhotos)); lsSet(LS_TRAINING, state.training); }
   function emptyState(title, detail, cta) {
     return '<div class="empty"><h3>' + title + '</h3>' + (detail ? '<p>' + detail + '</p>' : '') + (cta || '') + '</div>';
   }
@@ -1377,7 +1394,7 @@ body.signed-in #signinScreen{display:none}
     h += '<div style="min-width:0">';
     h += '<div class="req-head">' + storeBadge(r.store) +
       (r.priority && r.priority !== 'Normal' ? '<span class="badge prio-' + r.priority.toLowerCase() + '">' + esc(r.priority) + '</span>' : '') +
-      '<span style="margin-left:auto">' + statusPill(r.status) + '</span></div>';
+      '<span style="margin-left:auto">' + cardPill(r) + '</span></div>';
     h += '<h3 class="req-title">' + titleHtml + '</h3>';
     h += '<div class="simple-meta">';
     h += '<div>Asked by <b>' + esc(r.requestedBy || '—') + '</b></div>';
@@ -1392,6 +1409,7 @@ body.signed-in #signinScreen{display:none}
       (r.zopoxoUrl ? linkPill(r.zopoxoUrl, 'Zopoxo') : '') +
       (r.shopifyUrl ? linkPill(r.shopifyUrl, 'Shopify') : '') +
       (imgs.length ? '<button type="button" class="link-pill" data-action="images" data-id="' + esc(r.id) + '">View photo' + (imgs.length === 1 ? '' : 's') + '</button>' : '') + '</div>';
+    h += unsentMarkup(r);
     if (r.notes) h += '<div class="notes"><b>Note:</b> ' + esc(r.notes) + '</div>';
     if (r.status === 'Remake Requested' && r.remakeRemarks) h += '<div class="remark"><b>Please fix:</b> ' + esc(r.remakeRemarks) + '</div>';
     if (track && r.status === 'Live') {
@@ -1478,7 +1496,7 @@ body.signed-in #signinScreen{display:none}
     h += thumbMarkup(r, imgs);
     h += '<div style="min-width:0">';
     h += '<div class="req-head">' + storeBadge(r.store) +
-      '<span style="margin-left:auto">' + statusPill(r.status) + '</span></div>';
+      '<span style="margin-left:auto">' + cardPill(r) + '</span></div>';
     h += '<h3 class="req-title">' + titleHtml + '</h3>';
     h += '<div class="simple-meta">';
     h += '<div>Asked by <b>' + esc(r.requestedBy || '—') + '</b></div>';
@@ -1491,6 +1509,7 @@ body.signed-in #signinScreen{display:none}
       (r.zopoxoUrl ? linkPill(r.zopoxoUrl, 'Zopoxo') : '') +
       linkPill(r.referenceUrl, 'Similar product') +
       (imgs.length ? '<button type="button" class="link-pill" data-action="images" data-id="' + esc(r.id) + '">View photo' + (imgs.length === 1 ? '' : 's') + '</button>' : '') + '</div>';
+    h += unsentMarkup(r);
     h += '</div></div></article>';
     return h;
   }
@@ -1692,17 +1711,19 @@ body.signed-in #signinScreen{display:none}
     var r = findReq(state.activeId); if (!r) return;
     var name = signedInName();
     if (!name) { toast('Please sign in first.', 'warn'); return; }
+    var before = r.updatedAt;
     r.approver = name; r.approvedAt = nowIso(); r.status = 'Approved → Publishing'; r.updatedAt = nowIso();
     saveLocal(); closeModal('approveOverlay'); renderAll();
     toast('Approved. Publishing starts immediately.', 'ok');
-    pushRequest(r);
+    pushEdit(r, before, 'approvedAt');
   }
   function markLive(id) {
     var r = findReq(id); if (!r) return;
+    var before = r.updatedAt;
     r.status = 'Live'; r.liveAt = nowIso(); r.updatedAt = nowIso();
     saveLocal(); renderAll();
     toast('Marked as Live.', 'ok');
-    pushRequest(r);
+    pushEdit(r, before, 'liveAt');
   }
   function openRemake(id) {
     var r = findReq(id); if (!r) return;
@@ -1724,13 +1745,14 @@ body.signed-in #signinScreen{display:none}
     var by = signedInName();
     var cat = $('#remakeCategory').value;
     var t = nowIso();
+    var before = r.updatedAt;
     r.status = 'Remake Requested'; r.remakeRemarks = remarks; r.issueCategory = cat; r.remakeBy = by; r.remakeAt = t;
     r.remakeCount = Number(r.remakeCount || 0) + 1; r.updatedAt = t;
     var log = { id: nextTrainingId(), at: t, updatedAt: t, requestId: r.id, store: r.store, product: displayName(r) || '(name pending)', category: cat, remarks: remarks, by: by, status: 'Queued for Bot Training', sample: false };
     state.training.push(log);
     saveLocal(); closeModal('remakeOverlay'); renderAll();
     toast('Sent back. It is now in All Requests as Needs Fix.', 'ok');
-    pushRequest(r); pushTraining(log);
+    pushEdit(r, before, 'remakeAt'); pushTraining(log);
   }
   function openRubric(id) {
     var r = findReq(id); if (!r) return;
@@ -2307,16 +2329,16 @@ body.signed-in #signinScreen{display:none}
     lsSet(LS_LAST_STORE, store);
     state.requests.push(r);
     saveLocal();
+    pushNewRequest(r);
     resetForm();
     state.search = ''; state.store = ''; state.series = ''; state.status = '';
     $('#searchInput').value = ''; $('#storeFilter').value = ''; $('#seriesFilter').value = ''; $('#statusFilter').value = '';
     syncAllSeriesFilters();
     renderAll();
     showView('requests');
-    toast('Request submitted. We will create the listing for you.', 'ok');
+    toast(state.live ? 'Sending your request…' : 'Request saved.', 'ok');
     var card = $('.req[data-id="' + r.id + '"]'); if (card) { card.style.boxShadow = '0 0 0 4px rgba(0,113,227,.22)'; setTimeout(function () { card.style.boxShadow = ''; }, 2500); }
     state.submitting = false;
-    pushRequest(r);
   }
 
   /* ===================== Export ===================== */
@@ -2361,7 +2383,11 @@ body.signed-in #signinScreen{display:none}
         err.status = 401;
         throw err;
       }
-      if (!j) throw new Error('The portal did not return data.');
+      if (!j) {
+        var bad = new Error('The portal did not return data.');
+        bad.status = res.status;
+        throw bad;
+      }
       if (j.ok === false) {
         var fail = new Error(j.error || 'The portal could not save this change.');
         fail.status = res.status;
@@ -2370,11 +2396,18 @@ body.signed-in #signinScreen{display:none}
       return j;
     });
   }
+  /* A weak connection can leave a request hanging forever, so give up after a while and try again later. */
+  function apiFetch(url, options, maxMs) {
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, maxMs);
+    options.signal = ctl.signal;
+    return fetch(url, options).then(parseJson).finally(function () { clearTimeout(timer); });
+  }
   function apiGet() {
-    return fetch('/api/portal?_=' + Date.now(), { method: 'GET', cache: 'no-store', headers: authHeaders() }).then(parseJson);
+    return apiFetch('/api/portal?_=' + Date.now(), { method: 'GET', cache: 'no-store', headers: authHeaders() }, 30 * 1000);
   }
   function apiPost(payload) {
-    return fetch('/api/portal', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(payload) }).then(parseJson);
+    return apiFetch('/api/portal', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(payload) }, 150 * 1000);
   }
   function applyRemote(j) {
     state.requests = (j.requests || []).map(normalizeRequest);
@@ -2383,23 +2416,27 @@ body.signed-in #signinScreen{display:none}
     state.connected = true;
     state.connError = '';
     lsSet(LS_LASTSYNC, j.updatedAt || nowIso());
-    saveLocal();
+    lsSet(LS_REQUESTS, state.requests);
+    lsSet(LS_TRAINING, state.training);
+    addUnsentToLists(true);
     renderAll();
   }
   function syncError(err) {
     state.connError = (err && err.message) ? err.message : 'Network error.';
-    if (/Failed to fetch|NetworkError|Load failed/i.test(state.connError)) state.connError = 'Network error. Please refresh and try again.';
+    if (/Failed to fetch|NetworkError|Load failed|abort/i.test(state.connError)) state.connError = 'Network error. Please refresh and try again.';
     renderConn();
   }
   function syncNow(silent) {
     if (!state.live) return Promise.resolve();
-    /* A refresh now would hide the request that is still uploading. Its reply brings the fresh list anyway. */
     if (state.sending) {
-      if (!silent) toast('Still sending your last request. The list will refresh after that.', 'warn');
+      if (!silent) toast('Still sending. The list will refresh after that.', 'warn');
       return Promise.resolve();
     }
     if (!silent) toast('Refreshing the shared list…', 'ok');
+    var sends = state.sends || 0;
     return apiGet().then(function (j) {
+      /* Something was sent while this list was loading, so this list is already out of date. */
+      if (sends !== (state.sends || 0)) return;
       applyRemote(j);
       if (!silent) toast('List refreshed.', 'ok');
     }).catch(function (e) {
@@ -2409,24 +2446,183 @@ body.signed-in #signinScreen{display:none}
       if (!silent) toast('Could not refresh the shared list.', 'err');
     });
   }
-  function pushRequest(r) {
-    if (!state.live) return Promise.resolve();
-    state.sending = (state.sending || 0) + 1;
-    return apiPost({ action: 'upsertRequest', request: r }).then(function (j) {
-      applyRemote(j);
-    }).catch(function (e) {
-      if (e && e.status === 401) { forceSignIn(e.message); return; }
-      syncError(e);
-      toast('Saved on this screen, but the shared list did not update. Please tap Refresh.', 'warn');
-    }).then(function () { state.sending -= 1; });
+
+  /* ===================== Outbox: nothing is lost when sending fails =====================
+     Every change waits here until the server confirms it. A copy is kept on this device
+     (IndexedDB, because photos are too big for localStorage), so it survives a reload.
+     kind: 'new' = new request, 'edit' = approve / live / send back, 'note' = feedback note */
+  function outboxStore(mode, run) {
+    return new Promise(function (resolve, reject) {
+      var open = indexedDB.open('mk_listing_portal_outbox', 1);
+      open.onupgradeneeded = function () { open.result.createObjectStore('items', { keyPath: 'key' }); };
+      open.onerror = function () { reject(open.error); };
+      open.onsuccess = function () {
+        var db = open.result, tx = db.transaction('items', mode), req = run(tx.objectStore('items'));
+        tx.oncomplete = function () { db.close(); resolve(req.result); };
+        tx.onerror = tx.onabort = function () { db.close(); reject(tx.error); };
+      };
+    });
+  }
+  function outboxMine() {
+    var name = signedInName();
+    return Object.keys(state.outbox).map(function (k) { return state.outbox[k]; })
+      .filter(function (e) { return e.name === name; })
+      .sort(function (a, b) { return a.at - b.at; });
+  }
+  function outboxAdd(entry) {
+    entry.name = signedInName();
+    entry.at = Date.now();
+    state.outbox[entry.key] = entry;
+    outboxStore('readwrite', function (s) { return s.put(entry); }).then(function () { entry.stored = true; }).catch(function () { /* still kept in memory */ });
+  }
+  function outboxRemove(entry) {
+    if (state.outbox[entry.key] !== entry) return;
+    delete state.outbox[entry.key];
+    outboxStore('readwrite', function (s) { return s.delete(entry.key); }).catch(function () {});
+  }
+  function outboxLoad() {
+    return outboxStore('readonly', function (s) { return s.getAll(); }).then(function (rows) {
+      (rows || []).forEach(function (e) {
+        if (state.outbox[e.key]) return;
+        /* It may have arrived just before the page closed, so look at the shared list before sending again. */
+        e.stored = true; e.check = true; e.tries = 0; e.nextAt = 0; e.error = '';
+        state.outbox[e.key] = e;
+      });
+    }).catch(function () {});
+  }
+  function pushNewRequest(r) {
+    if (!state.live) return;
+    outboxAdd({ kind: 'new', key: 'new:' + r.createdAt, item: r });
+    flushOutbox();
+  }
+  function pushEdit(r, before, stamp) {
+    if (!state.live) return;
+    var key = 'edit:' + r.id, earlier = state.outbox[key];
+    var bases = earlier && earlier.name === signedInName() ? earlier.bases.concat(before) : [before];
+    outboxAdd({ kind: 'edit', key: key, item: r, bases: bases, stamp: stamp });
+    renderAll();
+    flushOutbox();
   }
   function pushTraining(t) {
-    if (!state.live) return Promise.resolve();
-    return apiPost({ action: 'upsertTraining', entry: t }).then(function (j) {
+    if (!state.live) return;
+    outboxAdd({ kind: 'note', key: 'note:' + t.at + ':' + t.requestId, item: t });
+    flushOutbox();
+  }
+  /* Puts unsent changes on top of the list. Only a list that just came from the server can tell
+     which changes already arrived, or were overtaken by someone else's change. */
+  function addUnsentToLists(fromServer) {
+    outboxMine().forEach(function (e) {
+      var item = e.item, i;
+      if (e.kind === 'new') {
+        if (state.requests.some(function (r) { return r.createdAt === item.createdAt && r.requestedBy === e.name && r.store === item.store; })) {
+          if (fromServer) outboxRemove(e);
+          return;
+        }
+        if (findReq(item.id)) item.id = nextRequestId();
+        state.requests.push(item);
+      } else if (e.kind === 'edit') {
+        for (i = 0; i < state.requests.length; i++) if (state.requests[i].id === item.id && state.requests[i].createdAt === item.createdAt) break;
+        var now = state.requests[i];
+        if (fromServer) {
+          if (now && (now.updatedAt === item.updatedAt || (item[e.stamp] && now[e.stamp] === item[e.stamp]))) { outboxRemove(e); return; }
+          if (!now || e.bases.indexOf(now.updatedAt) < 0) {
+            outboxRemove(e);
+            toast(item.id + ' was changed by someone else first, so your change was not saved. Please check it again.', 'warn');
+            return;
+          }
+        }
+        if (now) state.requests[i] = item;
+      } else {
+        for (i = 0; i < state.training.length; i++) if (state.training[i].at === item.at && state.training[i].requestId === item.requestId) break;
+        var note = state.training[i];
+        if (note && note.updatedAt >= item.updatedAt) { if (fromServer) outboxRemove(e); return; }
+        if (note) item.id = note.id;
+        state.training[i] = item;
+      }
+    });
+  }
+  /* Another tab may have sent or deleted a change that this tab still remembers. */
+  function forgetHandledElsewhere(due) {
+    return outboxStore('readonly', function (s) { return s.getAllKeys(); }).then(function (keys) {
+      due.forEach(function (e) {
+        if (e.stored && keys.indexOf(e.key) < 0 && state.outbox[e.key] === e) delete state.outbox[e.key];
+      });
+    }).catch(function () {});
+  }
+  function sendEntry(e) {
+    if (state.outbox[e.key] !== e) return Promise.resolve();
+    state.sendingKey = e.key;
+    if (e.tries) renderAll();
+    var note = e.kind === 'note';
+    return apiPost(note ? { action: 'upsertTraining', entry: e.item } : { action: 'upsertRequest', request: e.item }).then(function (j) {
+      state.sends = (state.sends || 0) + 1;
+      outboxRemove(e);
       applyRemote(j);
-    }).catch(function (e) {
-      if (e && e.status === 401) { forceSignIn(e.message); return; }
-      syncError(e);
+      if (e.kind === 'new') toast('Request submitted. We will create the listing for you.', 'ok');
+      else if (e.kind === 'edit' && e.tries) toast('Your earlier change is saved now.', 'ok');
+    }).catch(function (err) {
+      if (err && err.status === 401) throw err;
+      markFailed(e, err);
+      if (!err || !err.status) throw err; /* No connection: the rest would fail too. */
+    });
+  }
+  function markFailed(e, err) {
+    var first = !e.tries;
+    e.tries = (e.tries || 0) + 1;
+    e.check = true;
+    e.error = err && err.status && err.status !== 200 ? String(err.message || '') : '';
+    e.nextAt = Date.now() + Math.min(25 * Math.pow(2, e.tries - 1), err && err.status ? 600 : 120) * 1000;
+    if (first && e.kind !== 'note') toast('Not sent yet. It is safe on this device and we will keep trying.', 'warn');
+  }
+  /* Only one tab sends at a time, so two open tabs never send the same request together. */
+  function oneTabAtATime(run) {
+    return navigator.locks && navigator.locks.request ? navigator.locks.request('mk_listing_portal_outbox', run) : run();
+  }
+  function outboxDue(all) {
+    var now = Date.now();
+    return outboxMine().filter(function (e) { return all || !(e.nextAt > now); });
+  }
+  function flushOutbox(all) {
+    if (!state.live || !state.session || state.sending) return Promise.resolve();
+    var due = outboxDue(all);
+    if (!due.length) return Promise.resolve();
+    state.sending = true;
+    var again = false;
+    return oneTabAtATime(function () {
+      var ready = forgetHandledElsewhere(due).then(function () {
+        if (due.some(function (e) { return e.check; })) return apiGet().then(applyRemote);
+      });
+      return due.reduce(function (chain, e) { return chain.then(function () { return sendEntry(e); }); }, ready);
+    }).then(function () {
+      state.connError = '';
+      again = true;
+    }).catch(function (err) {
+      if (err && err.status === 401) { forceSignIn(err.message); return; }
+      due.forEach(function (e) { if (state.outbox[e.key] === e && !(e.nextAt > Date.now())) markFailed(e, err); });
+      syncError(err);
+    }).then(function () {
+      state.sending = false;
+      state.sendingKey = '';
+      if (state.session) renderAll();
+      /* Changes made while sending was in progress. */
+      if (again && outboxDue().length) return flushOutbox();
+    });
+  }
+  function discardUnsent(id) {
+    var r = findReq(id), e = r && unsentFor(r);
+    if (!e || state.sendingKey === e.key) return;
+    if (!confirm(e.kind === 'new' ? 'Delete this request? It has not reached the team yet.' : 'Undo this change? It has not reached the team yet.')) return;
+    outboxRemove(e);
+    if (e.kind === 'new') state.requests = state.requests.filter(function (x) { return x !== e.item; });
+    renderAll();
+    syncNow(true);
+  }
+  function refreshAll(silent) {
+    if (!outboxDue(!silent).length || state.sending) return syncNow(silent);
+    return flushOutbox(!silent).then(function () {
+      if (silent || !state.session) return;
+      if (outboxMine().length) toast('Still not sent. We will keep trying.', 'warn');
+      else toast('List refreshed.', 'ok');
     });
   }
   function clearShared() {
@@ -2472,6 +2668,8 @@ body.signed-in #signinScreen{display:none}
       else if (a === 'marklive') markLive(id);
       else if (a === 'rubric') openRubric(id);
       else if (a === 'images') openImages(id);
+      else if (a === 'send-now') refreshAll(false);
+      else if (a === 'discard-unsent') discardUnsent(id);
       else if (a === 'toggle-models') {
         state.openModels[id] = !state.openModels[id];
         renderAll();
@@ -2590,11 +2788,12 @@ body.signed-in #signinScreen{display:none}
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAllModals(); });
 
     /* Shared portal */
-    if ($('#refreshBtn')) $('#refreshBtn').addEventListener('click', function () { syncNow(false); });
+    if ($('#refreshBtn')) $('#refreshBtn').addEventListener('click', function () { refreshAll(false); });
     $('#exportCsvBtn').addEventListener('click', exportCsv);
     $('#exportJsonBtn').addEventListener('click', exportJson);
     $('#clearLocalBtn').addEventListener('click', function () {
       if (!confirm(state.live ? 'Clear all requests and feedback for everyone on the shared portal?' : 'Clear all requests and feedback saved in this browser?')) return;
+      outboxMine().forEach(outboxRemove);
       state.requests = [];
       state.training = [];
       saveLocal();
@@ -2609,9 +2808,10 @@ body.signed-in #signinScreen{display:none}
       });
     });
 
-    setInterval(function () { if (state.live) syncNow(true); }, 30 * 1000);
+    setInterval(function () { if (state.live && state.session) refreshAll(true); }, 30 * 1000);
+    window.addEventListener('online', function () { flushOutbox(true); });
     window.addEventListener('beforeunload', function (e) {
-      if (state.sending) { e.preventDefault(); e.returnValue = ''; }
+      if (state.session && outboxMine().length) { e.preventDefault(); e.returnValue = ''; }
     });
   }
   function fallbackCopy(text) {
@@ -2678,9 +2878,15 @@ body.signed-in #signinScreen{display:none}
     renderAll();
     var hash = (location.hash || '').replace('#', '');
     showView(hash === 'queue' ? 'requests' : (VIEWS.indexOf(hash) >= 0 ? hash : 'submit'), true);
-    if (state.live) syncNow(true);
+    if (state.live) outboxLoad().then(function () {
+      if (!outboxMine().length) return syncNow(true);
+      addUnsentToLists();
+      renderAll();
+      return flushOutbox(true);
+    });
   }
   function signOut() {
+    if (outboxMine().length && !confirm('Some of your changes are not sent yet. They stay on this device and will be sent when you sign in here again. Sign out anyway?')) return;
     var done = function () {
       saveSession(null);
       state.requests = [];

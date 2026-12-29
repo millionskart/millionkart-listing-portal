@@ -9,6 +9,7 @@ Simple shared listing-request portal.
 - Uploaded photos are kept at up to 1600 px on the long side (up to 8 photos per request), so they stay above the 800 x 800 listing minimum. Photos smaller than that are not enlarged.
 - Phone models use a Brand → Model picker with every brand and model sold on alphacases.in and boldacc.co.
 - The live site keeps one shared list for every device.
+- If a request, approval, or change note cannot be sent, it stays on that device marked **Not sent yet** and is sent again on its own, also after a reload.
 - Reviewers use **Approve & Make Live** or **Send Back With Changes**. The signed-in name is saved as Asked by, Approved by, or Remake by.
 - Change notes are kept in **Past Feedback** so the same mistake is not repeated.
 - Every sign-in, request, approval, and status change is stored in the **Activity** tab.
@@ -33,6 +34,8 @@ The Vercel project uses the Blob store `millionkart-listing-portal-data`. These 
 - `BLOB_READ_WRITE_TOKEN` — shared portal storage
 - `PORTAL_PASSCODE` — team sign-in passcode
 - `PORTAL_BOT_KEY` — key for TL - Listing bot routines (`x-portal-key` header)
+
+The Blob store is public, so the request list, activity log, and sign-in attempts are stored under long secret file names. Always read them through `api/portal.js`, never by file link.
 
 If the page is opened as a local `file://` copy, sign-in cannot reach the live API.
 
