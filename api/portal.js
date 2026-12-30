@@ -3,6 +3,8 @@
  *
  * GET  /api/portal  -> current shared queue + activity log (auth required)
  * GET  /api/portal?action=image&id=... -> public image bytes (no auth)
+ * GET  /api/portal?action=checkName&name=... -> design-name uniqueness check (auth required)
+ * GET  /api/portal?action=suggestName&store=...&series=... -> unique generated design name (auth required)
  * POST /api/portal  -> login | logout | upsertRequest | upsertTraining | replaceState | clearAll | uploadImage | importActivity
  * PUT  /api/portal  -> same mutations, used when a listing changes status
  *
@@ -13,14 +15,18 @@
 const crypto = require('crypto');
 const { Pool } = require('pg');
 const names = require('../lib/name-index');
+const generator = require('../lib/name-generator');
 
 /* Data files. The Blob store is public, so each file is stored under an unguessable name (see secretPath). */
 const STATE_FILE = 'portal/state';
 const ACTIVITY_FILE = 'portal/activity-log';
 const ATTEMPTS_FILE = 'portal/login-attempts';
 const TITLE_INDEX_FILE = 'portal/title-index';
+const RESERVED_NAMES_FILE = 'portal/reserved-names';
+const USED_NAMES_FILE = 'portal/used-names';
 const IMAGE_PREFIX = 'portal/images/';
-const TITLE_INDEX_TTL_MS = 6 * 60 * 60 * 1000;
+const TITLE_INDEX_TTL_MS = 60 * 60 * 1000;
+const RESERVATION_TTL_MS = 15 * 60 * 1000;
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 const THUMB_LIMIT = 150 * 1024;
 const ACTIVITY_CAP = 20000;
@@ -653,6 +659,7 @@ function normalizeRequest(request) {
   } else if (req.duplicateCheck == null || req.duplicateCheck === '') {
     delete req.duplicateCheck;
   }
+  req.autoNamed = req.autoNamed === true || req.autoNamed === 'true' || req.autoNamed === 1 || req.autoNamed === '1';
   return req;
 }
 
@@ -718,6 +725,9 @@ function mergeById(list, item) {
       keepFilledList(merged, prev, item, 'brands');
       if (!(item && Object.prototype.hasOwnProperty.call(item, 'duplicateCheck')) && prev.duplicateCheck) {
         merged.duplicateCheck = prev.duplicateCheck;
+      }
+      if (!(item && Object.prototype.hasOwnProperty.call(item, 'autoNamed')) && prev.autoNamed) {
+        merged.autoNamed = true;
       }
       next[i] = merged;
       found = true;
@@ -856,33 +866,263 @@ function requestNameOf(request) {
   return String((request && (request.designName || request.productTitle)) || '').trim();
 }
 
-async function assertUniqueName(request, previous, state, actor) {
-  if (previous) return;
-  var name = requestNameOf(request);
-  if (!name) {
-    if (actor && actor.kind === 'bot') return;
-    throw fail('Please enter a design name.');
-  }
-  var index = await currentTitleIndex({ waitIfMissing: false });
-  var hit = names.findDuplicateName(name, {
-    requests: state.requests,
-    index: index,
-    excludeId: request.id
+function emptyNameMap() {
+  return { byKey: {}, updatedAt: '' };
+}
+
+function pruneReservations(byKey, now) {
+  var next = {};
+  Object.keys(byKey || {}).forEach(function (key) {
+    var row = byKey[key];
+    if (!row || !row.name) return;
+    var until = Number(row.until) || 0;
+    if (until && until < now) return;
+    next[key] = row;
   });
-  if (hit) throw fail(hit.message, 409);
+  return next;
+}
+
+function namesFromMap(byKey) {
+  return Object.keys(byKey || {}).map(function (key) {
+    var row = byKey[key];
+    return row && row.name ? String(row.name) : String(key || '');
+  }).filter(Boolean);
+}
+
+async function loadReservedNames() {
+  var loaded = await loadJsonBlob(RESERVED_NAMES_FILE, emptyNameMap());
+  var parsed = loaded.data && typeof loaded.data === 'object' ? loaded.data : emptyNameMap();
+  return {
+    byKey: pruneReservations(parsed.byKey && typeof parsed.byKey === 'object' ? parsed.byKey : {}, Date.now()),
+    file: loaded.file
+  };
+}
+
+async function loadUsedNames() {
+  var loaded = await loadJsonBlob(USED_NAMES_FILE, emptyNameMap());
+  var parsed = loaded.data && typeof loaded.data === 'object' ? loaded.data : emptyNameMap();
+  return {
+    byKey: parsed.byKey && typeof parsed.byKey === 'object' ? parsed.byKey : {},
+    file: loaded.file
+  };
+}
+
+async function activityProductNames() {
+  try {
+    var loaded = await loadActivity();
+    return (loaded.entries || []).map(function (row) { return row && row.productTitle ? String(row.productTitle) : ''; }).filter(Boolean);
+  } catch (e) {
+    return [];
+  }
+}
+
+function requestNameList(requests) {
+  var out = [];
+  (requests || []).forEach(function (row) {
+    if (!row) return;
+    if (row.designName) out.push(String(row.designName));
+    if (row.productTitle) out.push(String(row.productTitle));
+  });
+  return out;
+}
+
+async function uniquenessContext(state, excludeId) {
+  var index = await currentTitleIndex({ waitIfMissing: true });
+  var reserved = { byKey: {} };
+  var used = { byKey: {} };
+  try { reserved = await loadReservedNames(); } catch (e) { reserved = { byKey: {} }; }
+  try { used = await loadUsedNames(); } catch (e) { used = { byKey: {} }; }
+  var extraNames = await activityProductNames();
+  extraNames = extraNames.concat(namesFromMap(used.byKey));
+  return {
+    requests: (state && state.requests) || [],
+    index: index,
+    excludeId: excludeId || '',
+    reserved: reserved,
+    used: used,
+    extraNames: extraNames,
+    reservedNames: namesFromMap(reserved.byKey),
+    usedNames: namesFromMap(used.byKey)
+  };
+}
+
+function findReservedHit(name, reserved, actorName) {
+  var key = generator.compactNameKey(name);
+  if (!key || !reserved || !reserved.byKey) return null;
+  var row = reserved.byKey[key];
+  if (!row) return null;
+  if (actorName && row.by && String(row.by) === String(actorName)) return null;
+  return {
+    source: 'reserved',
+    title: row.name || name,
+    message: 'Name already reserved: ' + (row.name || name)
+  };
+}
+
+function findUsedHit(name, used) {
+  var key = generator.compactNameKey(name);
+  if (!key || !used || !used.byKey || !used.byKey[key]) return null;
+  var row = used.byKey[key];
+  return {
+    source: 'used',
+    title: row.name || name,
+    message: 'Name already used on a portal request: ' + (row.name || name)
+  };
+}
+
+function findTakenName(name, context, actorName) {
+  var hit = names.findDuplicateName(name, {
+    requests: context.requests,
+    index: context.index,
+    excludeId: context.excludeId
+  });
+  if (hit) return hit;
+  var reservedHit = findReservedHit(name, context.reserved, actorName);
+  if (reservedHit) return reservedHit;
+  var usedHit = findUsedHit(name, context.used);
+  if (usedHit) {
+    var current = names.findPortalDuplicate(name, context.requests, context.excludeId);
+    if (!current) return usedHit;
+  }
+  var compact = generator.compactNameKey(name);
+  if (!compact) return null;
+  var taken = generator.collectTakenKeys({
+    requests: context.requests,
+    index: context.index,
+    extraNames: context.extraNames,
+    reservedNames: (context.reservedNames || []).filter(function (reservedName) {
+      var rowKey = generator.compactNameKey(reservedName);
+      var row = context.reserved && context.reserved.byKey ? context.reserved.byKey[rowKey] : null;
+      return !(actorName && row && row.by && String(row.by) === String(actorName));
+    }),
+    usedNames: context.usedNames,
+    excludeId: context.excludeId
+  });
+  if (generator.nameIsTaken(name, taken)) {
+    return { source: 'taken', title: name, message: 'Name already used: ' + name };
+  }
+  return null;
+}
+
+async function reserveName(name, actorName) {
+  var key = generator.compactNameKey(name);
+  if (!key) throw fail('Please enter a design name.');
+  var lastError = null;
+  for (var attempt = 0; attempt < 6; attempt++) {
+    var loaded = await loadReservedNames();
+    var existing = loaded.byKey[key];
+    if (existing && existing.by && actorName && String(existing.by) !== String(actorName)) {
+      var taken = new Error('Name already reserved: ' + (existing.name || name));
+      taken.status = 409;
+      taken.code = 'NAME_RESERVED';
+      throw taken;
+    }
+    loaded.byKey[key] = {
+      name: name,
+      by: actorName || '',
+      at: nowIso(),
+      until: Date.now() + RESERVATION_TTL_MS
+    };
+    try {
+      await saveJsonBlob(loaded.file, { byKey: loaded.byKey, updatedAt: nowIso() });
+      return loaded.byKey[key];
+    } catch (err) {
+      lastError = err;
+      if (!isPreconditionError(err)) throw err;
+    }
+  }
+  throw lastError || new Error('Could not reserve this name. Please try again.');
+}
+
+async function rememberUsedName(name, requestId) {
+  var key = generator.compactNameKey(name);
+  if (!key) return;
+  var lastError = null;
+  for (var attempt = 0; attempt < 4; attempt++) {
+    var loaded = await loadUsedNames();
+    if (!loaded.byKey[key]) {
+      loaded.byKey[key] = { name: name, requestId: requestId || '', at: nowIso() };
+    }
+    try {
+      await saveJsonBlob(loaded.file, { byKey: loaded.byKey, updatedAt: nowIso() });
+      return;
+    } catch (err) {
+      lastError = err;
+      if (!isPreconditionError(err)) throw err;
+    }
+  }
+  throw lastError || new Error('Could not record the used name.');
+}
+
+async function pickUniqueName(state, actor, excludeNames) {
+  var context = await uniquenessContext(state, '');
+  var actorName = actor && actor.name ? actor.name : '';
+  var reservedNames = (context.reservedNames || []).filter(function (reservedName) {
+    var key = generator.compactNameKey(reservedName);
+    var row = context.reserved.byKey[key];
+    return !(row && row.by && String(row.by) === String(actorName));
+  });
+  var name = generator.suggestUniqueName({
+    requests: context.requests,
+    index: context.index,
+    extraNames: context.extraNames,
+    reservedNames: reservedNames,
+    usedNames: context.usedNames,
+    excludeNames: excludeNames || []
+  });
+  if (!name) throw fail('Could not find an unused design name. Please type a name instead.', 503);
+  return name;
+}
+
+async function assignRequestName(request, previous, state, actor) {
+  if (previous) return request;
+  var actorName = actor && actor.name ? actor.name : '';
+  var autoNamed = !!(request && request.autoNamed);
+  var name = requestNameOf(request);
+  if (!name && actor && actor.kind === 'bot' && !autoNamed) return request;
+  if (!name && !autoNamed) throw fail('Please enter a design name.');
+
+  var context = await uniquenessContext(state, request.id);
+  if (autoNamed) {
+    var taken = name ? findTakenName(name, context, actorName) : { message: 'blank' };
+    if (!name || taken) {
+      name = await pickUniqueName(state, actor, name ? [name] : []);
+    }
+    request.designName = name;
+    request.autoNamed = true;
+  } else if (name) {
+    var hit = findTakenName(name, context, actorName);
+    if (hit) throw fail(hit.message, 409);
+  }
+
+  if (name) {
+    try {
+      await reserveName(name, actorName);
+    } catch (err) {
+      if (autoNamed && err && (err.status === 409 || err.code === 'NAME_RESERVED')) {
+        name = await pickUniqueName(state, actor, [name]);
+        request.designName = name;
+        await reserveName(name, actorName);
+      } else {
+        throw err;
+      }
+    }
+    await rememberUsedName(name, request.id);
+  }
+  return request;
 }
 
 function assertNewRequestFields(request, previous, actor) {
   if (previous) return;
   if (actor && actor.kind === 'bot') return;
   var name = requestNameOf(request);
-  if (!name) throw fail('Please enter a design name.');
+  if (!name && !request.autoNamed) throw fail('Please enter a design name.');
   if (!Array.isArray(request.brands) || !request.brands.length) throw fail('Pick at least one brand.');
 }
 
 function requestChanged(before, after) {
   if (!before || !after) return true;
-  var keys = ['store', 'designName', 'productTitle', 'referenceUrl', 'series', 'price', 'notes', 'priority', 'status', 'draftUrl', 'liveUrl', 'shopifyUrl', 'zopoxoUrl', 'botNotes', 'approver', 'remakeRemarks', 'issueCategory', 'sku', 'podStock'];
+  var keys = ['store', 'designName', 'productTitle', 'referenceUrl', 'series', 'price', 'notes', 'priority', 'status', 'draftUrl', 'liveUrl', 'shopifyUrl', 'zopoxoUrl', 'botNotes', 'approver', 'remakeRemarks', 'issueCategory', 'sku', 'podStock', 'autoNamed'];
   if (JSON.stringify(before.brands || []) !== JSON.stringify(after.brands || [])) return true;
   if (JSON.stringify(before.duplicateCheck || null) !== JSON.stringify(after.duplicateCheck || null)) return true;
   for (var i = 0; i < keys.length; i++) {
@@ -901,7 +1141,7 @@ async function applyAction(state, body, actor) {
     request = stampActor(request, previous, actor);
     request = normalizeRequest(request);
     assertNewRequestFields(request, previous, actor);
-    await assertUniqueName(request, previous, state, actor);
+    request = await assignRequestName(request, previous, state, actor);
     request = await persistRequestImages(request);
     state.requests = mergeById(state.requests, request);
     return state;
@@ -1360,6 +1600,28 @@ module.exports = async function handler(req, res) {
           match: hit || null,
           message: hit ? hit.message : '',
           indexReady: !!(index && index.updatedAt)
+        });
+        return;
+      }
+      if (queryParam(req, 'action') === 'suggestName') {
+        var actor = authenticate(req);
+        var store = String(queryParam(req, 'store') || '').trim();
+        var series = String(queryParam(req, 'series') || '').trim();
+        var excludeRaw = String(queryParam(req, 'exclude') || '').trim();
+        var excludeNames = excludeRaw ? excludeRaw.split(',').map(function (part) { return part.trim(); }).filter(Boolean) : [];
+        var loadedForSuggest = await loadState();
+        var suggested = await pickUniqueName(loadedForSuggest.state, actor, excludeNames);
+        try { await reserveName(suggested, actor && actor.name ? actor.name : ''); } catch (e) {
+          suggested = await pickUniqueName(loadedForSuggest.state, actor, excludeNames.concat([suggested]));
+          await reserveName(suggested, actor && actor.name ? actor.name : '');
+        }
+        send(res, 200, {
+          ok: true,
+          name: suggested,
+          store: store,
+          series: series,
+          unique: true,
+          autoNamed: true
         });
         return;
       }

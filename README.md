@@ -6,8 +6,10 @@ Simple shared listing-request portal.
 
 - Anyone on the team signs in with their name and the shared passcode.
 - After sign-in, they can submit a product request with these fields: website, design name, shell/series, at least one brand, and a photo. A similar product link, priority, and notes are optional. Asked by is filled from the signed-in name.
+- **Let the portal pick the name** asks the portal for a unique two-word name. The requester can keep the suggestion, ask for another, or leave the name blank so it is assigned on submit. Auto-named requests show an **Auto-named** badge.
 - Models, colours, and price are not entered on the form. The listing team sets them later from the Zopoxo raw SKU for that shell and brand.
 - Design names must be unique. The portal rejects a name that matches an existing request or a product title on boldacc.co, alphacases.in, prettyplz.in, millioncases.com, casedekho.com, or peeperly.in.
+- `GET /api/portal?action=suggestName&store=<store>&series=<series>` returns a unique generated name. Optional `exclude` skips names already shown. Store titles are cached in `portal_kv` for about 1 hour. Chosen names are reserved so two requests cannot get the same one.
 - Uploaded photos are kept at up to 1600 px on the long side (up to 8 photos per request), so they stay above the 800 x 800 listing minimum. Photos smaller than that are not enlarged.
 - Brand chips come from `data/brands-models.json`.
 - The live site keeps one shared list for every device.
@@ -32,6 +34,7 @@ Name checks also read public product titles from millioncases.com, casedekho.com
 - `data/brands-models.json` — verified phone brands and models from alphacases.in and boldacc.co. The form uses the brand names.
 - `api/portal.js` — shared live API backed by Neon Postgres.
 - `lib/name-index.js` — design-name normalisation and store title index.
+- `lib/name-generator.js` — curated two-word names for the portal name picker.
 - `google-apps-script-backend.gs` — optional older Google Sheet backend, not needed for the live portal.
 
 ## Live hosting
