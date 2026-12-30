@@ -2,6 +2,7 @@
  * Millions Listing Portal — shared Postgres API (Neon Postgres)
  *
  * GET  /api/portal  -> current shared queue + activity log (auth required)
+ * Requests may include duplicateOf: [{ name, store, url }] when a design or name repeats an existing listing.
  * GET  /api/portal?action=image&id=... -> public image bytes (no auth)
  * GET  /api/portal?action=checkName&name=... -> design-name uniqueness check (auth required)
  * GET  /api/portal?action=suggestName&store=...&series=... -> unique generated design name (auth required)
@@ -16,6 +17,7 @@ const crypto = require('crypto');
 const { Pool } = require('pg');
 const names = require('../lib/name-index');
 const generator = require('../lib/name-generator');
+const duplicates = require('../lib/duplicate-match');
 
 /* Data files. The Blob store is public, so each file is stored under an unguessable name (see secretPath). */
 const STATE_FILE = 'portal/state';
@@ -479,14 +481,44 @@ function addMissingActivity(current, old) {
 async function loadState() {
   var loaded = await loadJsonBlob(STATE_FILE, emptyState(), addMissingState);
   var parsed = loaded.data && typeof loaded.data === 'object' ? loaded.data : {};
+  var backfilled = false;
+  var requests = Array.isArray(parsed.requests) ? parsed.requests.map(function (row) {
+    var before = row && Array.isArray(row.duplicateOf) ? JSON.stringify(row.duplicateOf) : '';
+    var req = normalizeRequest(row);
+    var after = Array.isArray(req.duplicateOf) ? JSON.stringify(req.duplicateOf) : '';
+    if (String(req.id) === duplicates.REQ107_ID && before !== after) backfilled = true;
+    return req;
+  }) : [];
   return {
     state: {
-      requests: Array.isArray(parsed.requests) ? parsed.requests.map(normalizeRequest) : [],
+      requests: requests,
       trainingLog: Array.isArray(parsed.trainingLog) ? parsed.trainingLog : (Array.isArray(parsed.training) ? parsed.training : []),
       updatedAt: parsed.updatedAt || nowIso()
     },
-    file: loaded.file
+    file: loaded.file,
+    backfilled: backfilled
   };
+}
+
+async function persistDuplicateBackfill(loaded) {
+  if (!loaded || !loaded.backfilled) return loaded;
+  var lastError = null;
+  for (var attempt = 0; attempt < 4; attempt++) {
+    try {
+      await saveState(loaded.state, loaded.file);
+      return loadState();
+    } catch (err) {
+      lastError = err;
+      if (!isPreconditionError(err)) throw err;
+      loaded = await loadState();
+      if (!loaded.backfilled) return loaded;
+    }
+  }
+  throw lastError || new Error('Could not save the duplicate-design backfill.');
+}
+
+async function loadStateReady() {
+  return persistDuplicateBackfill(await loadState());
 }
 
 async function saveState(state, file) {
@@ -659,6 +691,7 @@ function normalizeRequest(request) {
   } else if (req.duplicateCheck == null || req.duplicateCheck === '') {
     delete req.duplicateCheck;
   }
+  duplicates.applyDuplicateFields(req);
   req.autoNamed = req.autoNamed === true || req.autoNamed === 'true' || req.autoNamed === 1 || req.autoNamed === '1';
   return req;
 }
@@ -726,9 +759,13 @@ function mergeById(list, item) {
       if (!(item && Object.prototype.hasOwnProperty.call(item, 'duplicateCheck')) && prev.duplicateCheck) {
         merged.duplicateCheck = prev.duplicateCheck;
       }
+      if (!(item && Object.prototype.hasOwnProperty.call(item, 'duplicateOf')) && prev.duplicateOf) {
+        merged.duplicateOf = Array.isArray(prev.duplicateOf) ? prev.duplicateOf.slice() : prev.duplicateOf;
+      }
       if (!(item && Object.prototype.hasOwnProperty.call(item, 'autoNamed')) && prev.autoNamed) {
         merged.autoNamed = true;
       }
+      merged = normalizeRequest(merged);
       next[i] = merged;
       found = true;
       break;
@@ -1125,6 +1162,7 @@ function requestChanged(before, after) {
   var keys = ['store', 'designName', 'productTitle', 'referenceUrl', 'series', 'price', 'notes', 'priority', 'status', 'draftUrl', 'liveUrl', 'shopifyUrl', 'zopoxoUrl', 'botNotes', 'approver', 'remakeRemarks', 'issueCategory', 'sku', 'podStock', 'autoNamed'];
   if (JSON.stringify(before.brands || []) !== JSON.stringify(after.brands || [])) return true;
   if (JSON.stringify(before.duplicateCheck || null) !== JSON.stringify(after.duplicateCheck || null)) return true;
+  if (JSON.stringify(before.duplicateOf || null) !== JSON.stringify(after.duplicateOf || null)) return true;
   for (var i = 0; i < keys.length; i++) {
     if (String(before[keys[i]] == null ? '' : before[keys[i]]) !== String(after[keys[i]] == null ? '' : after[keys[i]])) return true;
   }
@@ -1354,7 +1392,7 @@ function activityForMutation(body, previousState, saved, actor, ip) {
 async function mutate(body, actor, ip) {
   var lastError = null;
   for (var attempt = 0; attempt < 4; attempt++) {
-    var loaded = await loadState();
+    var loaded = await loadStateReady();
     var previousState = {
       requests: loaded.state.requests.slice(),
       trainingLog: loaded.state.trainingLog.slice(),
@@ -1464,7 +1502,7 @@ async function handleLogout(res, actor, ip) {
 var attemptsChecked = false;
 
 async function portalPayload() {
-  var loaded = await loadState();
+  var loaded = await loadStateReady();
   if (!attemptsChecked) {
     /* Once per server start: makes sure this file has its secret name too, without waiting for the next sign-in. */
     attemptsChecked = true;
@@ -1586,7 +1624,7 @@ module.exports = async function handler(req, res) {
           send(res, 200, { ok: true, duplicate: false, name: '' });
           return;
         }
-        var loadedState = await loadState();
+        var loadedState = await loadStateReady();
         var index = await currentTitleIndex({ waitIfMissing: true });
         var hit = names.findDuplicateName(name, {
           requests: loadedState.state.requests,
@@ -1609,7 +1647,7 @@ module.exports = async function handler(req, res) {
         var series = String(queryParam(req, 'series') || '').trim();
         var excludeRaw = String(queryParam(req, 'exclude') || '').trim();
         var excludeNames = excludeRaw ? excludeRaw.split(',').map(function (part) { return part.trim(); }).filter(Boolean) : [];
-        var loadedForSuggest = await loadState();
+        var loadedForSuggest = await loadStateReady();
         var suggested = await pickUniqueName(loadedForSuggest.state, actor, excludeNames);
         try { await reserveName(suggested, actor && actor.name ? actor.name : ''); } catch (e) {
           suggested = await pickUniqueName(loadedForSuggest.state, actor, excludeNames.concat([suggested]));

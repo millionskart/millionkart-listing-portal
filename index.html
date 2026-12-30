@@ -138,8 +138,16 @@ main{max-width:1120px;margin:0 auto;padding:40px 32px 64px}
 .link-pill{display:inline-flex;align-items:center;gap:4px;height:28px;font-size:12.5px;font-weight:500;padding:0 12px;border-radius:999px;border:0;background:var(--fill);color:var(--blue);transition:background .2s var(--ease)}
 .link-pill:hover{background:#ececf0;text-decoration:none;color:var(--blue-press)}
 .link-pill.off{color:var(--text-3);background:transparent;box-shadow:inset 0 0 0 1px var(--hairline-2);cursor:default}
-.notes,.remark,.approval-note{margin-top:12px;font-size:13px;border-radius:12px;padding:10px 14px;line-height:1.45}
+.notes,.remark,.approval-note,.dup-banner{margin-top:12px;font-size:13px;border-radius:12px;padding:10px 14px;line-height:1.45}
 .notes{color:var(--text-2);background:var(--fill)}
+.dup-banner{background:var(--red-bg);color:#8b0010;box-shadow:inset 0 0 0 1px var(--red-border)}
+.dup-banner .dup-title{font-weight:700;color:var(--red);font-size:14px}
+.dup-banner .dup-help{margin-top:6px;font-weight:600;color:var(--red)}
+.dup-banner ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.dup-banner a{color:var(--red);font-weight:600;text-decoration:underline}
+.dup-banner a:hover{color:#8b0010}
+.req-title-btn{border:0;background:none;padding:0;margin:0;text-align:left;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer}
+.req-title-btn:hover{text-decoration:underline}
 .unsent{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .unsent span{flex:1 1 240px}
 .remark{background:var(--orange-bg);color:#8a3400;box-shadow:inset 0 0 0 1px var(--orange-border)}
@@ -166,7 +174,7 @@ main{max-width:1120px;margin:0 auto;padding:40px 32px 64px}
 .sample-badge{background:transparent;color:var(--text-3);box-shadow:inset 0 0 0 1px var(--border-input);font-weight:500;letter-spacing:.04em;font-size:10.5px}
 .prio-high{background:var(--orange-bg);color:var(--orange)}
 .prio-urgent{background:var(--red-bg);color:var(--red)}
-.dup-badge{background:var(--red-bg);color:var(--red);box-shadow:inset 0 0 0 1px var(--red-border)}
+.dup-badge{background:var(--red);color:#fff;box-shadow:none}
 .name-check{font-size:12.5px;line-height:1.4;min-height:18px}
 .name-check.bad{color:var(--red)}
 .name-check.ok{color:var(--green)}
@@ -892,6 +900,18 @@ body.signed-in #signinScreen{display:none}
   </div>
 </div>
 
+<!-- Request detail modal -->
+<div class="overlay" id="detailOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-head">
+      <div><h3 id="detailTitle">Request</h3><div class="sub" id="detailSub"></div></div>
+      <button class="icon-btn" type="button" data-close="detailOverlay" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-foot"><button class="btn" type="button" data-close="detailOverlay">Close</button></div>
+  </div>
+</div>
+
 <!-- Image preview modal -->
 <div class="overlay" id="imageOverlay" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-label="Image preview">
@@ -1017,7 +1037,7 @@ body.signed-in #signinScreen{display:none}
     ['Image Mode', 'Ready multi-angle images / 1 reference photo → generate 8 angles'], ['Reference Listing URL', 'Optional'],
     ['Shell / Series', 'POD series'], ['Brands', 'Separated by " | "'], ['Target Models', 'Filled later from the raw SKU'], ['Phone Colour', 'Filled later from the raw SKU'],
     ['Case Colours', 'Filled later from the raw SKU'], ['Selling Price', 'Filled later from the raw SKU'], ['Compare-at Price', 'Filled later from the raw SKU'], ['Requested By', 'Marketer name'],
-    ['Duplicate Check', 'Optional bot result; status duplicate shows a badge'],
+    ['Duplicate Check', 'Optional bot result; status duplicate shows a red banner naming the existing design'],
     ['Priority', 'Normal / High / Urgent'], ['Notes', 'Marketer notes'], ['Status', 'One of the portal statuses'],
     ['POD Stock', 'Filled by bot from POD - <Series> - <Brand>'], ['SKU', 'Filled by bot'], ['Grade A Score', '0–100'],
     ['Grade', 'A / B / C / D / F'], ['Rubric JSON', 'Area scores, item scores, caps, SEO preview'], ['SEO Title', 'Proposed, ≤ 60 chars'],
@@ -1292,8 +1312,20 @@ body.signed-in #signinScreen{display:none}
       remakeRemarks: r.remakeRemarks || '', issueCategory: r.issueCategory || '', remakeBy: r.remakeBy || '', remakeAt: r.remakeAt || '',
       remakeCount: Number(r.remakeCount || 0), sample: r.sample === true || String(r.sample).toUpperCase() === 'TRUE',
       duplicateCheck: r.duplicateCheck && typeof r.duplicateCheck === 'object' ? r.duplicateCheck : null,
+      duplicateOf: resolveDuplicateOf(r),
       autoNamed: r.autoNamed === true || r.autoNamed === 'true' || r.autoNamed === 1 || r.autoNamed === '1'
     };
+    if (out.id === 'REQ-107') {
+      var known = [
+        { name: 'Dark Smoke - Crystal', store: 'millioncases.com', url: 'https://millioncases.com/products/dark-smoke-crystal' },
+        { name: 'Dark Smoke - Prisma', store: 'boldacc.co', url: 'https://boldacc.co/products/dark-smoke-prisma' },
+        { name: 'Dark Smoke - Prisma', store: 'alphacases.in', url: 'https://alphacases.in/products/dark-smoke-prisma-3' }
+      ];
+      var have = {};
+      (out.duplicateOf || []).forEach(function (row) { if (row && row.url) have[String(row.url).replace(/\/+$/, '').toLowerCase()] = true; });
+      if (!known.every(function (row) { return have[row.url.toLowerCase()]; })) out.duplicateOf = known;
+    }
+    if (!out.duplicateOf || !out.duplicateOf.length) delete out.duplicateOf;
     return out;
   }
   function normalizeTraining(t) {
@@ -1394,11 +1426,12 @@ body.signed-in #signinScreen{display:none}
     h += '<div class="req-main">';
     h += thumbMarkup(r, imgs);
     h += '<div style="min-width:0">';
-    h += '<div class="req-head">' + storeBadge(r.store) +
+    h += '<div class="req-head"><span class="req-id">' + esc(r.id) + '</span>' + storeBadge(r.store) +
       (r.priority && r.priority !== 'Normal' ? '<span class="badge prio-' + r.priority.toLowerCase() + '">' + esc(r.priority) + '</span>' : '') +
       duplicateBadge(r) + autoNamedBadge(r) +
       '<span style="margin-left:auto">' + cardPill(r) + '</span></div>';
-    h += '<h3 class="req-title">' + titleHtml + '</h3>';
+    h += '<h3 class="req-title"><button type="button" class="req-title-btn" data-action="detail" data-id="' + esc(r.id) + '">' + titleHtml + '</button></h3>';
+    h += duplicateBanner(r);
     h += '<div class="simple-meta">';
     h += '<div>Asked by <b>' + esc(r.requestedBy || '—') + '</b></div>';
     if ((r.status === 'Approved → Publishing' || r.status === 'Live' || r.status === 'Approved') && r.approver) {
@@ -1412,7 +1445,8 @@ body.signed-in #signinScreen{display:none}
     h += '<div class="links">' + listingLinkPill(r) + linkPill(r.referenceUrl, 'Similar product') +
       (r.zopoxoUrl ? linkPill(r.zopoxoUrl, 'Zopoxo') : '') +
       (r.shopifyUrl ? linkPill(r.shopifyUrl, 'Shopify') : '') +
-      (imgs.length ? '<button type="button" class="link-pill" data-action="images" data-id="' + esc(r.id) + '">View photo' + (imgs.length === 1 ? '' : 's') + '</button>' : '') + '</div>';
+      (imgs.length ? '<button type="button" class="link-pill" data-action="images" data-id="' + esc(r.id) + '">View photo' + (imgs.length === 1 ? '' : 's') + '</button>' : '') +
+      '<button type="button" class="link-pill" data-action="detail" data-id="' + esc(r.id) + '">View request</button></div>';
     h += unsentMarkup(r);
     if (r.notes) h += '<div class="notes"><b>Note:</b> ' + esc(r.notes) + '</div>';
     if (r.status === 'Remake Requested' && r.remakeRemarks) h += '<div class="remark"><b>Please fix:</b> ' + esc(r.remakeRemarks) + '</div>';
@@ -1431,7 +1465,7 @@ body.signed-in #signinScreen{display:none}
   function matchesText(r, q) {
     q = String(q || '').trim().toLowerCase();
     if (!q) return true;
-    var hay = [r.id, r.designName, r.productTitle, r.sku, r.requestedBy, r.series, r.store, (r.brands || []).join(' '), (r.models || []).join(' ')].join(' ').toLowerCase();
+    var hay = [r.id, r.designName, r.productTitle, r.sku, r.requestedBy, r.series, r.store, r.issueCategory, (r.duplicateOf || []).map(function (row) { return [row.name, row.store, row.url].join(' '); }).join(' '), (r.brands || []).join(' '), (r.models || []).join(' ')].join(' ').toLowerCase();
     return hay.indexOf(q) >= 0;
   }
   function prio(r) { var p = { Urgent: 0, High: 1, Normal: 2 }[r.priority]; return p == null ? 2 : p; }
@@ -1499,10 +1533,11 @@ body.signed-in #signinScreen{display:none}
     h += '<div class="req-main">';
     h += thumbMarkup(r, imgs);
     h += '<div style="min-width:0">';
-    h += '<div class="req-head">' + storeBadge(r.store) +
+    h += '<div class="req-head"><span class="req-id">' + esc(r.id) + '</span>' + storeBadge(r.store) +
       duplicateBadge(r) + autoNamedBadge(r) +
       '<span style="margin-left:auto">' + cardPill(r) + '</span></div>';
-    h += '<h3 class="req-title">' + titleHtml + '</h3>';
+    h += '<h3 class="req-title"><button type="button" class="req-title-btn" data-action="detail" data-id="' + esc(r.id) + '">' + titleHtml + '</button></h3>';
+    h += duplicateBanner(r);
     h += '<div class="simple-meta">';
     h += '<div>Asked by <b>' + esc(r.requestedBy || '—') + '</b></div>';
     h += '<div>Approved by <b>' + esc(r.approver || '—') + '</b>' + (liveWhen ? ' · ' + fmtDate(liveWhen) : '') + '</div>';
@@ -1515,7 +1550,8 @@ body.signed-in #signinScreen{display:none}
       (r.shopifyUrl ? linkPill(r.shopifyUrl, 'Shopify Admin') : '') +
       (r.zopoxoUrl ? linkPill(r.zopoxoUrl, 'Zopoxo') : '') +
       linkPill(r.referenceUrl, 'Similar product') +
-      (imgs.length ? '<button type="button" class="link-pill" data-action="images" data-id="' + esc(r.id) + '">View photo' + (imgs.length === 1 ? '' : 's') + '</button>' : '') + '</div>';
+      (imgs.length ? '<button type="button" class="link-pill" data-action="images" data-id="' + esc(r.id) + '">View photo' + (imgs.length === 1 ? '' : 's') + '</button>' : '') +
+      '<button type="button" class="link-pill" data-action="detail" data-id="' + esc(r.id) + '">View request</button></div>';
     h += unsentMarkup(r);
     h += '</div></div></article>';
     return h;
@@ -2063,10 +2099,161 @@ body.signed-in #signinScreen{display:none}
     if (!brands.length) return '';
     return '<div>Brands <b>' + esc(brands.join(' · ')) + '</b></div>';
   }
+  function storeFromUrl(url) {
+    try { return new URL(String(url || '')).hostname.replace(/^www\./i, ''); } catch (e) { return ''; }
+  }
+  function cleanDupUrl(url) { return String(url || '').trim().replace(/[),.;]+$/g, ''); }
+  function parseMatchString(raw) {
+    var text = String(raw || '').trim();
+    if (!text) return [];
+    return text.split(/\n+|\s+\|\s+|\s*;\s*/).map(function (part) { return part.trim(); }).filter(Boolean).map(function (part) {
+      var nameUsed = /^Name already used(?: on ([^:]+))?:\s*(.+)$/i.exec(part);
+      if (nameUsed) {
+        var usedName = String(nameUsed[2] || '').trim();
+        var usedUrl = '';
+        var usedUrlMatch = /(https?:\/\/[^\s]+)/i.exec(usedName);
+        if (usedUrlMatch) {
+          usedUrl = cleanDupUrl(usedUrlMatch[1]);
+          usedName = usedName.replace(usedUrlMatch[1], '').replace(/[—–-]\s*$/, '').trim();
+        }
+        return { name: usedName, store: String(nameUsed[1] || '').trim() || storeFromUrl(usedUrl), url: usedUrl };
+      }
+      var dashed = /^(.*?)\s+[—–-]\s+(https?:\/\/\S+)\s*$/i.exec(part);
+      if (dashed) {
+        var dashUrl = cleanDupUrl(dashed[2]);
+        return { name: String(dashed[1] || '').trim(), store: storeFromUrl(dashUrl), url: dashUrl };
+      }
+      var embedded = /(https?:\/\/[^\s]+)/i.exec(part);
+      if (embedded) {
+        var found = cleanDupUrl(embedded[1]);
+        return { name: part.replace(embedded[1], '').replace(/[—–-]\s*$/, '').trim(), store: storeFromUrl(found), url: found };
+      }
+      return { name: part, store: '', url: '' };
+    }).filter(function (row) { return row && (row.name || row.url); });
+  }
+  function normalizeDuplicateOf(value) {
+    var list = [];
+    if (Array.isArray(value)) {
+      value.forEach(function (row) {
+        if (!row) return;
+        if (typeof row === 'string') { list = list.concat(parseMatchString(row)); return; }
+        if (typeof row !== 'object') return;
+        var name = String(row.name || row.title || row.productTitle || '').trim();
+        var url = cleanDupUrl(row.url || row.link || row.href || '');
+        var store = String(row.store || row.website || '').trim() || storeFromUrl(url);
+        if (name || url) list.push({ name: name, store: store, url: url });
+      });
+    } else if (typeof value === 'string' && value.trim()) {
+      list = parseMatchString(value);
+    }
+    return list;
+  }
+  function resolveDuplicateOf(r) {
+    if (!r) return [];
+    var structured = normalizeDuplicateOf(r.duplicateOf);
+    if (structured.length) return structured;
+    var check = r.duplicateCheck && typeof r.duplicateCheck === 'object' ? r.duplicateCheck : null;
+    if (check) {
+      var fromMatches = normalizeDuplicateOf(check.matches || check.duplicateOf);
+      if (fromMatches.length) return fromMatches;
+      var fromMatch = parseMatchString(check.match);
+      if (fromMatch.length) return fromMatch;
+    }
+    if (r.nameDuplicate) return normalizeDuplicateOf(r.nameDuplicate);
+    return [];
+  }
+  function issueCategoryOf(r) { return String(r && r.issueCategory || '').trim().toLowerCase(); }
+  function duplicateStatusOf(r) {
+    return r && r.duplicateCheck && typeof r.duplicateCheck === 'object' ? String(r.duplicateCheck.status || '').trim().toLowerCase() : '';
+  }
+  function isNameDuplicate(r) {
+    if (!r) return false;
+    var cat = issueCategoryOf(r);
+    if (cat.indexOf('duplicate name') >= 0 || cat.indexOf('name already used') >= 0) return true;
+    var status = duplicateStatusOf(r);
+    if (status === 'name' || status === 'name_duplicate' || status === 'duplicate_name') return true;
+    var match = r.duplicateCheck && typeof r.duplicateCheck === 'object' ? String(r.duplicateCheck.match || '') : '';
+    if (/^name already used/i.test(match)) return true;
+    return !!r.nameDuplicate;
+  }
+  function isDesignDuplicate(r) {
+    if (!r) return false;
+    var cat = issueCategoryOf(r);
+    if (cat.indexOf('duplicate design') >= 0) return true;
+    if (duplicateStatusOf(r) === 'duplicate' && !isNameDuplicate(r)) return true;
+    return !!(r.duplicateOf && r.duplicateOf.length && !isNameDuplicate(r));
+  }
+  function uniqueMatchNames(matches) {
+    var seen = {};
+    var names = [];
+    (matches || []).forEach(function (row) {
+      var name = String(row && row.name || '').trim();
+      if (!name) return;
+      var key = name.toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+      names.push(name);
+    });
+    return names;
+  }
+  function duplicateMatchLinks(matches) {
+    if (!matches || !matches.length) return '';
+    return '<ul>' + matches.map(function (row) {
+      var label = String(row.name || row.store || row.url || 'Existing design');
+      if (row.store && row.name) label += ' · ' + row.store;
+      var url = safeUrl(row.url);
+      if (url && /^https?:/i.test(url)) {
+        return '<li><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + ' ↗</a></li>';
+      }
+      return '<li>' + esc(label) + '</li>';
+    }).join('') + '</ul>';
+  }
+  function duplicateBanner(r) {
+    if (!r) return '';
+    var matches = resolveDuplicateOf(r);
+    var names = uniqueMatchNames(matches);
+    var html = '';
+    if (isDesignDuplicate(r)) {
+      html += '<div class="dup-banner" role="alert"><div class="dup-title">Design repeats an existing design' +
+        (names.length ? ': ' + esc(names.join(', ')) : '') + '</div>' +
+        duplicateMatchLinks(matches) +
+        '<div class="dup-help">Please submit a different design.</div></div>';
+    }
+    if (isNameDuplicate(r)) {
+      html += '<div class="dup-banner" role="alert"><div class="dup-title">Name already used' +
+        (names.length ? ': ' + esc(names.join(', ')) : '') + '</div>' +
+        duplicateMatchLinks(matches) +
+        '<div class="dup-help">Please submit a different design.</div></div>';
+    }
+    return html;
+  }
   function duplicateBadge(r) {
-    return r && r.duplicateCheck && r.duplicateCheck.status === 'duplicate'
-      ? '<span class="badge dup-badge">Possible duplicate design</span>'
-      : '';
+    if (isDesignDuplicate(r)) return '<span class="badge dup-badge">Duplicate design</span>';
+    if (isNameDuplicate(r)) return '<span class="badge dup-badge">Name already used</span>';
+    return '';
+  }
+  function openDetail(id) {
+    var r = findReq(id); if (!r) return;
+    var name = displayName(r);
+    $('#detailTitle').textContent = r.id + ' · ' + (name || 'Untitled design');
+    $('#detailSub').textContent = (r.store || '') + (r.requestedBy ? ' · Asked by ' + r.requestedBy : '') + (r.autoNamed ? ' · Auto-named' : '');
+    var imgs = (r.imageUrls || []).filter(function (u) { return safeUrl(u); });
+    var h = duplicateBanner(r);
+    h += '<div class="simple-meta">';
+    h += '<div>Asked by <b>' + esc(r.requestedBy || '—') + '</b></div>';
+    h += '<div>Status <b>' + esc(friendlyStatus(r.status)) + '</b></div>';
+    if (r.series) h += '<div>Shell / Series <b>' + esc(r.series) + '</b></div>';
+    h += brandsMarkup(r);
+    h += '</div>';
+    if (r.issueCategory) h += '<div class="notes"><b>Issue:</b> ' + esc(r.issueCategory) + '</div>';
+    if (r.notes) h += '<div class="notes"><b>Note:</b> ' + esc(r.notes) + '</div>';
+    if (r.botNotes) h += '<div class="notes"><b>Listing team:</b> ' + esc(r.botNotes) + '</div>';
+    if (r.status === 'Remake Requested' && r.remakeRemarks) h += '<div class="remark"><b>Please fix:</b> ' + esc(r.remakeRemarks) + '</div>';
+    h += '<div class="links">' + listingLinkPill(r) + linkPill(r.referenceUrl, 'Similar product') +
+      (imgs.length ? '<button type="button" class="link-pill" data-action="images" data-id="' + esc(r.id) + '">View photo' + (imgs.length === 1 ? '' : 's') + '</button>' : '') +
+      '</div>';
+    $('#detailBody').innerHTML = h;
+    openModal('detailOverlay');
   }
   function autoNamedBadge(r) {
     return r && r.autoNamed ? '<span class="badge auto-named-badge">Auto-named</span>' : '';
@@ -2828,6 +3015,7 @@ body.signed-in #signinScreen{display:none}
       else if (a === 'marklive') markLive(id);
       else if (a === 'rubric') openRubric(id);
       else if (a === 'images') openImages(id);
+      else if (a === 'detail') openDetail(id);
       else if (a === 'send-now') refreshAll(false);
       else if (a === 'discard-unsent') discardUnsent(id);
       else if (a === 'toggle-models') {
@@ -2858,6 +3046,7 @@ body.signed-in #signinScreen{display:none}
     $('#queueList').addEventListener('click', onCardClick);
     $('#approvalList').addEventListener('click', onCardClick);
     $('#liveList').addEventListener('click', onCardClick);
+    if ($('#detailBody')) $('#detailBody').addEventListener('click', onCardClick);
     if ($('#newRequestInlineBtn')) $('#newRequestInlineBtn').addEventListener('click', function () { showView('submit'); });
 
     $('#approvalSearchInput').addEventListener('input', function (e) { state.aSearch = e.target.value; renderApprovals(); });
