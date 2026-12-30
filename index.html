@@ -171,6 +171,12 @@ main{max-width:1120px;margin:0 auto;padding:40px 32px 64px}
 .name-check.bad{color:var(--red)}
 .name-check.ok{color:var(--green)}
 .name-check.wait{color:var(--text-3)}
+.auto-name-toggle{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:14px;font-weight:500;cursor:pointer}
+.auto-name-panel{margin-top:12px;padding:14px 16px;border-radius:14px;background:var(--fill);display:flex;flex-direction:column;gap:10px}
+.auto-name-panel .suggested-label{font-size:12px;color:var(--text-3);font-weight:500}
+.auto-name-panel .suggested-name{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.auto-name-actions{display:flex;gap:8px;flex-wrap:wrap}
+.auto-named-badge{background:var(--blue-soft);color:var(--blue)}
 .pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;border:0;white-space:nowrap}
 .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.85}
 .st-pending{background:#eeeef0;color:var(--text-2)}
@@ -535,7 +541,16 @@ body.signed-in #signinScreen{display:none}
         <div class="step">
           <div class="step-label"><span>2</span> Design name</div>
           <input type="text" id="designName" maxlength="80" placeholder="e.g. Drake Rune" autocomplete="off">
-          <span class="help">Use a name that has never been listed before. The same design cannot be submitted twice.</span>
+          <span class="help" id="designNameHelp">Use a name that has never been listed before. The same design cannot be submitted twice.</span>
+          <label class="auto-name-toggle"><input type="checkbox" id="autoNameToggle"> Let the portal pick the name</label>
+          <div class="auto-name-panel" id="autoNamePanel" hidden>
+            <div class="suggested-label">Suggested name</div>
+            <div class="suggested-name" id="suggestedName">Finding a unique name…</div>
+            <div class="auto-name-actions">
+              <button class="btn btn-sm" type="button" id="suggestAnotherBtn">Suggest another</button>
+            </div>
+            <span class="help">Keep this suggestion, or leave the name blank and the portal will assign one when you submit. Suggested names never repeat.</span>
+          </div>
           <div class="name-check" id="nameCheck" aria-live="polite"></div>
           <span class="err" data-err="designName">Please enter a design name that has not been used.</span>
         </div>
@@ -1018,7 +1033,7 @@ body.signed-in #signinScreen{display:none}
   ];
 
   /* ===================== State ===================== */
-  var state = { outbox: {}, requests: [], training: [], activity: [], webAppUrl: '', connected: false, connError: '', live: false, search: '', store: '', series: '', status: '', aSearch: '', aStore: '', aSeries: '', aStatus: '', liveSearch: '', liveStore: '', liveSeries: '', activitySearch: '', activityName: '', activityAction: '', uploads: [], activeId: null, session: null, portalReady: false, selectedBrands: [], selectedModels: [], modelSearch: '', openModels: {} };
+  var state = { outbox: {}, requests: [], training: [], activity: [], webAppUrl: '', connected: false, connError: '', live: false, search: '', store: '', series: '', status: '', aSearch: '', aStore: '', aSeries: '', aStatus: '', liveSearch: '', liveStore: '', liveSeries: '', activitySearch: '', activityName: '', activityAction: '', uploads: [], activeId: null, session: null, portalReady: false, selectedBrands: [], selectedModels: [], modelSearch: '', openModels: {}, autoNamedSuggestion: '', suggestedNames: [] };
 
   /* ===================== Helpers ===================== */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -1276,7 +1291,8 @@ body.signed-in #signinScreen{display:none}
       botNotes: r.botNotes || '', approver: r.approver || '', approvedAt: r.approvedAt || '', liveAt: r.liveAt || '',
       remakeRemarks: r.remakeRemarks || '', issueCategory: r.issueCategory || '', remakeBy: r.remakeBy || '', remakeAt: r.remakeAt || '',
       remakeCount: Number(r.remakeCount || 0), sample: r.sample === true || String(r.sample).toUpperCase() === 'TRUE',
-      duplicateCheck: r.duplicateCheck && typeof r.duplicateCheck === 'object' ? r.duplicateCheck : null
+      duplicateCheck: r.duplicateCheck && typeof r.duplicateCheck === 'object' ? r.duplicateCheck : null,
+      autoNamed: r.autoNamed === true || r.autoNamed === 'true' || r.autoNamed === 1 || r.autoNamed === '1'
     };
     return out;
   }
@@ -1380,7 +1396,7 @@ body.signed-in #signinScreen{display:none}
     h += '<div style="min-width:0">';
     h += '<div class="req-head">' + storeBadge(r.store) +
       (r.priority && r.priority !== 'Normal' ? '<span class="badge prio-' + r.priority.toLowerCase() + '">' + esc(r.priority) + '</span>' : '') +
-      duplicateBadge(r) +
+      duplicateBadge(r) + autoNamedBadge(r) +
       '<span style="margin-left:auto">' + cardPill(r) + '</span></div>';
     h += '<h3 class="req-title">' + titleHtml + '</h3>';
     h += '<div class="simple-meta">';
@@ -1484,7 +1500,7 @@ body.signed-in #signinScreen{display:none}
     h += thumbMarkup(r, imgs);
     h += '<div style="min-width:0">';
     h += '<div class="req-head">' + storeBadge(r.store) +
-      duplicateBadge(r) +
+      duplicateBadge(r) + autoNamedBadge(r) +
       '<span style="margin-left:auto">' + cardPill(r) + '</span></div>';
     h += '<h3 class="req-title">' + titleHtml + '</h3>';
     h += '<div class="simple-meta">';
@@ -1747,7 +1763,7 @@ body.signed-in #signinScreen{display:none}
   }
   function openRubric(id) {
     var r = findReq(id); if (!r) return;
-    $('#rubricSub').textContent = r.id + ' · ' + (displayName(r) || 'Untitled design') + ' · ' + r.store;
+    $('#rubricSub').textContent = r.id + ' · ' + (displayName(r) || 'Untitled design') + ' · ' + r.store + (r.autoNamed ? ' · Auto-named' : '');
     var body = $('#rubricBody');
     if (r.score == null) {
       body.innerHTML = '<div class="empty"><h3>No score yet</h3><p>The quality check appears here when the listing is ready.</p></div>';
@@ -1794,7 +1810,7 @@ body.signed-in #signinScreen{display:none}
     var r = findReq(id); if (!r) return;
     var imgs = (r.imageUrls || []).map(safeUrl).filter(Boolean);
     if (!imgs.length && safeUrl(r.thumbnail)) imgs = [safeUrl(r.thumbnail)];
-    $('#imageTitle').textContent = r.id + ' · Images';
+    $('#imageTitle').textContent = r.id + ' · ' + (displayName(r) || 'Images') + (r.autoNamed ? ' · Auto-named' : '');
     var displayable = imgs.filter(function (u) { return !isNonImageLink(u); });
     if (!displayable.length) {
       $('#imageBody').innerHTML = '<div style="text-align:center"><div class="thumb thumb-fallback" style="width:240px;height:240px;margin:0 auto;border-radius:16px">' + THUMB_CAMERA_SVG + '</div><p class="muted small">No preview image is available for this request.</p>' +
@@ -2052,6 +2068,9 @@ body.signed-in #signinScreen{display:none}
       ? '<span class="badge dup-badge">Possible duplicate design</span>'
       : '';
   }
+  function autoNamedBadge(r) {
+    return r && r.autoNamed ? '<span class="badge auto-named-badge">Auto-named</span>' : '';
+  }
   function modelsMarkup(r) {
     var models = (r && r.models) || [];
     if (!models.length) return '';
@@ -2277,6 +2296,7 @@ body.signed-in #signinScreen{display:none}
     syncFormSeriesOptions();
     clearModelPicker();
     setNameCheck('', '');
+    setAutoNameMode(false);
     setSubmitBusy(false);
   }
   function resetForm() {
@@ -2314,6 +2334,70 @@ body.signed-in #signinScreen{display:none}
     });
     return text.split(/\s+/).filter(function (word) { return word && word !== 'case' && word !== 'cover' && word !== 'series' && word !== 'shell'; }).join(' ');
   }
+  function autoNameOn() {
+    return !!( $('#autoNameToggle') && $('#autoNameToggle').checked );
+  }
+  function currentSeriesValue() {
+    var series = $('#series') ? $('#series').value : '';
+    if (series === SERIES_OTHER || series === 'Custom') series = $('#seriesCustom') ? $('#seriesCustom').value.trim() : '';
+    return series || '';
+  }
+  function setAutoNameMode(on) {
+    var toggle = $('#autoNameToggle');
+    var panel = $('#autoNamePanel');
+    var input = $('#designName');
+    var help = $('#designNameHelp');
+    if (toggle) toggle.checked = !!on;
+    if (panel) panel.hidden = !on;
+    if (input) {
+      input.disabled = !!on;
+      input.placeholder = on ? 'The portal will pick a unique name' : 'e.g. Drake Rune';
+      if (!on && state.autoNamedSuggestion && input.value === state.autoNamedSuggestion) input.value = '';
+    }
+    if (help) help.textContent = on
+      ? 'The portal will pick a unique name that has never been used.'
+      : 'Use a name that has never been listed before. The same design cannot be submitted twice.';
+    if (!on) {
+      state.autoNamedSuggestion = '';
+      if ($('#suggestedName')) $('#suggestedName').textContent = 'Finding a unique name…';
+    }
+  }
+  function requestSuggestedName(excludeCurrent) {
+    if (!state.live) {
+      var fallback = 'Velvet Dusk';
+      state.autoNamedSuggestion = fallback;
+      if ($('#suggestedName')) $('#suggestedName').textContent = fallback;
+      if ($('#designName')) $('#designName').value = fallback;
+      setNameCheck('ok', 'This name is available.');
+      return Promise.resolve(fallback);
+    }
+    var exclude = [];
+    if (excludeCurrent && state.autoNamedSuggestion) exclude.push(state.autoNamedSuggestion);
+    (state.suggestedNames || []).forEach(function (name) { if (exclude.indexOf(name) < 0) exclude.push(name); });
+    if ($('#suggestedName')) $('#suggestedName').textContent = 'Finding a unique name…';
+    setNameCheck('wait', 'Finding a unique name…');
+    var url = '/api/portal?action=suggestName&store=' + encodeURIComponent(selectedStore()) +
+      '&series=' + encodeURIComponent(currentSeriesValue()) +
+      (exclude.length ? '&exclude=' + encodeURIComponent(exclude.join(',')) : '') +
+      '&_=' + Date.now();
+    return apiFetch(url, { method: 'GET', cache: 'no-store', headers: authHeaders() }, 45 * 1000).then(function (j) {
+      var name = j && j.name ? String(j.name).trim() : '';
+      if (!name) throw new Error('Could not suggest a name.');
+      state.autoNamedSuggestion = name;
+      state.suggestedNames = (state.suggestedNames || []).concat([name]).slice(-12);
+      if ($('#suggestedName')) $('#suggestedName').textContent = name;
+      if ($('#designName')) $('#designName').value = name;
+      setNameCheck('ok', 'This name is available.');
+      return name;
+    }).catch(function (err) {
+      if ($('#suggestedName')) $('#suggestedName').textContent = 'Name will be assigned on submit';
+      if ($('#designName')) $('#designName').value = '';
+      state.autoNamedSuggestion = '';
+      setNameCheck('', '');
+      toast((err && err.message) || 'Could not suggest a name. The portal will assign one on submit.', 'warn');
+      return '';
+    });
+  }
   function checkDesignName(name) {
     var value = String(name || '').trim();
     if (!value) { setNameCheck('', ''); return Promise.resolve(null); }
@@ -2340,8 +2424,10 @@ body.signed-in #signinScreen{display:none}
     var ok = true;
     var store = ($('input[name="store"]:checked') || {}).value || '';
     setErr('store', !store); if (!store) ok = false;
+    var autoNamed = autoNameOn();
     var designName = $('#designName').value.trim();
-    setErr('designName', !designName); $('#designName').classList.toggle('invalid', !designName); if (!designName) ok = false;
+    var nameMissing = !autoNamed && !designName;
+    setErr('designName', nameMissing); $('#designName').classList.toggle('invalid', nameMissing); if (nameMissing) ok = false;
     var series = $('#series').value;
     if (series === SERIES_OTHER || series === 'Custom') series = $('#seriesCustom').value.trim();
     var imageUrl = $('#imageUrl').value.trim();
@@ -2356,13 +2442,14 @@ body.signed-in #signinScreen{display:none}
     var by = signedInName();
     if (!by) { toast('Please sign in first.', 'warn'); return; }
     if (!ok) {
-      toast(!brands.length ? 'Pick at least one brand.' : 'Please add the website, design name, photo, and at least one brand.', 'warn');
+      toast(!brands.length ? 'Pick at least one brand.' : (autoNamed ? 'Please add the website, photo, and at least one brand.' : 'Please add the website, design name, photo, and at least one brand.'), 'warn');
       var firstErr = $('.err.show'); if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     state.submitting = true;
     setSubmitBusy(true);
-    checkDesignName(designName).then(function (dup) {
+    var nameCheck = autoNamed ? Promise.resolve(null) : checkDesignName(designName);
+    nameCheck.then(function (dup) {
       if (dup) {
         setErr('designName', true);
         toast(dup.message || 'This name is already used.', 'err');
@@ -2378,7 +2465,8 @@ body.signed-in #signinScreen{display:none}
         imageUrls: urls, thumbnail: state.uploads[0] ? state.uploads[0].thumb : '', imageMode: ($('input[name="imageMode"]:checked') || {}).value || 'ready',
         referenceUrl: ref, series: series, models: [], brands: brands, phoneColour: '',
         caseColours: [], price: '', compareAt: '',
-        requestedBy: by, priority: $('#priority').value || 'Normal', notes: $('#notes').value.trim(), status: 'Pending', sample: false
+        requestedBy: by, priority: $('#priority').value || 'Normal', notes: $('#notes').value.trim(), status: 'Pending', sample: false,
+        autoNamed: autoNamed
       });
       lsSet(LS_LAST_STORE, store);
       state.requests.push(r);
@@ -2823,11 +2911,27 @@ body.signed-in #signinScreen{display:none}
     if ($('#designName')) {
       var nameTimer = null;
       $('#designName').addEventListener('input', function () {
+        if (autoNameOn()) return;
         clearErr('designName');
         $('#designName').classList.remove('invalid');
         var value = this.value;
         clearTimeout(nameTimer);
         nameTimer = setTimeout(function () { checkDesignName(value); }, 350);
+      });
+    }
+    if ($('#autoNameToggle')) {
+      $('#autoNameToggle').addEventListener('change', function () {
+        clearErr('designName');
+        $('#designName').classList.remove('invalid');
+        setAutoNameMode(this.checked);
+        if (this.checked) requestSuggestedName(false);
+        else setNameCheck('', '');
+      });
+    }
+    if ($('#suggestAnotherBtn')) {
+      $('#suggestAnotherBtn').addEventListener('click', function () {
+        if (!autoNameOn()) return;
+        requestSuggestedName(true);
       });
     }
     $('#series').addEventListener('change', function () { $('#seriesCustom').hidden = this.value !== SERIES_OTHER; if (this.value) clearErr('series'); });

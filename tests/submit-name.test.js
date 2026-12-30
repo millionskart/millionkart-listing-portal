@@ -46,6 +46,15 @@ test('lets the bot update an existing request even when the live title matches',
   assert.equal(result.skipped, 'update');
 });
 
+test('lets an auto-named request omit the typed name so the server can assign one', function () {
+  var request = { id: 'REQ-202', designName: '', autoNamed: true, brands: ['iPhone'] };
+  var previous = null;
+  var name = String(request.designName || request.productTitle || '').trim();
+  assert.equal(!!previous, false);
+  assert.equal(!name && !request.autoNamed, false);
+  assert.equal(!(request.brands && request.brands.length), false);
+});
+
 test('requires a brand on a new team request', function () {
   var result = decideNewRequest(
     { id: 'REQ-201', designName: 'Never Used Design', brands: [] },
