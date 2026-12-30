@@ -7,7 +7,6 @@
   "scripts": {
     "lint": "node --check api/portal.js && node --check lib/name-index.js && node --check lib/name-generator.js && node --check lib/duplicate-match.js",
     "typecheck": "node --check api/portal.js && node --check lib/duplicate-match.js && node scripts/check-index.js && node --check /tmp/portal-index-check.js",
-    "build": "npm run lint && npm run typecheck && node --test tests/*.test.js",
     "test": "node --check api/portal.js && node --check lib/name-index.js && node --check lib/name-generator.js && node --check lib/duplicate-match.js && node --test tests/*.test.js"
   },
   "dependencies": {
