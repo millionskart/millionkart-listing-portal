@@ -2359,6 +2359,7 @@ body.signed-in #signinScreen{display:none}
       : 'Use a name that has never been listed before. The same design cannot be submitted twice.';
     if (!on) {
       state.autoNamedSuggestion = '';
+      state.suggestSeq = (state.suggestSeq || 0) + 1;
       if ($('#suggestedName')) $('#suggestedName').textContent = 'Finding a unique name…';
     }
   }
@@ -2376,11 +2377,14 @@ body.signed-in #signinScreen{display:none}
     (state.suggestedNames || []).forEach(function (name) { if (exclude.indexOf(name) < 0) exclude.push(name); });
     if ($('#suggestedName')) $('#suggestedName').textContent = 'Finding a unique name…';
     setNameCheck('wait', 'Finding a unique name…');
+    var seq = (state.suggestSeq || 0) + 1;
+    state.suggestSeq = seq;
     var url = '/api/portal?action=suggestName&store=' + encodeURIComponent(selectedStore()) +
       '&series=' + encodeURIComponent(currentSeriesValue()) +
       (exclude.length ? '&exclude=' + encodeURIComponent(exclude.join(',')) : '') +
       '&_=' + Date.now();
     return apiFetch(url, { method: 'GET', cache: 'no-store', headers: authHeaders() }, 45 * 1000).then(function (j) {
+      if (!autoNameOn() || state.suggestSeq !== seq) return '';
       var name = j && j.name ? String(j.name).trim() : '';
       if (!name) throw new Error('Could not suggest a name.');
       state.autoNamedSuggestion = name;
@@ -2390,6 +2394,7 @@ body.signed-in #signinScreen{display:none}
       setNameCheck('ok', 'This name is available.');
       return name;
     }).catch(function (err) {
+      if (!autoNameOn() || state.suggestSeq !== seq) return '';
       if ($('#suggestedName')) $('#suggestedName').textContent = 'Name will be assigned on submit';
       if ($('#designName')) $('#designName').value = '';
       state.autoNamedSuggestion = '';
