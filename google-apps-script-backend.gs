@@ -36,7 +36,7 @@ var TRAINING_HEADERS = [
   'Training Status', 'Updated At'
 ];
 
-var ALLOWED_STORES = ['boldacc.co', 'alphacases.in', 'prettyplz.in'];
+var ALLOWED_STORES = ['boldacc.co', 'alphacases.in', 'prettyplz.in', 'millioncases.com'];
 var ALLOWED_STATUSES = ['Pending', 'In Progress', 'Needs Info', 'Needs OTP', 'Needs Anchor Approval', 'Draft Ready',
   'Approved → Publishing', 'Live', 'Remake Requested', 'Duplicate / Rejected'];
 

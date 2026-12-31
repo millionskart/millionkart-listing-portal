@@ -2,9 +2,15 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const names = require('../lib/name-index');
 
+test('includes millioncases.com in the duplicate-check store crawl', function () {
+  assert.equal(names.TITLE_STORES.indexOf('millioncases.com') >= 0, true);
+});
+
 test('strips the shell suffix and normalises case, cover, and punctuation', function () {
   assert.equal(names.stripShellSuffix('Drake Rune - Prisma'), 'Drake Rune');
   assert.equal(names.normalizeDesignName('Drake Rune - Prisma'), 'drake rune');
+  assert.equal(names.normalizeDesignName('Zen Cat - Patina Series'), 'zen cat');
+  assert.equal(names.normalizeDesignName('Alpine Husky - Glaze Series'), 'alpine husky');
   assert.equal(names.normalizeDesignName('Drake Rune Case'), 'drake rune');
   assert.equal(names.normalizeDesignName('drake-rune cover!'), 'drake rune');
   assert.equal(names.normalizeDesignName('Azure Elegance - Minimal Series'), 'azure elegance');

@@ -12,7 +12,7 @@ Simple shared listing-request portal.
 - If a request repeats an existing design, the request card and request detail show a red banner: **Design repeats an existing design**, with the existing design name and links to the matching product pages, plus **Please submit a different design.** Name clashes show **Name already used** the same way. Matches are stored on `duplicateOf` (`name`, `store`, `url`). Older `duplicateCheck.match` text is still read when `duplicateOf` is missing.
 - `GET /api/portal?action=suggestName&store=<store>&series=<series>` returns a unique generated name. Optional `exclude` skips names already shown. Store titles are cached in `portal_kv` for about 1 hour. Chosen names are reserved so two requests cannot get the same one.
 - Uploaded photos are kept at up to 1600 px on the long side (up to 8 photos per request), so they stay above the 800 x 800 listing minimum. Photos smaller than that are not enlarged.
-- Brand chips come from `data/brands-models.json`.
+- Brand chips come from `data/brands-models.json`. When Million Cases is selected, the form shows the phone brands that store sells.
 - The live site keeps one shared list for every device.
 - If a request, approval, or change note cannot be sent, it stays on that device marked **Not sent yet** and is sent again on its own, also after a reload.
 - Reviewers use **Approve & Make Live** or **Send Back With Changes**. The signed-in name is saved as Asked by, Approved by, or Remake by.
@@ -26,13 +26,14 @@ Request websites:
 - boldacc.co
 - alphacases.in
 - prettyplz.in
+- millioncases.com
 
 Name checks also read public product titles from millioncases.com, casedekho.com, and peeperly.in.
 
 ## Files
 
 - `index.html` — the portal.
-- `data/brands-models.json` — verified phone brands and models from alphacases.in and boldacc.co. The form uses the brand names.
+- `data/brands-models.json` — verified phone brands and models from alphacases.in, boldacc.co, and millioncases.com. The form uses the brand names.
 - `api/portal.js` — shared live API backed by Neon Postgres.
 - `lib/name-index.js` — design-name normalisation and store title index.
 - `lib/name-generator.js` — curated two-word names for the portal name picker.

@@ -1,5 +1,5 @@
 {
- "source": "boldacc.co + alphacases.in /products.json 'Select Model' option values, 29 Dec 2026",
+ "source": "boldacc.co + alphacases.in + millioncases.com /products.json 'Select Model' option values, 31 Dec 2026",
  "brands": [
   {
    "brand": "iPhone",
@@ -8,235 +8,281 @@
      "name": "iPhone 11",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 11 Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 11 Pro Max",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 12",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 12 Mini",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 12 Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 12 Pro Max",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 13",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 13 Mini",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 13 Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 13 Pro Max",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 14",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 14 Plus",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 14 Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 14 Pro Max",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 15",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 15 Plus",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 15 Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 15 Pro Max",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 16",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 16 Plus",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 16 Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 16 Pro Max",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 16e",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 17",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 17 Air",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 17 Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 17 Pro Max",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 18 Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone 18 Pro Max",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone Air",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone SE",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone X",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "iPhone XR",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
+     ]
+    },
+    {
+     "name": "iPhone Duo",
+     "stores": [
+      "millioncases.com"
+     ]
+    },
+    {
+     "name": "iPhone SE (2020)",
+     "stores": [
+      "millioncases.com"
      ]
     }
    ]
@@ -254,21 +300,24 @@
     {
      "name": "Galaxy A15",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy A16",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy A17",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -302,7 +351,8 @@
     {
      "name": "Galaxy A52",
      "stores": [
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -314,28 +364,32 @@
     {
      "name": "Galaxy A53",
      "stores": [
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy A54",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy A55",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy A56",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -348,13 +402,15 @@
     {
      "name": "Galaxy A72",
      "stores": [
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy A73",
      "stores": [
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -372,31 +428,36 @@
     {
      "name": "Galaxy Note 10",
      "stores": [
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy Note 10 Lite",
      "stores": [
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy Note 10 Plus",
      "stores": [
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy Note 20",
      "stores": [
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy Note 20 Ultra",
      "stores": [
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -426,269 +487,314 @@
     {
      "name": "Galaxy S20",
      "stores": [
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S20 FE",
      "stores": [
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S20 Plus",
      "stores": [
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S20 Ultra",
      "stores": [
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S21",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S21 FE",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S21 Plus",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S21 Ultra",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S22",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S22 Plus",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S22 Ultra",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S23",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S23 FE",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S23 Plus",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S23 Ultra",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S24",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S24 FE",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S24 Plus",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S24 Ultra",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S25",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S25 Edge",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S25 FE",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S25 Plus",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S25 Ultra",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S26",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S26 Plus",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy S26 Ultra",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy Z Flip5",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy Z Flip6",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy Z Flip7",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy Z Flip7 FE",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy Z Flip8",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy Z Fold4",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy Z Fold5",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy Z Fold6",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy Z Fold7",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy Z Fold8",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy Z Fold8 Ultra",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Galaxy Z TriFold",
      "stores": [
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
+     ]
+    },
+    {
+     "name": "Galaxy A71",
+     "stores": [
+      "millioncases.com"
      ]
     }
    ]
@@ -699,13 +805,15 @@
     {
      "name": "Vivo T4",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "Vivo T4 Lite",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
@@ -717,14 +825,16 @@
     {
      "name": "Vivo T4 Ultra",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "Vivo T4X",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -736,33 +846,38 @@
     {
      "name": "Vivo V29 Pro",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "Vivo V30",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "Vivo V30 Pro",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "Vivo V40",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Vivo V40 Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -775,14 +890,16 @@
     {
      "name": "Vivo V40E",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "Vivo V50",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -796,7 +913,8 @@
      "name": "Vivo V60",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -809,7 +927,8 @@
     {
      "name": "Vivo V60E",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
@@ -856,7 +975,8 @@
      "name": "Vivo X200 FE",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -869,7 +989,8 @@
     {
      "name": "Vivo X200E",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
@@ -889,7 +1010,8 @@
      "name": "Vivo X300",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -922,7 +1044,8 @@
     {
      "name": "Vivo Y19E",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
@@ -934,19 +1057,22 @@
     {
      "name": "Vivo Y29",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "Vivo Y31",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "Vivo Y300",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
@@ -959,13 +1085,15 @@
     {
      "name": "Vivo Y300 Plus",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "Vivo Y400 Pro",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
@@ -983,7 +1111,8 @@
     {
      "name": "OnePlus 6",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
@@ -1002,26 +1131,30 @@
      "name": "OnePlus 8",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus 8 Pro",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus 8T",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus 9",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -1034,110 +1167,126 @@
      "name": "OnePlus 9R",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus 9RT",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus 10 Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus 10R",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus 10T",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus 11",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus 11R",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus 12",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus 12R",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus 13",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus 13R",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus 13S",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus 15",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus 15R",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus Nord",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus Nord 2",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -1151,7 +1300,8 @@
      "name": "OnePlus Nord 4",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -1165,47 +1315,54 @@
      "name": "OnePlus Nord 6",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus Nord CE",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus Nord CE 2 Lite",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus Nord CE 3",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus Nord CE 3 Lite",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus Nord CE 4",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "OnePlus Nord CE 4 Lite",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -1236,7 +1393,8 @@
     {
      "name": "Oppo A6x",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
@@ -1257,31 +1415,36 @@
      "name": "Oppo F29",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Oppo F29 Pro",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "Oppo F31",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "Oppo F31 Pro",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "Oppo F31 Pro Plus",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
@@ -1380,34 +1543,39 @@
      "name": "Oppo Reno 12",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Oppo Reno 12 Pro",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "Oppo Reno 13 Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Oppo Reno 14",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Oppo Reno 14 Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -1446,35 +1614,40 @@
      "name": "Google Pixel 7",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Google Pixel 7 Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Google Pixel 7a",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Google Pixel 8",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Google Pixel 8 Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -1487,21 +1660,24 @@
     {
      "name": "Google Pixel 8A",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "Google Pixel 9",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Google Pixel 9 Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -1514,63 +1690,72 @@
      "name": "Google Pixel 9 Pro XL",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Google Pixel 9A",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Google Pixel 10",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Google Pixel 10 Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Google Pixel 10 Pro Fold",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Google Pixel 10 Pro XL",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Google Pixel 11",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Google Pixel 11 Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Google Pixel 11 Pro XL",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -1635,7 +1820,8 @@
     {
      "name": "Realme 15",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
@@ -1654,13 +1840,15 @@
     {
      "name": "Realme 15T",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "Realme 15X",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
@@ -1747,13 +1935,15 @@
     {
      "name": "Realme P3 Pro",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "Realme P3X",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
@@ -1800,7 +1990,8 @@
     {
      "name": "Redmi Note 13",
      "stores": [
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -1812,7 +2003,8 @@
     {
      "name": "Redmi Note 13 Pro+",
      "stores": [
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -1860,7 +2052,8 @@
     {
      "name": "Xiaomi 14 Ultra",
      "stores": [
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -1879,7 +2072,8 @@
      "name": "Xiaomi 17",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -1894,6 +2088,12 @@
      "stores": [
       "alphacases.in",
       "boldacc.co"
+     ]
+    },
+    {
+     "name": "Xiaomi 17 Pro Max",
+     "stores": [
+      "millioncases.com"
      ]
     }
    ]
@@ -1923,42 +2123,48 @@
      "name": "Motorola Edge 50",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Motorola Edge 50 Fusion",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Motorola Edge 50 Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Motorola Edge 60",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Motorola Edge 60 Fusion",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Motorola Edge 60 Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
@@ -2010,62 +2216,71 @@
     {
      "name": "Nothing CMF Phone 2 Pro",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "Nothing Phone 1",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Nothing Phone 2",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Nothing Phone 2A",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Nothing Phone 3",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
      "name": "Nothing Phone 3A",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Nothing Phone 3A Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Nothing Phone 4A",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     },
     {
      "name": "Nothing Phone 4A Pro",
      "stores": [
       "alphacases.in",
-      "boldacc.co"
+      "boldacc.co",
+      "millioncases.com"
      ]
     }
    ]
@@ -2141,7 +2356,8 @@
     {
      "name": "IQOO 15",
      "stores": [
-      "alphacases.in"
+      "alphacases.in",
+      "millioncases.com"
      ]
     },
     {
