@@ -171,6 +171,7 @@ main{max-width:1120px;margin:0 auto;padding:40px 32px 64px}
 .store-boldacc{background:#fff0f3;color:#c2185b}
 .store-alphacases{background:#eef1ff;color:#3b45c4}
 .store-prettyplz{background:#fbeefb;color:#a8329b}
+.store-millioncases{background:#eef8f1;color:#1b7a3a}
 .sample-badge{background:transparent;color:var(--text-3);box-shadow:inset 0 0 0 1px var(--border-input);font-weight:500;letter-spacing:.04em;font-size:10.5px}
 .prio-high{background:var(--orange-bg);color:var(--orange)}
 .prio-urgent{background:var(--red-bg);color:var(--red)}
@@ -242,7 +243,7 @@ input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px}
 .radio-card input{margin-top:3px;accent-color:var(--blue);width:16px;height:16px;flex:none}
 .radio-card .t{font-weight:600;font-size:14px}
 .radio-card .d{font-size:12.5px;color:var(--text-2)}
-.store-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.store-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .store-card{position:relative;border:1px solid var(--border-input);border-radius:14px;padding:16px;cursor:pointer;background:#fff;display:flex;flex-direction:column;gap:3px;transition:border-color .2s var(--ease),box-shadow .2s var(--ease),background .2s var(--ease)}
 .store-card:hover{border-color:#b0b0b5}
 .store-card:has(input:checked){border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:#f7fbff}
@@ -358,7 +359,7 @@ footer{max-width:1120px;margin:0 auto;padding:20px 32px 32px;color:var(--text-3)
 
 /* ---------- Responsive ---------- */
 @media (max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.meta{grid-template-columns:repeat(2,minmax(0,1fr))}.brand .sub span:last-child{display:none}}
-@media (max-width:980px){.req{grid-template-columns:1fr}.review{border-left:0;border-top:1px solid var(--hairline-2);flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center}.review-score{flex-direction:row;border-bottom:0;padding:0;margin:0 8px 0 0}.review .btn{width:auto;flex:1 1 180px}.review .hint,.review .reviewer{flex-basis:100%}.form-layout,.sync-grid{grid-template-columns:1fr}.side-stack{position:static}.mini-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.header-badges .chip.live{display:none}}
+@media (max-width:980px){.req{grid-template-columns:1fr}.review{border-left:0;border-top:1px solid var(--hairline-2);flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center}.review-score{flex-direction:row;border-bottom:0;padding:0;margin:0 8px 0 0}.review .btn{width:auto;flex:1 1 180px}.review .hint,.review .reviewer{flex-basis:100%}.form-layout,.sync-grid{grid-template-columns:1fr}.side-stack{position:static}.mini-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.header-badges .chip.live{display:none}.store-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.tabs{justify-content:flex-start}.topbar-inner{height:auto;padding:10px 20px;flex-wrap:wrap}.tabs-wrap{padding-left:20px;padding-right:20px}.header-badges{width:100%;flex-wrap:wrap}}
 @media (max-width:640px){main,.topbar-inner,.tabs-wrap,footer{padding-left:16px;padding-right:16px}main{padding-top:32px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{min-height:108px}.kpi .value{font-size:28px}.req-main{grid-template-columns:72px minmax(0,1fr);padding:16px;gap:14px}.thumb,.thumb-fallback,.thumb-wrap{width:72px;height:72px}.thumb,.thumb-fallback{border-radius:14px}.meta{grid-template-columns:1fr}.form-grid,.radio-cards,.store-cards{grid-template-columns:1fr}.brand h1{font-size:16px}.brand .sub{display:none}.section-head h2{font-size:26px}.card{padding:20px}.toolbar{border-radius:20px}.toolbar select{flex:1 1 140px}}
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
@@ -542,6 +543,7 @@ body.signed-in #signinScreen{display:none}
             <label class="store-card"><input type="radio" name="store" value="boldacc.co"><span class="n">boldacc.co</span><span class="d">Boldacc</span></label>
             <label class="store-card"><input type="radio" name="store" value="alphacases.in"><span class="n">alphacases.in</span><span class="d">Alpha Cases</span></label>
             <label class="store-card"><input type="radio" name="store" value="prettyplz.in"><span class="n">prettyplz.in</span><span class="d">PrettyPlz</span></label>
+            <label class="store-card"><input type="radio" name="store" value="millioncases.com"><span class="n">millioncases.com</span><span class="d">Million Cases</span></label>
           </div>
           <span class="err" data-err="store">Please pick a website.</span>
         </div>
@@ -666,6 +668,7 @@ body.signed-in #signinScreen{display:none}
         <option value="boldacc.co">boldacc.co</option>
         <option value="alphacases.in">alphacases.in</option>
         <option value="prettyplz.in">prettyplz.in</option>
+        <option value="millioncases.com">millioncases.com</option>
       </select>
       <select id="seriesFilter" class="series-filter" aria-label="Filter by shell or series">
         <option value="">All shells</option>
@@ -698,6 +701,7 @@ body.signed-in #signinScreen{display:none}
         <option value="boldacc.co">boldacc.co</option>
         <option value="alphacases.in">alphacases.in</option>
         <option value="prettyplz.in">prettyplz.in</option>
+        <option value="millioncases.com">millioncases.com</option>
       </select>
       <select id="approvalSeriesFilter" class="series-filter" aria-label="Filter by shell or series">
         <option value="">All shells</option>
@@ -732,6 +736,7 @@ body.signed-in #signinScreen{display:none}
         <option value="boldacc.co">boldacc.co</option>
         <option value="alphacases.in">alphacases.in</option>
         <option value="prettyplz.in">prettyplz.in</option>
+        <option value="millioncases.com">millioncases.com</option>
       </select>
       <select id="liveSeriesFilter" class="series-filter" aria-label="Filter by shell or series">
         <option value="">All shells</option>
@@ -943,7 +948,8 @@ body.signed-in #signinScreen{display:none}
   var STORES = {
     'boldacc.co': { name: 'Boldacc', cls: 'store-boldacc' },
     'alphacases.in': { name: 'Alpha Cases', cls: 'store-alphacases' },
-    'prettyplz.in': { name: 'PrettyPlz', cls: 'store-prettyplz' }
+    'prettyplz.in': { name: 'PrettyPlz', cls: 'store-prettyplz' },
+    'millioncases.com': { name: 'Million Cases', cls: 'store-millioncases' }
   };
   var STORE_SHELLS = {
     'boldacc.co': [
@@ -981,6 +987,19 @@ body.signed-in #signinScreen{display:none}
       'Pastel Pop Series',
       'Shadow Series',
       'Mirror Muse Series'
+    ],
+    'millioncases.com': [
+      'Spectra',
+      'Crystal',
+      'Regalia',
+      'Vogue',
+      'Patina Series',
+      'Signature',
+      'Glaze Series',
+      'Patina Leather Series',
+      'Anti-Yellow Clear Case',
+      'Prisma',
+      'Fusion'
     ]
   };
   var SERIES_OTHER = 'Other';
@@ -1032,7 +1051,7 @@ body.signed-in #signinScreen{display:none}
 
   var REQUEST_COLUMNS = [
     ['Request ID', 'e.g. REQ-101'], ['Created At', 'ISO timestamp'], ['Updated At', 'ISO timestamp; newest change wins on sync'],
-    ['Store', 'boldacc.co / alphacases.in / prettyplz.in'], ['Design Name', 'Required unique name'], ['Product Title', 'Final SOP title once drafted'],
+    ['Store', 'boldacc.co / alphacases.in / prettyplz.in / millioncases.com'], ['Design Name', 'Required unique name'], ['Product Title', 'Final SOP title once drafted'],
     ['Image URLs', 'Uploaded image link(s), separated by " | "'], ['Thumbnail', 'Small preview (may be empty for large uploads)'],
     ['Image Mode', 'Ready multi-angle images / 1 reference photo → generate 8 angles'], ['Reference Listing URL', 'Optional'],
     ['Shell / Series', 'POD series'], ['Brands', 'Separated by " | "'], ['Target Models', 'Filled later from the raw SKU'], ['Phone Colour', 'Filled later from the raw SKU'],
@@ -2056,6 +2075,24 @@ body.signed-in #signinScreen{display:none}
       return state.selectedBrands.indexOf(brand) >= 0;
     });
   }
+  function brandSoldOnStore(row, store) {
+    if (!store) return true;
+    return (row.models || []).some(function (m) { return (m.stores || []).indexOf(store) >= 0; });
+  }
+  function brandsForPicker() {
+    var store = selectedStore();
+    if (store !== 'millioncases.com') return BRAND_CATALOG;
+    return BRAND_CATALOG.filter(function (row) { return brandSoldOnStore(row, store); });
+  }
+  function pruneBrandsForStore() {
+    var allowed = {};
+    brandsForPicker().forEach(function (row) { allowed[row.brand] = true; });
+    state.selectedBrands = state.selectedBrands.filter(function (brand) { return allowed[brand]; });
+    state.selectedModels = state.selectedModels.filter(function (name) {
+      var brand = brandForModel(name);
+      return brand && allowed[brand];
+    });
+  }
   function modelsForBrand(brand) {
     var row = brandByName(brand);
     return row ? row.models.slice() : [];
@@ -2312,7 +2349,7 @@ body.signed-in #signinScreen{display:none}
       wrap.innerHTML = '<span class="help" id="brandCatalogStatus">Loading phone brands…</span>';
       return;
     }
-    wrap.innerHTML = BRAND_CATALOG.map(function (row) {
+    wrap.innerHTML = brandsForPicker().map(function (row) {
       var checked = state.selectedBrands.indexOf(row.brand) >= 0 ? ' checked' : '';
       return '<label class="chip-toggle brand-chip"><input type="checkbox" name="brands" value="' + esc(row.brand) + '"' + checked + '>' + esc(row.brand) + '</label>';
     }).join('');
@@ -2466,6 +2503,8 @@ body.signed-in #signinScreen{display:none}
     }
     fillSignedInNames();
     syncFormSeriesOptions();
+    pruneBrandsForStore();
+    renderBrandPicker();
   }
   function setSubmitBusy(busy) {
     var btn = $('#submitRequestBtn');
@@ -2515,7 +2554,7 @@ body.signed-in #signinScreen{display:none}
     var idx = text.lastIndexOf(' - ');
     if (idx > 0) text = text.slice(0, idx);
     text = text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-    var shells = ['anti yellow clear case', 'pastel pop series', 'mirror muse series', 'metallic series', 'minimal series', 'shadow series', 'rainbow series', 'phantom series', 'cloud series', 'spectra', 'prisma', 'fusion', 'vogue', 'regalia', 'crystal', 'glaze', 'lumea'];
+    var shells = ['anti yellow clear case', 'patina leather series', 'pastel pop series', 'mirror muse series', 'metallic series', 'minimal series', 'shadow series', 'rainbow series', 'phantom series', 'patina series', 'glaze series', 'cloud series', 'spectra series', 'spectra', 'prisma', 'fusion', 'vogue', 'regalia', 'crystal', 'glaze', 'lumea', 'signature'];
     shells.forEach(function (phrase) {
       text = (' ' + text + ' ').replace(new RegExp(' ' + phrase + ' ', 'g'), ' ').trim();
     });
@@ -3088,7 +3127,7 @@ body.signed-in #signinScreen{display:none}
     $('#requestForm').addEventListener('submit', submitForm);
     $('#requestForm').addEventListener('reset', function () { setTimeout(restoreFormAfterReset, 0); });
     $all('input[name="store"]').forEach(function (el) {
-      el.addEventListener('change', function () { clearErr('store'); syncFormSeriesOptions(); });
+      el.addEventListener('change', function () { clearErr('store'); syncFormSeriesOptions(); pruneBrandsForStore(); renderBrandPicker(); });
     });
     if ($('#modelPicker')) {
       $('#modelPicker').addEventListener('change', function (e) {
